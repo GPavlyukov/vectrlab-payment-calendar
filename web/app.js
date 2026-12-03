@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.0';
+  const VERSION = '0.9.2';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -266,7 +266,7 @@
     else if (!items.length) body = S.tab === 'pending' ? '<div class="empty"><b>Реестров на согласовании нет</b>Новый реестр появится здесь автоматически и придет уведомлением.</div>' : '<div class="empty"><b>Решений за 30 дней нет</b></div>';
     else body = items.map((x) => regCard(x, S.tab === 'pending')).join('') + (S.tab === 'pending' ? '<div class="hint">Новые реестры появляются автоматически и приходят уведомлением. Согласованные в ERP исчезают из списка сами.</div>' : '');
     el.innerHTML = `${S.mode === 'demo' ? '<div class="demo-flag">Демо-режим: данные условные, в 1С ничего не записывается</div>' : ''}
-      <div class="top"><div class="brand">VECTRLAB · СОГЛАСОВАНИЕ</div><h1>Реестры платежей</h1><div class="status">${statusChips()}</div></div>
+      <div class="top"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div><h1>Реестры платежей</h1><div class="status">${statusChips()}</div></div>
       <div class="tabs"><button class="tab ${S.tab === 'pending' ? 'on' : ''}" data-act="tab" data-tab="pending">На согласовании${p && p.items.length ? ` <span class="badge">${p.items.length}</span>` : ''}</button>
         <button class="tab ${S.tab === 'recent' ? 'on' : ''}" data-act="tab" data-tab="recent">Недавние решения</button></div>
       <div class="scroll"><div class="list">${body}</div></div>
@@ -342,7 +342,7 @@
     const me = S.me || {};
     const c = S.conn || {};
     const poll = me.poll ? `${me.poll.foreground} с — открыто, ${me.poll.background} с — в фоне, пауза ${me.poll.nightFrom}–${me.poll.nightTo}` : '—';
-    return `<div class="top"><div class="brand">VECTRLAB · СОГЛАСОВАНИЕ</div><h1>Настройки</h1><div class="status">${statusChips()}</div></div>
+    return `<div class="top"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div><h1>Настройки</h1><div class="status">${statusChips()}</div></div>
       <div class="scroll"><div class="settings">
         <div class="card"><div class="cap">Согласующий</div><div class="kv"><span>Пользователь</span><b>${esc(me.user ? me.user.name : '—')}</b>
           <span>Назначен согласующим</span><b>${me.isApprover ? 'да' : 'нет'}</b></div></div>
@@ -352,7 +352,7 @@
           <div class="acts" style="margin-top:10px"><button class="btn small" data-act="ping">Проверить связь</button>${S.mode === 'native' ? '<button class="btn small" data-act="battery">Не ограничивать в фоне</button><button class="btn small" data-act="vpn">VPN</button>' : ''}</div></div>
         <div class="card"><div class="cap">Устройство</div><p class="ro" style="margin:6px 0 10px">Отключение удаляет ключ с этого устройства. Подключить снова можно по новому QR-коду из настроек платежного календаря.</p>
           <button class="btn r" data-act="forget">Отключить устройство</button></div>
-        <div class="card"><div class="cap">О приложении</div><p class="ro" style="margin:6px 0 0">VectrLab Согласование ${VERSION}. Встроенный VPN-клиент OpenVPN — по лицензии GPL v2; исходный код приложения предоставляется получателям.</p></div>
+        <div class="card"><div class="cap">О приложении</div><p class="ro" style="margin:6px 0 0">Красный маяк Согласование ${VERSION}. Разработка — «Лаборатория Вектор» (VectrLab). Встроенный VPN-клиент OpenVPN — по лицензии GPL v2; исходный код приложения предоставляется получателям.</p></div>
       </div></div>${navHtml('settings')}`;
   }
   const vpnText = () => ({ connected: 'подключен', connecting: 'подключается', disconnected: 'отключен', noprofile: 'профиль не загружен' }[S.vpn.state] || 'неизвестно');
@@ -476,7 +476,7 @@
         ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
         ${native ? '<button class="btn" data-act="setup-back">Назад к VPN</button>' : '<button class="btn" data-act="demo">Открыть демо-режим (без сервера)</button>'}`;
     }
-    el.innerHTML = `<div class="scroll"><div class="setup"><div class="brand">VECTRLAB · СОГЛАСОВАНИЕ</div>${body}</div></div>`;
+    el.innerHTML = `<div class="scroll"><div class="setup"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div>${body}</div></div>`;
   }
 
   async function connectWith(link) {
@@ -497,10 +497,12 @@
         if (S.mode === 'native') await N('forget'); else { S.mode = 'none'; S.conn = null; }
         renderSetup(); return;
       }
-      S.me = r.body;
+      S.me = r.body; S.connected = true;
       if (S.mode === 'http') Store.set('conn', S.conn);
       toast('Устройство подключено: ' + r.body.user.name);
       startMain();
+      // Проверка раз в минуту в фоне требует снять ограничения батареи — Android спросит один раз
+      if (S.mode === 'native') N('requestIgnoreBattery').catch(() => {});
     } catch (e) {
       S.err = 'Сервис недоступен: ' + e.message + '. Проверьте VPN и адрес в QR-коде.';
       if (S.mode !== 'native') { S.mode = 'none'; S.conn = null; }
@@ -512,7 +514,7 @@
     mock = window.VLMock.createMock();
     S.mode = 'demo';
     S.conn = parseConnect(mock.issueDevice('https://erp.demo/hs/vlpay'));
-    api('POST', '/v1/devices/activate', { model: 'Демо', os: 'Браузер', app: VERSION }).then((r) => { S.me = r.body; startMain(); });
+    api('POST', '/v1/devices/activate', { model: 'Демо', os: 'Браузер', app: VERSION }).then((r) => { S.me = r.body; S.connected = true; startMain(); });
     setTimeout(() => { if (S.mode === 'demo') { mock.addRegister(); loadList('pending', true); } }, 25000);
   }
 
@@ -521,7 +523,7 @@
     if (S.mode === 'native') await N('forget').catch(() => {});
     Store.del('conn');
     stopPolling();
-    Object.assign(S, { conn: null, me: null, lists: { pending: null, recent: null }, etag: {}, regId: null, reg: null, screen: 'list', setupStep: native ? 2 : 1, knownPending: null, mode: native ? 'native' : 'none' });
+    Object.assign(S, { connected: false, conn: null, me: null, lists: { pending: null, recent: null }, etag: {}, regId: null, reg: null, screen: 'list', setupStep: native ? 2 : 1, knownPending: null, mode: native ? 'native' : 'none' });
     renderSetup();
   }
 
@@ -530,6 +532,7 @@
   function startPolling() {
     stopPolling();
     const sec = (S.me && S.me.poll && S.me.poll.foreground) || 20;
+    if (S.mode === 'native') return;   // в приложении проверку ведет служба Android, интерфейс обновляется по событиям
     timer = setInterval(() => {
       if (document.hidden) return;
       loadList(S.tab === 'recent' ? 'recent' : 'pending', true);
@@ -561,11 +564,14 @@
   function onEvent(name, d) {
     if (name === 'vpn') {
       const was = S.vpn.state; S.vpn = d;
-      if (!S.me) { if (d.state === 'error') { S.err = d.message || 'VPN не подключился'; renderSetup(); } return; }
+      if (!S.connected) { if (d.state === 'error') { S.err = d.message || 'VPN не подключился'; renderSetup(); } return; }
       renderList();
-      if (d.state === 'connected' && was !== 'connected') { loadList('pending', true); if (S.regId) refreshRegisterSilently(); }
+      if (d.state === 'connected' && was !== 'connected') {
+        if (!S.me || !S.me.user) api('GET', '/v1/me').then((r) => { if (r.status === 200) { S.me = r.body; startPolling(); renderList(); } }).catch(() => {});
+        loadList('pending', true); if (S.regId) refreshRegisterSilently();
+      }
     }
-    if (name === 'registersChanged') { S.etag = {}; loadList('pending', true); }
+    if (name === 'registersChanged') { S.etag = {}; loadList('pending', true); loadList('recent', true); if (S.regId && S.reg && !S.reg.error && !sheet) refreshRegisterSilently(); }
     if (name === 'openRegister' && d.id) openRegister(d.id);
     if (name === 'resume' && S.me) { loadList('pending', true); if (S.regId) refreshRegisterSilently(); }
     if (name === 'profile') { if (d.error) S.err = d.error; else { S.profile = d; S.err = ''; } if (!S.me) { S.setupStep = 1; renderSetup(); } }
@@ -662,8 +668,9 @@
       const v = await N('vpnState').catch(() => ({ state: 'unknown' }));
       S.vpn = v;
       if (st.connected) {
-        try { const r = await api('GET', '/v1/me'); if (r.status === 200) { S.me = r.body; startMain(); return; } if (r.status === 401) { await N('forget'); } }
-        catch (e) { S.erp = 'bad'; startMain(); return; }
+        S.connected = true;
+        try { const r = await api('GET', '/v1/me'); if (r.status === 200) { S.me = r.body; startMain(); return; } if (r.status === 401) { await N('forget'); S.connected = false; } }
+        catch (e) { S.erp = 'bad'; startMain(); return; }   // VPN еще подключается — данные придут по событию vpn
       }
       S.setupStep = v.state === 'noprofile' || !v.state ? 1 : 2;
       renderSetup();
@@ -674,7 +681,7 @@
     const saved = Store.get('conn', null);
     if (saved && saved.url) {
       S.mode = 'http'; S.conn = saved;
-      try { const r = await api('GET', '/v1/me'); if (r.status === 200) { S.me = r.body; startMain(); return; } } catch (e) { /* стенд недоступен */ }
+      try { const r = await api('GET', '/v1/me'); if (r.status === 200) { S.me = r.body; S.connected = true; startMain(); return; } } catch (e) { /* стенд недоступен */ }
       S.mode = 'none'; S.conn = null;
     }
     const link = params.get('connect');

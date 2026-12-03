@@ -1,16 +1,23 @@
 package ru.vectrlab.soglasovanie
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.net.VpnService
+import android.os.IBinder
 import de.blinkt.openvpn.core.ConfigParser
 import de.blinkt.openvpn.core.ConnectionStatus
+import de.blinkt.openvpn.core.IOpenVPNServiceInternal
+import de.blinkt.openvpn.core.OpenVPNService
 import de.blinkt.openvpn.core.ProfileManager
 import de.blinkt.openvpn.core.VPNLaunchHelper
 import de.blinkt.openvpn.core.VpnStatus
 import org.json.JSONObject
 import java.io.StringReader
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Встроенный VPN-клиент: модуль main проекта ics-openvpn (OpenVPN 2, GPL v2).
@@ -68,9 +75,41 @@ class VpnController(private val context: Context) {
         return "connecting"
     }
 
-    /** Подключить, если профиль есть, разрешение дано и туннель не поднят (запуск, загрузка устройства). */
+    /** Ждать подключения туннеля (вызывать не на главном потоке). */
+    fun awaitConnected(timeoutMs: Long): Boolean {
+        val until = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < until) {
+            when (VpnState.state) {
+                "connected" -> return true
+                "error" -> return false
+            }
+            Thread.sleep(500)
+        }
+        return VpnState.state == "connected"
+    }
+
+    /** Отключить туннель (вызывать не на главном потоке). */
+    fun disconnect() {
+        if (VpnState.state == "disconnected") return
+        try { ProfileManager.setConnectedVpnProfileDisconnected(context) } catch (e: Exception) { }
+        val latch = CountDownLatch(1)
+        val conn = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+                try { IOpenVPNServiceInternal.Stub.asInterface(service).stopVPN(false) } catch (e: Exception) { }
+                latch.countDown()
+            }
+            override fun onServiceDisconnected(name: ComponentName?) {}
+        }
+        val i = Intent(context, OpenVPNService::class.java).setAction(OpenVPNService.START_SERVICE)
+        if (context.bindService(i, conn, Context.BIND_AUTO_CREATE)) {
+            latch.await(5, TimeUnit.SECONDS)
+            try { context.unbindService(conn) } catch (e: Exception) { }
+        }
+    }
+
+    /** Подключить, если профиль есть, разрешение дано и туннель не поднят (открытие приложения). */
     fun connectIfReady() {
-        if (hasProfile() && hasConsent() && VpnState.state == "disconnected") {
+        if (hasProfile() && hasConsent() && VpnState.state != "connected" && VpnState.state != "connecting") {
             try { connect() } catch (e: Exception) { /* ошибка видна на экране подключения */ }
         }
     }

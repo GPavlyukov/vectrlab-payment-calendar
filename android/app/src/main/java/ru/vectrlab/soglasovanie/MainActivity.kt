@@ -90,12 +90,27 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         SyncService.start(this)
-        vpn.connectIfReady()
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleIntent(intent) }
-    override fun onResume() { super.onResume(); App.inForeground = true; sendEvent("resume", "{}"); sendEvent("vpn", JSONObject().put("state", vpn.state()).toString()) }
-    override fun onPause() { App.inForeground = false; super.onPause() }
+    /** Приложение открыто: подключаем VPN и проверяем реестры (каждые 20 с, пока открыто). */
+    override fun onStart() {
+        super.onStart()
+        App.inForeground = true
+        io.execute { vpn.connectIfReady() }
+        SyncService.start(this)
+        sendEvent("resume", "{}")
+        sendEvent("vpn", JSONObject().put("state", vpn.state()).toString())
+    }
+
+    /** Приложение закрыто или свернуто: последняя проверка и отключение VPN; дальше — проверка раз в минуту. */
+    override fun onStop() {
+        if (!isChangingConfigurations) {
+            App.inForeground = false
+            SyncService.start(this, SyncService.ACTION_LEAVE)
+        }
+        super.onStop()
+    }
     override fun onDestroy() { if (instance === this) instance = null; speech.cancel(); io.shutdown(); super.onDestroy() }
 
     @Deprecated("Deprecated in Java")
@@ -168,7 +183,12 @@ class MainActivity : AppCompatActivity() {
                     api.save(a.getString("url"), a.getString("device"), a.getString("key")); JSONObject().put("ok", true)
                 } catch (e: Exception) { JSONObject().put("error", e.message) })
                 "getConnection" -> reply(id, JSONObject().put("connected", api.hasConnection()).put("url", api.url() ?: "").put("device", api.device() ?: ""))
-                "forget" -> { api.forget(); stopService(Intent(this@MainActivity, SyncService::class.java)); reply(id, JSONObject().put("ok", true)) }
+                "forget" -> {
+                    api.forget(); SyncService.reset(this@MainActivity)
+                    stopService(Intent(this@MainActivity, SyncService::class.java))
+                    io.execute { vpn.disconnect() }
+                    reply(id, JSONObject().put("ok", true))
+                }
                 "appInfo" -> reply(id, JSONObject().put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
                     .put("os", "Android ${Build.VERSION.RELEASE}").put("version", BuildConfig.VERSION_NAME))
                 "setPoll" -> {
