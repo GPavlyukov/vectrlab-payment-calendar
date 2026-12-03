@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
                     io.execute { vpn.disconnect() }
                     reply(id, JSONObject().put("ok", true))
                 }
+                "syncNow" -> { SyncService.start(this@MainActivity); reply(id, JSONObject().put("ok", true)) }   // значок и уведомления — сразу
                 "appInfo" -> reply(id, JSONObject().put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
                     .put("os", "Android ${Build.VERSION.RELEASE}").put("version", BuildConfig.VERSION_NAME))
                 "setPoll" -> {

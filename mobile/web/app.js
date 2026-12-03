@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.9';
+  const VERSION = '0.9.10';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -89,7 +89,7 @@
   const S = {
     mode: native ? 'native' : 'none', conn: null, me: null, vpn: { state: native ? 'unknown' : 'demo' },
     erp: 'unknown', lastSync: null, tab: 'pending', lists: { pending: null, recent: null }, etag: {},
-    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false, login1c: '', period: Store.get('period', null),
+    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false, login1c: '', period: Store.get('period', null), refreshing: false,
     drafts: Store.get('drafts', {}), knownPending: null, loading: false,
   };
 
@@ -321,13 +321,13 @@
     const items = S.tab === 'pending' ? p && p.items : rc && rc.items;
     let body;
     if (!items) body = `<div class="empty">${S.err ? '<b>Нет данных</b>' + esc(S.err) + '<br><br><button class="btn" data-act="reload">Повторить</button>' : 'Загрузка…'}</div>`;
-    else if (!items.length) body = S.tab === 'pending' ? '<div class="empty"><b>Реестров на согласовании нет</b>Новый реестр появится здесь автоматически и придет уведомлением.</div>' : '<div class="empty"><b>Реестров за период нет</b>Выберите период длиннее.</div>';
+    else if (!items.length) body = S.tab === 'pending' ? '<div class="empty"><b>Реестров на согласовании нет</b>Новый реестр появится здесь автоматически и придет уведомлением. Чтобы проверить сразу, потяните список вниз.<br><br><button class="btn" data-act="refresh">Обновить сейчас</button></div>' : '<div class="empty"><b>Реестров за период нет</b>Выберите период длиннее.</div>';
     else body = items.map((x) => regCard(x, S.tab === 'pending')).join('') + (S.tab === 'pending' ? '<div class="hint">Новые реестры появляются автоматически и приходят уведомлением. Согласованные в ERP исчезают из списка сами.</div>' : '');
     el.innerHTML = `${S.mode === 'demo' ? '<div class="demo-flag">Демо-режим: данные условные, в 1С ничего не записывается</div>' : ''}
       <div class="top"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div><h1>Реестры платежей</h1><div class="status">${statusChips()}</div></div>
       <div class="tabs"><button class="tab ${S.tab === 'pending' ? 'on' : ''}" data-act="tab" data-tab="pending">На согласовании${p && p.items.length ? ` <span class="badge">${p.items.length}</span>` : ''}</button>
         <button class="tab ${S.tab === 'recent' ? 'on' : ''}" data-act="tab" data-tab="recent">Решения</button></div>
-      <div class="scroll">${S.tab === 'recent' ? periodHtml() : ''}<div class="list">${body}</div></div>
+      <div class="scroll"><div class="ptr${S.refreshing ? ' on' : ''}"><span class="ptr-i">${S.refreshing ? 'Обновление из 1С…' : 'Потяните, чтобы обновить'}</span></div>${S.tab === 'recent' ? periodHtml() : ''}<div class="list">${body}</div></div>
       ${navHtml('list')}`;
     const onDate = () => { const f = ($('#pFrom') || {}).value, t = ($('#pTo') || {}).value; if (f && t) setPeriod({ kind: 'custom', from: f, to: t }); };
     const pf = $('#pFrom'), pt = $('#pTo'); if (pf) pf.addEventListener('change', onDate); if (pt) pt.addEventListener('change', onDate);
@@ -661,6 +661,7 @@
       case 'tab': S.tab = t.dataset.tab; renderList(); if (!S.lists[S.tab]) loadList(S.tab); break;
       case 'nav': S.screen = t.dataset.to; if (S.screen === 'settings') { $('#app').classList.remove('show-detail'); } renderList(); break;
       case 'reload': S.err = ''; S.etag = {}; loadList(S.tab); break;
+      case 'refresh': forceRefresh(); break;
       case 'reload-reg': openRegister(S.regId, true); break;
       case 'ok': { const cur = draft().rows[t.dataset.id]; setDecision(t.dataset.id, cur && cur.v === 'ok' ? null : { v: 'ok' }); break; }
       case 'no': { const cur = draft().rows[t.dataset.id]; openSheet({ kind: 'no', id: t.dataset.id, why: cur && cur.v === 'no' ? cur.why : '' }); break; }
@@ -758,6 +759,51 @@
       default: break;
     }
   });
+
+  /* ---------- принудительное обновление: «потянуть вниз» ---------- */
+  async function forceRefresh() {
+    if (S.refreshing || !S.connected) return;
+    S.refreshing = true; S.err = ''; renderList();
+    try {
+      if (S.mode === 'native') {
+        if (S.vpn.state !== 'connected' && S.vpn.state !== 'noprofile') N('vpnConnect', {}).catch(() => {});
+        await waitVpn(25000);
+      }
+      S.etag = {};
+      await Promise.all([loadList('pending', false), loadList('recent', true)]);
+      if (S.regId && S.reg && !S.reg.error && !sheet) await refreshRegisterSilently();
+      if (S.mode === 'native') N('syncNow').catch(() => {});
+      toast(S.erp === 'ok' ? 'Обновлено из 1С в ' + hm(new Date()) : 'Не удалось обновить: ' + (S.err || 'нет связи с ERP'));
+    } finally { S.refreshing = false; renderList(); }
+  }
+  (function pullToRefresh() {
+    const pane = $('#paneList');
+    const GO = 64, MAX = 96;
+    let st = null;
+    const box = () => $('.ptr', pane);
+    pane.addEventListener('touchstart', (e) => {
+      const sc = e.target.closest('.scroll');
+      if (!sc || !pane.contains(sc) || S.screen !== 'list' || !S.connected || S.refreshing || sc.scrollTop > 0 || e.touches.length !== 1) { st = null; return; }
+      st = { y0: e.touches[0].clientY, x0: e.touches[0].clientX, dy: 0, active: false };
+    }, { passive: true });
+    pane.addEventListener('touchmove', (e) => {
+      if (!st) return;
+      const dy = e.touches[0].clientY - st.y0, dx = Math.abs(e.touches[0].clientX - st.x0);
+      if (!st.active) { if (dy > 8 && dy > dx) st.active = true; else if (dy < 0 || dx > 12) { st = null; return; } else return; }
+      if (e.cancelable) e.preventDefault();
+      st.dy = Math.min(MAX, dy * 0.5);
+      const b = box(); if (!b) return;
+      b.style.transition = 'none'; b.style.height = st.dy + 'px'; b.classList.toggle('ready', st.dy >= GO);
+      b.firstChild.textContent = st.dy >= GO ? 'Отпустите, чтобы обновить из 1С' : 'Потяните, чтобы обновить';
+    }, { passive: false });
+    const end = () => {
+      if (!st) return;
+      const go = st.active && st.dy >= GO; st = null;
+      const b = box(); if (b) { b.style.transition = ''; b.style.height = ''; b.classList.remove('ready'); }
+      if (go) forceRefresh();
+    };
+    pane.addEventListener('touchend', end); pane.addEventListener('touchcancel', end);
+  })();
 
   let toastTimer = null;
   function toast(text, ms) {
