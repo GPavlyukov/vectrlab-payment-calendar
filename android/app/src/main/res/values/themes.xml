@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.VectrLab" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="colorPrimary">#16725B</item>
+        <item name="colorAccent">#16725B</item>
+    </style>
+</resources>

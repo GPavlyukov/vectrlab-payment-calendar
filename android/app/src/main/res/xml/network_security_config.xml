@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Сервис ERP публикуется по HTTP внутри VPN; адрес приходит в QR-коде и заранее неизвестен,
+     поэтому открытый HTTP разрешен платформой, а ограничение делает ApiClient: запросы по http://
+     только к адресам частной сети (10.x, 172.16–31.x, 192.168.x) и именам *.local/*.lan/*.corp.
+     Интерфейс приложения грузится из assets и в сеть не ходит. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

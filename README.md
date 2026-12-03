@@ -1,0 +1,56 @@
+# VectrLab Согласование — прототип мобильного приложения (Android)
+
+Сборка от 02.12.2026, версия 0.9.0. Телефоны и планшеты Android 8.0+, Huawei/Honor на EMUI и HarmonyOS 2–4.
+
+## Из чего состоит
+
+| Папка | Что это |
+|---|---|
+| `web/` | Интерфейс приложения (HTML/JS/CSS): список реестров, реестр, решения по строкам, «Оплатить часть», отклонение с причиной, голосовой ввод, подключение, настройки. Телефон — один экран, планшет (ширина от 900 px) — список слева, реестр справа. |
+| `android/` | Android-оболочка (Kotlin): WebView с интерфейсом из `web/`, мост `VLNative`, запросы к 1С (OkHttp), ключ устройства в Android Keystore, сканер QR (ZXing, без сервисов Google), голосовой ввод (каскад офлайн → системный → клавиатура), опрос и уведомления, загрузка профиля .ovpn, точка подключения встроенного VPN. |
+| `dist/index.html` | Тот же интерфейс одним файлом — открывается в браузере, есть демо-режим. |
+| `mock_server.js` | Стенд: `node mock_server.js` — интерфейс и демо-сервис с тем же API, что HTTP-сервис 1С (`/hs/vlpay/v1/...`). QR-ссылка для подключения: `http://127.0.0.1:8765/issue`. |
+
+## Сборка APK
+
+1. Android Studio (Ladybug или новее), JDK 17. Открыть папку `android/`.
+2. Build → Build App Bundle(s) / APK(s) → Build APK(s). Интерфейс из `web/` копируется в assets автоматически (задача `copyWeb`).
+3. Подпись для установки на устройства предприятия — своим ключом (Build → Generate Signed Bundle / APK).
+
+## VPN (встроенный клиент OpenVPN)
+
+Клиент — модуль `main` проекта ics-openvpn (OpenVPN 2, лицензия GPL v2):
+
+```
+cd android
+git submodule add https://github.com/schwabe/ics-openvpn.git openvpn
+```
+
+Затем раскомментировать подключение модуля в `settings.gradle.kts` и `app/build.gradle.kts` и вызовы в `VpnController.connectEmbedded()`; для сборки модуля нужен Android NDK (собирает OpenVPN и OpenSSL). Туннель — только для этого приложения (`mAllowedAppsVpn`), маршруты — из профиля (сети предприятия).
+
+Пока модуль не подключен, приложение работает через уже поднятый на устройстве VPN (например, OpenVPN Connect) — для испытаний этого достаточно.
+
+**Лицензия:** с встроенным OpenVPN приложение распространяется по GPL v2 — получателям APK передается и исходный код (эта папка).
+
+## Что проверено, что нет
+
+- Интерфейс проверен автотестами в браузере (телефон 390×844 и планшет 1280×800): подключение по ссылке из QR, список, реестр, утверждение, отклонение с причиной, оплата части с пересчетом назначения, отправка, повтор по requestId, ETag, отключение устройства (401 → экран подключения), мост с имитацией Android.
+- Kotlin-код в этой среде не компилировался (нет Android SDK): первая сборка в Android Studio — этап 6, возможны мелкие правки.
+- Опрос в прототипе выполняет отдельная служба `SyncService`; по п. 6.5 ТЗ на этапе 6 он переносится в службу VPN (одно уведомление в шторке).
+
+## Мост VLNative (интерфейс ↔ Android)
+
+`VLNative.call('{"id","op","args"}')` → ответ `VL.onNative(id, json)`; события Android → `VL.onEvent(name, json)`.
+
+| op | args | Ответ |
+|---|---|---|
+| `http` | method, path, body, etag | status, body, etag / error |
+| `saveConnection` | url, device, key | ok / error (http — только адреса сети предприятия) |
+| `getConnection` / `forget` | — | connected, url, device / ok |
+| `scanQr` | — | text / error |
+| `listen` / `listenCancel` | lang | text, offline / error |
+| `pickOvpn` | — | name, server, routes, certUntil, needsKeyPassword, needsLogin |
+| `vpnConnect` / `vpnState` | keyPassword, login, password | state |
+| `appInfo`, `setPoll`, `requestIgnoreBattery` | … | … |
+
+События: `vpn`, `registersChanged`, `openRegister` (нажатие на уведомление), `resume`, `profile` (.ovpn открыт из почты «Открыть с помощью»).
