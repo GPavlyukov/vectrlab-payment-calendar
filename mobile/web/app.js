@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.4';
+  const VERSION = '0.9.5';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -98,6 +98,8 @@
       const r = await N('http', { method, path, body: body ? JSON.stringify(body) : '', etag: etag || '' });
       if (r.error) throw Object.assign(new Error(r.error), { network: true });
       let b = null; try { b = r.body ? JSON.parse(r.body) : null; } catch (e) { b = null; }
+      // Ответ не JSON (ошибка платформы 1С или веб-сервера) — показываем его текст, чтобы была видна причина
+      if (!b && r.body && r.status >= 400) b = { error: 'raw', message: 'Ответ сервера ' + r.status + ': ' + String(r.body).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600) };
       return { status: r.status, body: b, etag: r.etag || '' };
     }
     if (S.mode === 'demo') {
@@ -113,7 +115,7 @@
     let res;
     try { res = await fetch(S.conn.url + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); }
     catch (e) { throw Object.assign(new Error('Нет связи с сервисом'), { network: true }); }
-    let b = null; if (res.status !== 304) { try { b = await res.json(); } catch (e) { b = null; } }
+    let b = null; if (res.status !== 304) { const t = await res.text(); try { b = t ? JSON.parse(t) : null; } catch (e) { b = res.status >= 400 ? { error: 'raw', message: 'Ответ сервера ' + res.status + ': ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600) } : null; } }
     return { status: res.status, body: b, etag: res.headers.get('ETag') || '' };
   }
 
