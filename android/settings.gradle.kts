@@ -1,5 +1,5 @@
 pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories { gradlePluginPortal(); google(); mavenCentral() }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
@@ -7,8 +7,7 @@ dependencyResolutionManagement {
 }
 rootProject.name = "VectrLabSoglasovanie"
 include(":app")
-// Встроенный VPN: модуль main из ics-openvpn (GPL v2), подключается как git submodule:
-//   git submodule add https://github.com/schwabe/ics-openvpn.git openvpn
-// и раскомментировать две строки ниже (см. README.md, раздел «VPN»).
-// include(":openvpn")
-// project(":openvpn").projectDir = file("openvpn/main")
+// Встроенный VPN: модуль main проекта ics-openvpn (OpenVPN 2, GPL v2) как библиотека.
+// Исходники скачивает ../ci/fetch_openvpn.sh в android/openvpn (так же делает сборка на GitHub).
+include(":openvpn")
+project(":openvpn").projectDir = file("openvpn/main")

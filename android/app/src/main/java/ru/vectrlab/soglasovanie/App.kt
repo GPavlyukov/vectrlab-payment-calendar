@@ -1,13 +1,16 @@
 package ru.vectrlab.soglasovanie
 
-import android.app.Application
+import de.blinkt.openvpn.core.ICSOpenVPNApplication
+import de.blinkt.openvpn.core.VpnStatus
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
 
-class App : Application() {
+/** Наследует приложение OpenVPN: оно инициализирует службу VPN (процесс :openvpn) и передачу ее состояния. */
+class App : ICSOpenVPNApplication() {
     override fun onCreate() {
         super.onCreate()
+        VpnStatus.addStateListener(VpnState)
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(CH_SYNC, getString(R.string.channel_sync), NotificationManager.IMPORTANCE_MIN))

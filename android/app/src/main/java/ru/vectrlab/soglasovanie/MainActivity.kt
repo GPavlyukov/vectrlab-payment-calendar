@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
     private val vpnConsent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val id = vpnId ?: return@registerForActivityResult
         vpnId = null
-        if (r.resultCode == RESULT_OK) reply(id, JSONObject().put("state", vpn.connect()))
+        if (r.resultCode == RESULT_OK) reply(id, try { JSONObject().put("state", vpn.connect()) } catch (e: Exception) { JSONObject().put("error", e.message) })
         else reply(id, JSONObject().put("error", "Без разрешения на VPN приложение не подключится к сети предприятия"))
     }
     private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         SyncService.start(this)
+        vpn.connectIfReady()
     }
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleIntent(intent) }
@@ -191,12 +192,12 @@ class MainActivity : AppCompatActivity() {
                     reply(id, JSONObject().put("ok", true))
                 }
                 "pickOvpn" -> runOnUiThread { pickId = id; pickLauncher.launch(arrayOf("*/*")) }
-                "vpnState" -> reply(id, JSONObject().put("state", vpn.state()))
+                "vpnState" -> reply(id, JSONObject().put("state", vpn.state()).put("message", VpnState.message))
                 "vpnConnect" -> runOnUiThread {
                     vpn.saveSecrets(a.optString("keyPassword"), a.optString("login"), a.optString("password"))
                     val consent = vpn.consentIntent(this@MainActivity)
                     if (consent != null) { vpnId = id; vpnConsent.launch(consent) }
-                    else reply(id, JSONObject().put("state", vpn.connect()))
+                    else reply(id, try { JSONObject().put("state", vpn.connect()) } catch (e: Exception) { JSONObject().put("error", e.message) })
                 }
                 "requestIgnoreBattery" -> runOnUiThread {
                     if (ignoringBattery()) reply(id, JSONObject().put("ignored", true))

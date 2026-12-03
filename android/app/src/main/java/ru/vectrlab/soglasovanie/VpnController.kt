@@ -2,19 +2,21 @@ package ru.vectrlab.soglasovanie
 
 import android.app.Activity
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
+import android.content.Intent
 import android.net.VpnService
+import de.blinkt.openvpn.core.ConfigParser
+import de.blinkt.openvpn.core.ConnectionStatus
+import de.blinkt.openvpn.core.ProfileManager
+import de.blinkt.openvpn.core.VPNLaunchHelper
+import de.blinkt.openvpn.core.VpnStatus
+import org.json.JSONObject
+import java.io.StringReader
 
 /**
- * Встроенный VPN-клиент: модуль main проекта ics-openvpn (OpenVPN 2, GPL v2), подключенный как модуль Gradle.
- * Профиль .ovpn хранится зашифрованным; при подключении:
- *   ConfigParser → VpnProfile; туннель только для этого приложения (mAllowedAppsVpn = наш пакет);
- *   маршруты — из профиля (сети предприятия), остальной трафик устройства идет напрямую.
- *
- * Прототип: вызовы ics-openvpn собраны в connectEmbedded() и закомментированы до подключения модуля
- * (имена классов и сигнатуры сверяются с выбранной версией ics-openvpn при сборке, этап 6).
- * Состояние туннеля до этого определяется по системе: есть ли активная VPN-сеть.
+ * Встроенный VPN-клиент: модуль main проекта ics-openvpn (OpenVPN 2, GPL v2).
+ * Профиль .ovpn хранится зашифрованным; при подключении из него собирается профиль OpenVPN:
+ * туннель только для этого приложения (mAllowedAppsVpn = наш пакет), маршруты — из профиля
+ * (сети предприятия), остальной трафик устройства идет напрямую.
  */
 class VpnController(private val context: Context) {
     private val store = SecureStore(context)
@@ -39,26 +41,21 @@ class VpnController(private val context: Context) {
     }
 
     /** Intent разрешения VPN (однократно) или null, если разрешение уже дано. */
-    fun consentIntent(activity: Activity) = VpnService.prepare(activity)
+    fun consentIntent(activity: Activity): Intent? = VpnService.prepare(activity)
 
-    fun state(): String {
-        if (!hasProfile()) return "noprofile"
-        val cm = context.getSystemService(ConnectivityManager::class.java)
-        val vpnUp = cm.allNetworks.any { n -> cm.getNetworkCapabilities(n)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }
-        return if (vpnUp) "connected" else "disconnected"
-    }
+    fun hasConsent() = VpnService.prepare(context) == null
 
+    fun state(): String = if (!hasProfile()) "noprofile" else VpnState.state
+
+    /** Запуск туннеля. Ошибка разбора профиля — исключение с текстом для пользователя. */
     fun connect(): String {
         val text = store.get(K_PROFILE) ?: return "noprofile"
-        connectEmbedded(text)
-        return "connecting"
-    }
-
-    @Suppress("UNUSED_PARAMETER")
-    private fun connectEmbedded(ovpn: String) {
-        /* После подключения модуля :openvpn (settings.gradle.kts, app/build.gradle.kts):
-        val cp = de.blinkt.openvpn.core.ConfigParser()
-        cp.parseConfig(java.io.StringReader(ovpn))
+        val cp = ConfigParser()
+        try {
+            cp.parseConfig(StringReader(text))
+        } catch (e: ConfigParser.ConfigParseError) {
+            throw IllegalArgumentException("Профиль .ovpn не разобран: " + (e.message ?: ""))
+        }
         val profile = cp.convertProfile()
         profile.mName = "VectrLab"
         profile.mAllowedAppsVpnAreDisallowed = false
@@ -66,9 +63,16 @@ class VpnController(private val context: Context) {
         store.get(K_KEYPASS)?.let { profile.mKeyPassword = it }
         store.get(K_LOGIN)?.let { profile.mUsername = it }
         store.get(K_PASSWORD)?.let { profile.mPassword = it }
-        de.blinkt.openvpn.core.ProfileManager.setTemporaryProfile(context, profile)
-        de.blinkt.openvpn.core.VPNLaunchHelper.startOpenVpn(profile, context, "VectrLab", true)
-        */
+        ProfileManager.setTemporaryProfile(context, profile)
+        VPNLaunchHelper.startOpenVpn(profile, context, "VectrLab", true)
+        return "connecting"
+    }
+
+    /** Подключить, если профиль есть, разрешение дано и туннель не поднят (запуск, загрузка устройства). */
+    fun connectIfReady() {
+        if (hasProfile() && hasConsent() && VpnState.state == "disconnected") {
+            try { connect() } catch (e: Exception) { /* ошибка видна на экране подключения */ }
+        }
     }
 
     companion object {
@@ -78,4 +82,24 @@ class VpnController(private val context: Context) {
         private const val K_LOGIN = "ovpn_login"
         private const val K_PASSWORD = "ovpn_password"
     }
+}
+
+/** Состояние туннеля из OpenVPN → интерфейс (событие vpn). */
+object VpnState : VpnStatus.StateListener {
+    @Volatile var state = "disconnected"
+    @Volatile var message = ""
+
+    override fun updateState(st: String?, logmessage: String?, localizedResId: Int, level: ConnectionStatus?, intent: Intent?) {
+        state = when (level) {
+            ConnectionStatus.LEVEL_CONNECTED -> "connected"
+            ConnectionStatus.LEVEL_START, ConnectionStatus.LEVEL_CONNECTING_SERVER_REPLIED,
+            ConnectionStatus.LEVEL_CONNECTING_NO_SERVER_REPLY_YET, ConnectionStatus.LEVEL_WAITING_FOR_USER_INPUT -> "connecting"
+            ConnectionStatus.LEVEL_AUTH_FAILED -> "error"
+            else -> "disconnected"
+        }
+        message = if (level == ConnectionStatus.LEVEL_AUTH_FAILED) "Сервер VPN отклонил сертификат или пароль" else (logmessage ?: "")
+        MainActivity.instance?.sendEvent("vpn", JSONObject().put("state", state).put("message", message).toString())
+    }
+
+    override fun setConnectedVPN(uuid: String?) {}
 }

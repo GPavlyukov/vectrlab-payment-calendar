@@ -69,6 +69,7 @@ class SyncService : Service() {
         val api = ApiClient(this)
         if (!api.hasConnection()) { stopSelf(); return }
         if (!App.inForeground && isNight(prefs().getString("nightFrom", "21:00")!!, prefs().getString("nightTo", "07:00")!!)) return
+        VpnController(this).connectIfReady()   // туннель упал и не поднялся сам — поднимаем
         try {
             val r = api.request("GET", "/v1/registers?state=pending", null, prefs().getString("etag", null))
             if (r.status == 401) { api.forget(); stopSelf(); return }

@@ -18,7 +18,7 @@ data class OvpnProfile(
 ) {
     companion object {
         fun parse(name: String, text: String): OvpnProfile {
-            require(text.contains("client") && (text.contains("remote ") || text.contains("<connection>"))) {
+            require(text.contains("remote ") || text.contains("<connection>")) {
                 "Файл не похож на профиль OpenVPN (.ovpn)"
             }
             val lines = text.lines().map { it.trim() }

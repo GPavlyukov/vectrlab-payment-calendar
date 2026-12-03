@@ -559,7 +559,12 @@
   }
 
   function onEvent(name, d) {
-    if (name === 'vpn') { S.vpn = d; renderList(); if (S.setupStep === 1 && d.state === 'connected' && !S.me && !S.conn) { S.setupStep = 2; renderSetup(); } }
+    if (name === 'vpn') {
+      const was = S.vpn.state; S.vpn = d;
+      if (!S.me) { if (d.state === 'error') { S.err = d.message || 'VPN не подключился'; renderSetup(); } return; }
+      renderList();
+      if (d.state === 'connected' && was !== 'connected') { loadList('pending', true); if (S.regId) refreshRegisterSilently(); }
+    }
     if (name === 'registersChanged') { S.etag = {}; loadList('pending', true); }
     if (name === 'openRegister' && d.id) openRegister(d.id);
     if (name === 'resume' && S.me) { loadList('pending', true); if (S.regId) refreshRegisterSilently(); }
