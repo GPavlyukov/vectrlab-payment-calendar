@@ -1,6 +1,7 @@
 package ru.vectrlab.soglasovanie
 
 import android.content.Context
+import android.net.TrafficStats
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -26,6 +27,7 @@ class ApiClient(context: Context) {
     fun forget() { store.put(K_URL, null); store.put(K_DEVICE, null); store.put(K_KEY, null) }
 
     fun request(method: String, path: String, body: String?, etag: String?): Result {
+        TrafficStats.setThreadStatsTag(TRAFFIC_TAG)          // учет трафика приложения (без предупреждений StrictMode)
         val url = store.get(K_URL) ?: throw IllegalStateException("Устройство не подключено")
         val b = Request.Builder().url(url + path)
             .header("X-VL-Device", store.get(K_DEVICE) ?: "")
@@ -42,6 +44,7 @@ class ApiClient(context: Context) {
         private const val K_URL = "url"
         private const val K_DEVICE = "device"
         private const val K_KEY = "key"
+        const val TRAFFIC_TAG = 0x564C
         private val JSON = "application/json; charset=utf-8".toMediaType()
         private val client = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)

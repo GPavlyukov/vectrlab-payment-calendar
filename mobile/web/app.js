@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.6';
+  const VERSION = '0.9.7';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -117,6 +117,20 @@
     catch (e) { throw Object.assign(new Error('Нет связи с сервисом'), { network: true }); }
     let b = null; if (res.status !== 304) { const t = await res.text(); try { b = t ? JSON.parse(t) : null; } catch (e) { b = res.status >= 400 ? { error: 'raw', message: 'Ответ сервера ' + res.status + ': ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600) } : null; } }
     return { status: res.status, body: b, etag: res.headers.get('ETag') || '' };
+  }
+
+  /** Дождаться подключения VPN (в приложении на Android); без профиля — сразу. */
+  async function waitVpn(ms) {
+    if (S.mode !== 'native') return true;
+    const until = Date.now() + (ms || 20000);
+    while (Date.now() < until) {
+      const v = await N('vpnState').catch(() => ({ state: 'unknown' }));
+      S.vpn = v;
+      if (v.state === 'connected' || v.state === 'noprofile') return true;
+      if (v.state === 'error') return false;
+      await new Promise((ok) => setTimeout(ok, 500));
+    }
+    return false;
   }
 
   function parseConnect(link) {
@@ -500,6 +514,7 @@
       S.mode = 'http'; S.conn = c;
     }
     try {
+      if (S.mode === 'native' && !(await waitVpn(25000))) throw new Error('VPN не подключился');
       const info = await N('appInfo').catch(() => ({ model: navigator.userAgent.slice(0, 40), os: 'Браузер', version: VERSION }));
       const r = await api('POST', '/v1/devices/activate', { model: info.model, os: info.os, app: info.version || VERSION });
       if (r.status !== 200) {
@@ -508,6 +523,7 @@
         renderSetup(); return;
       }
       S.me = r.body; S.connected = true;
+      Store.set('activated', c.device);   // подключенным считается только активированное устройство
       if (S.mode === 'http') Store.set('conn', S.conn);
       toast('Устройство подключено: ' + r.body.user.name);
       startMain();
@@ -531,7 +547,7 @@
   async function forgetConnection(ask) {
     if (ask && !window.confirm('Отключить устройство? Ключ будет удален с этого устройства.')) return;
     if (S.mode === 'native') await N('forget').catch(() => {});
-    Store.del('conn');
+    Store.del('conn'); Store.del('activated');
     stopPolling();
     Object.assign(S, { connected: false, conn: null, me: null, lists: { pending: null, recent: null }, etag: {}, regId: null, reg: null, screen: 'list', setupStep: native ? 2 : 1, knownPending: null, mode: native ? 'native' : 'none' });
     renderSetup();
@@ -691,10 +707,19 @@
       const st = await N('getConnection').catch(() => ({}));
       const v = await N('vpnState').catch(() => ({ state: 'unknown' }));
       S.vpn = v;
+      if (st.connected && Store.get('activated', '') !== st.device) {
+        await N('forget').catch(() => {});      // ключ от незавершенной активации — подключать заново по QR
+        st.connected = false;
+      }
       if (st.connected) {
         S.connected = true;
-        try { const r = await api('GET', '/v1/me'); if (r.status === 200) { S.me = r.body; startMain(); return; } if (r.status === 401) { await N('forget'); S.connected = false; } }
-        catch (e) { S.erp = 'bad'; startMain(); return; }   // VPN еще подключается — данные придут по событию vpn
+        await waitVpn(20000);                     // первый запрос — после подключения VPN
+        try {
+          const r = await api('GET', '/v1/me');
+          if (r.status === 200) { S.me = r.body; startMain(); return; }
+          if (r.status === 401) { await N('forget'); Store.del('activated'); S.connected = false; S.err = (r.body && r.body.message) || ''; }
+          else { S.erp = 'bad'; S.err = (r.body && r.body.message) || ('Ошибка сервиса ' + r.status); startMain(); return; }
+        } catch (e) { S.erp = 'bad'; startMain(); return; }   // нет связи — данные придут по событию vpn
       }
       S.setupStep = v.state === 'noprofile' || !v.state ? 1 : 2;
       renderSetup();

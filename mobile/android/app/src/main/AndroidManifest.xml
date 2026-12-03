@@ -68,6 +68,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Сканер QR: по ориентации устройства (у библиотеки по умолчанию — всегда горизонтально) -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
+
         <service
             android:name=".SyncService"
             android:exported="false"

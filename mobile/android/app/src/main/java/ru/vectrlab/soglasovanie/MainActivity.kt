@@ -254,6 +254,7 @@ class MainActivity : AppCompatActivity() {
                         val u = URI(a.optString("url").ifEmpty { null } ?: api.url() ?: throw IllegalStateException("Адрес сервиса не известен — отсканируйте QR-код"))
                         val port = if (u.port > 0) u.port else if (u.scheme == "https") 443 else 80
                         res.put("target", "${u.host}:$port")
+                        android.net.TrafficStats.setThreadStatsTag(ApiClient.TRAFFIC_TAG)
                         val t0 = System.currentTimeMillis()
                         Socket().use { it.connect(InetSocketAddress(u.host, port), 5000) }
                         res.put("ok", true).put("ms", System.currentTimeMillis() - t0)
