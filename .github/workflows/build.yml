@@ -21,25 +21,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.7.1'
-      - name: Инструменты для OpenVPN (SWIG)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq swig
-      - name: Android NDK и лицензии SDK
-        run: |
-          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "ndk;30.0.14904198" "platforms;android-37" > /dev/null
-      - name: Исходники OpenVPN (ics-openvpn с подмодулями)
-        run: ci/fetch_openvpn.sh 2>&1 | tee fetch.log
-      - name: Сборка APK
-        working-directory: android
-        run: |
-          set -o pipefail
-          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee ../build.log
+      - name: Сборка APK (SDK, NDK, OpenVPN, Gradle)
+        run: ci/build.sh
       - name: APK и журнал сборки — в ветку builds
         if: always()
         run: |
           mkdir -p out
-          cat fetch.log build.log > out/build.log 2>/dev/null || echo "нет журнала" > out/build.log
+          cp build.log out/build.log 2>/dev/null || echo "нет журнала" > out/build.log
           cp android/app/build/outputs/apk/debug/*.apk out/VectrLab_Soglasovanie.apk 2>/dev/null || true
           echo "${GITHUB_SHA} ${{ job.status }} $(date -u +%FT%TZ)" > out/STATUS
           cd out
