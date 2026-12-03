@@ -14,6 +14,7 @@ android {
         // Встроенный OpenVPN: интерфейс OpenVPN for Android не нужен (skeleton), движок OpenVPN 2 (ovpn2)
         missingDimensionStrategy("implementation", "skeleton")
         missingDimensionStrategy("ovpnimpl", "ovpn2")
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
     buildTypes {
         release { optimization { enable = false } }

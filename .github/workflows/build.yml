@@ -21,8 +21,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.7.1'
+      - name: Кэш нативной сборки OpenVPN (восстановление)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            android/openvpn
+            ~/.gradle/caches/build-cache-1
+          key: openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-${{ github.sha }}
+          restore-keys: |
+            openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-
       - name: Сборка APK (SDK, NDK, OpenVPN, Gradle)
+        timeout-minutes: 75
         run: ci/build.sh
+      - name: Кэш нативной сборки OpenVPN (сохранение, даже при ошибке)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            android/openvpn
+            ~/.gradle/caches/build-cache-1
+          key: openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-${{ github.sha }}
       - name: APK и журнал сборки — в ветку builds
         if: always()
         run: |

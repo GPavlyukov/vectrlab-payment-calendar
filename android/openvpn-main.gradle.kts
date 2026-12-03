@@ -22,6 +22,8 @@ android {
     defaultConfig {
         minSdk = 23
         externalNativeBuild { cmake { } }
+        // Телефоны и планшеты — процессоры ARM; x86 (эмуляторы, редкие планшеты) не собираем — вдвое быстрее
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
     externalNativeBuild {
         cmake { path = File("${projectDir}/src/main/cpp/CMakeLists.txt") }
