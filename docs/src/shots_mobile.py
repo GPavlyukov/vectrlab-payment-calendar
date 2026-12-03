@@ -17,7 +17,7 @@ window.VLNative={call(j){const r=JSON.parse(j);
    case 'scanQr': res={text: mock.issueDevice('http://10.10.1.5/erp/hs/vlpay')}; break;
    case 'saveConnection': conn=a; res={ok:true}; break;
    case 'appInfo': res={model:'HUAWEI MatePad 11',os:'Android 12',version:'0.9.3'}; break;
-   case 'http': { const h={'X-VL-Device':conn.device,Authorization:'Bearer '+conn.key}; if(a.etag) h['If-None-Match']=a.etag;
+   case 'http': { const h={'X-VL-Device':conn.device,'X-VL-Key':conn.key}; if(a.etag) h['If-None-Match']=a.etag;
        const x=mock.handle(a.method,a.path,h,a.body?JSON.parse(a.body):null); res={status:x.status,body:x.body?JSON.stringify(x.body):'',etag:x.etag||''}; break; }
    case 'listen': res={text:'оплатить после сверки актов', offline:true}; break;
    default: res={ok:true};

@@ -29,7 +29,7 @@ class ApiClient(context: Context) {
         val url = store.get(K_URL) ?: throw IllegalStateException("Устройство не подключено")
         val b = Request.Builder().url(url + path)
             .header("X-VL-Device", store.get(K_DEVICE) ?: "")
-            .header("Authorization", "Bearer " + (store.get(K_KEY) ?: ""))
+            .header("X-VL-Key", store.get(K_KEY) ?: "")   // не Authorization: его обрабатывают веб-сервер и платформа 1С
             .header("Accept", "application/json")
         if (!etag.isNullOrEmpty()) b.header("If-None-Match", etag)
         if (method == "POST") b.post((body ?: "{}").toRequestBody(JSON)) else b.get()

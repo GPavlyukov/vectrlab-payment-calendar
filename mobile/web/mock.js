@@ -104,9 +104,10 @@
     function auth(h, activation) {
       const id = (h['x-vl-device'] || '').toLowerCase();
       const a = h.authorization || '';
+      const key = (h['x-vl-key'] || (a.toLowerCase().startsWith('bearer ') ? a.slice(7) : '')).trim();
       const d = devices[id];
-      if (!id || !a.toLowerCase().startsWith('bearer ')) return err(401, 'unauthorized', 'Устройство не подключено. Отсканируйте QR-код в настройках платежного календаря.');
-      if (!d || d.key !== a.slice(7).trim()) return err(401, 'unauthorized', 'Ключ устройства неверный. Подключите устройство заново по QR-коду.');
+      if (!id || !key) return err(401, 'unauthorized', 'Устройство не подключено. Отсканируйте QR-код в настройках платежного календаря.');
+      if (!d || d.key !== key) return err(401, 'unauthorized', 'Ключ устройства неверный. Подключите устройство заново по QR-коду.');
       if (d.state === 'revoked') return err(401, 'revoked', 'Устройство отключено в 1С. Подключите его заново по QR-коду.');
       if (d.state === 'pending' && !activation) return err(401, 'not_activated', 'Устройство не активировано.');
       return { device: d, id };

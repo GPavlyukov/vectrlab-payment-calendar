@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.5';
+  const VERSION = '0.9.6';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -104,12 +104,12 @@
     }
     if (S.mode === 'demo') {
       await new Promise((ok) => setTimeout(ok, 120));
-      const h = { 'X-VL-Device': S.conn.device, Authorization: 'Bearer ' + S.conn.key };
+      const h = { 'X-VL-Device': S.conn.device, 'X-VL-Key': S.conn.key };
       if (etag) h['If-None-Match'] = etag;
       const r = mock.handle(method, path, h, body ? JSON.parse(JSON.stringify(body)) : null);
       return { status: r.status, body: r.body ? JSON.parse(JSON.stringify(r.body)) : null, etag: r.etag || '' };
     }
-    const h = { 'X-VL-Device': S.conn.device, Authorization: 'Bearer ' + S.conn.key };
+    const h = { 'X-VL-Device': S.conn.device, 'X-VL-Key': S.conn.key };
     if (body) h['Content-Type'] = 'application/json';
     if (etag) h['If-None-Match'] = etag;
     let res;
