@@ -163,7 +163,9 @@
       const withEtag = (val) => { const e = hash(JSON.stringify(val)); if (h['if-none-match'] === e) return { status: 304, etag: e, body: null }; return { status: 200, etag: e, body: val }; };
       if (method === 'GET' && path === '/v1/registers') {
         const st = /state=recent/.test(query) ? 'recent' : 'pending';
-        const items = registers.filter((r) => (st === 'pending') === (r.status === 'НаСогласовании')).map(summary);
+        const qf = (query.match(/from=([\d-]{10})/) || [])[1] || '', qt = (query.match(/to=([\d-]{10})/) || [])[1] || '9999';
+        const items = registers.filter((r) => (st === 'pending') === (r.status === 'НаСогласовании'))
+          .map(summary).filter((x) => st === 'pending' || (x.created.slice(0, 10) >= qf && x.created.slice(0, 10) <= qt));
         if (st === 'recent') items.sort((x, y) => (y.decisionDate > x.decisionDate ? 1 : -1));
         return withEtag({ state: st, currency: '₽', items });
       }

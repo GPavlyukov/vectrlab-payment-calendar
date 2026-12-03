@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.8';
+  const VERSION = '0.9.9';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -89,7 +89,7 @@
   const S = {
     mode: native ? 'native' : 'none', conn: null, me: null, vpn: { state: native ? 'unknown' : 'demo' },
     erp: 'unknown', lastSync: null, tab: 'pending', lists: { pending: null, recent: null }, etag: {},
-    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false, login1c: '',
+    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false, login1c: '', period: Store.get('period', null),
     drafts: Store.get('drafts', {}), knownPending: null, loading: false,
   };
 
@@ -170,10 +170,36 @@
   }
 
   /* ---------- загрузка данных ---------- */
+  /* Период списка «Решения» — по дате реестра; выбор хранится на устройстве */
+  const PERIODS = [['week', 'Неделя'], ['month', 'Месяц'], ['quarter', 'Квартал'], ['year', 'Год'], ['custom', 'Даты']];
+  function periodRange() {
+    const p = S.period || { kind: 'month' };
+    const t = today();
+    if (p.kind === 'custom' && p.from && p.to) return { from: p.from <= p.to ? p.from : p.to, to: p.from <= p.to ? p.to : p.from };
+    const days = { week: 7, quarter: 92, year: 366 }[p.kind] || 31;
+    return { from: addDays(t, -days + 1), to: t };
+  }
+  function setPeriod(p) {
+    S.period = p; Store.set('period', p);
+    S.lists.recent = null; S.etag.recent = '';
+    renderList(); loadList('recent');
+  }
+  function periodHtml() {
+    const p = S.period || { kind: 'month' };
+    const r = periodRange();
+    const rc = S.lists.recent;
+    const sum = rc && rc.items.length ? ` · ${rc.items.length} ${plural(rc.items.length, 'реестр', 'реестра', 'реестров')} на ${short(rc.items.reduce((a, x) => a + x.amount, 0))}` : '';
+    return `<div class="period"><div class="chips">${PERIODS.map(([k, n]) => `<button data-act="period" data-k="${k}" class="${p.kind === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      ${p.kind === 'custom' ? `<div class="pdates"><label>с <input type="date" id="pFrom" value="${esc(r.from)}" max="${today()}"></label><label>по <input type="date" id="pTo" value="${esc(r.to)}" max="${today()}"></label></div>` : ''}
+      <div class="ro">Реестры от ${dmy(r.from)} по ${dmy(r.to)}${sum}</div></div>`;
+  }
+
   async function loadList(state, silent) {
     if (!S.conn && S.mode !== 'native') return;
     try {
-      const r = await api('GET', '/v1/registers?state=' + state, null, S.etag[state]);
+      const pr = state === 'recent' ? periodRange() : null;
+      const r = await api('GET', '/v1/registers?state=' + state + (pr ? `&from=${pr.from}&to=${pr.to}` : ''), null, S.etag[state]);
+      if (pr && (pr.from !== periodRange().from || pr.to !== periodRange().to)) return;   // период сменили, пока шел запрос
       S.erp = 'ok'; S.lastSync = new Date();
       if (handleAuthError(r)) return;
       if (r.status === 200) {
@@ -278,13 +304,13 @@
   function regCard(x, pendingTab) {
     const sel = S.regId === x.id ? ' sel' : '';
     const deadline = x.periodFrom === today() ? '<span class="pill warn">оплата сегодня</span>' : x.periodFrom < today() ? '<span class="pill warn">срок прошел</span>' : `<span class="pill">с ${dm(x.periodFrom)}</span>`;
-    const st = x.status === 'Утвержден' ? 'ok' : x.status === 'Возвращен' ? 'no' : 'warn';
+    const st = ['Утвержден', 'ПлатежкиСозданы', 'Оплачен'].indexOf(x.status) >= 0 ? 'ok' : x.status === 'Возвращен' ? 'no' : 'warn';
     return `<button class="reg${sel}" data-act="open" data-id="${esc(x.id)}">
       <div class="row"><span class="t">Реестр № ${esc(x.number)}</span>${pendingTab ? deadline : `<span class="pill ${st}">${esc(x.statusName)}</span>`}</div>
       <span class="s">от ${dmy(x.created)} · ${esc(x.author)}${x.org ? ' · ' + esc(x.org) : ''}</span>
       <div class="row"><span class="sum">${money(x.amount)}</span><span class="s">${x.count} ${plural(x.count, 'заявка', 'заявки', 'заявок')}</span></div>
       ${x.comment ? `<span class="c">«${esc(x.comment)}»</span>` : ''}
-      ${pendingTab ? '<span class="go">Принять решение</span>' : `<span class="s">Решение ${x.decisionDate ? dmy(x.decisionDate) + ' в ' + x.decisionDate.slice(11, 16) : ''}: утверждено ${x.approved}, отклонено ${x.rejected}</span>`}
+      ${pendingTab ? '<span class="go">Принять решение</span>' : `<span class="s">${x.decisionDate ? 'Решение ' + dmy(x.decisionDate) + ' в ' + x.decisionDate.slice(11, 16) + ': ' : ''}утверждено ${x.approved}, отклонено ${x.rejected}</span>`}
     </button>`;
   }
 
@@ -295,14 +321,16 @@
     const items = S.tab === 'pending' ? p && p.items : rc && rc.items;
     let body;
     if (!items) body = `<div class="empty">${S.err ? '<b>Нет данных</b>' + esc(S.err) + '<br><br><button class="btn" data-act="reload">Повторить</button>' : 'Загрузка…'}</div>`;
-    else if (!items.length) body = S.tab === 'pending' ? '<div class="empty"><b>Реестров на согласовании нет</b>Новый реестр появится здесь автоматически и придет уведомлением.</div>' : '<div class="empty"><b>Решений за 30 дней нет</b></div>';
+    else if (!items.length) body = S.tab === 'pending' ? '<div class="empty"><b>Реестров на согласовании нет</b>Новый реестр появится здесь автоматически и придет уведомлением.</div>' : '<div class="empty"><b>Реестров за период нет</b>Выберите период длиннее.</div>';
     else body = items.map((x) => regCard(x, S.tab === 'pending')).join('') + (S.tab === 'pending' ? '<div class="hint">Новые реестры появляются автоматически и приходят уведомлением. Согласованные в ERP исчезают из списка сами.</div>' : '');
     el.innerHTML = `${S.mode === 'demo' ? '<div class="demo-flag">Демо-режим: данные условные, в 1С ничего не записывается</div>' : ''}
       <div class="top"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div><h1>Реестры платежей</h1><div class="status">${statusChips()}</div></div>
       <div class="tabs"><button class="tab ${S.tab === 'pending' ? 'on' : ''}" data-act="tab" data-tab="pending">На согласовании${p && p.items.length ? ` <span class="badge">${p.items.length}</span>` : ''}</button>
-        <button class="tab ${S.tab === 'recent' ? 'on' : ''}" data-act="tab" data-tab="recent">Недавние решения</button></div>
-      <div class="scroll"><div class="list">${body}</div></div>
+        <button class="tab ${S.tab === 'recent' ? 'on' : ''}" data-act="tab" data-tab="recent">Решения</button></div>
+      <div class="scroll">${S.tab === 'recent' ? periodHtml() : ''}<div class="list">${body}</div></div>
       ${navHtml('list')}`;
+    const onDate = () => { const f = ($('#pFrom') || {}).value, t = ($('#pTo') || {}).value; if (f && t) setPeriod({ kind: 'custom', from: f, to: t }); };
+    const pf = $('#pFrom'), pt = $('#pTo'); if (pf) pf.addEventListener('change', onDate); if (pt) pt.addEventListener('change', onDate);
   }
   function navHtml(on) {
     return `<nav class="bottom-nav"><button class="${on === 'list' ? 'on' : ''}" data-act="nav" data-to="list">${I.list}Реестры</button><button class="${on === 'settings' ? 'on' : ''}" data-act="nav" data-to="settings">${I.gear}Настройки</button></nav>`;
@@ -671,6 +699,12 @@
         renderList(); break;
       }
       case 'forget': forgetConnection(true); break;
+      case 'period': {
+        const k = t.dataset.k;
+        if (k === 'custom') { const r = periodRange(); setPeriod({ kind: 'custom', from: r.from, to: r.to }); }
+        else setPeriod({ kind: k });
+        break;
+      }
       case 'login-save': case 'login-clear': {
         const clear = a === 'login-clear';
         const login = clear ? '' : String(($('#login1c') || {}).value || '').trim();
