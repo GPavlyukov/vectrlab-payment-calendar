@@ -6,11 +6,12 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.11';
+  const VERSION = '0.9.12';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
-  const money = (v, cur) => nf.format(Math.round(v * 100) / 100) + ' ' + (cur || '₽');
+  const nf2 = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v, cur) => { const r = Math.round(v * 100) / 100; return (Number.isInteger(r) ? nf : nf2).format(r) + ' ' + (cur || '₽'); };
   function short(v, cur) {
     const a = Math.abs(v);
     if (a >= 1e6) return (v / 1e6).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' млн ' + (cur || '₽');
@@ -27,6 +28,15 @@
   const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   const today = () => isoD(new Date());
   const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return isoD(d); };
+  const DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+  /* Платежные дни для остатка: из 1С (payDays — рабочие дни по производственному календарю), иначе Пн–Пт */
+  const payDaysAfter = (d) => {
+    let list = (S.reg && S.reg.payDays && S.reg.payDays.length) ? S.reg.payDays.slice() : null;
+    if (!list) { list = []; let v = today(); while (list.length < 60) { v = addDays(v, 1); const w = pd(v).getDay(); if (w !== 0 && w !== 6) list.push(v); } }
+    return list.filter((x) => x > d && x >= today());
+  };
+  const parseMoney = (t) => { const v = Number(String(t || '').replace(/[\s\u00a0]/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
+  const moneyText = (v) => (Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',');
   const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(16) + Math.random().toString(16).slice(2));
   const shortNum = (n) => { let t = String(n).trim(); const p = t.lastIndexOf('-'); if (p >= 0) t = t.slice(p + 1); return t.replace(/^0+(?=\d)/, ''); };
@@ -386,6 +396,7 @@
     let state = '', acts = '';
     if (d && d.v === 'no') state = `<div class="why">Отклонено: ${esc(d.why)}</div>`;
     if (d && d.v === 'part') state = `<div class="pinfo">Оплатить часть: ${money(d.pay, cur)} сейчас · остаток ${money(Math.round((x.amount - d.pay) * 100) / 100, cur)} на ${dm(d.restDate)} (№${esc(shortNum(x.number))}/2, «Согласована»)</div>`;
+    if (!S.reg.canApprove && x.partNote) state = `<div class="pinfo">½ Частичная оплата: ${esc(x.partNote)}</div>`;
     if (S.reg.canApprove) {
       acts = `<div class="acts">
         <button class="btn grow ${d && d.v === 'ok' ? 'sel-ok' : ''}" data-act="ok" data-id="${esc(x.id)}">${d && d.v === 'ok' ? '✓ Утверждено' : 'Утвердить'}</button>
@@ -434,36 +445,36 @@
       b = `<div class="ro">${esc(x.vendor)} · ${money(x.amount, cur)}</div>
         <div class="chips">${reasons.map((r) => `<button data-act="reason" data-r="${esc(r)}" class="${sheet.why === r ? 'on' : ''}">${esc(r)}</button>`).join('')}</div>
         <div class="ta"><textarea id="whyText" placeholder="Причина отклонения — обязательно. Можно надиктовать">${esc(sheet.why || '')}</textarea><button class="mic" data-act="mic" data-target="whyText" aria-label="Голосовой ввод">${I.mic}</button></div>
-        <div class="note">Заявка получит статус «Не согласована» и вернется казначею с этой причиной.</div>`;
+        <div class="note">Заявка останется в статусе «Согласована» и вернется в платежный календарь казначею с этой причиной — ее перенесут на ближайший платежный день.</div>`;
       f = `<button class="btn grow" data-act="sheet-close">Отмена</button><button class="btn grow" style="background:var(--red);border-color:var(--red);color:#fff" data-act="no-save">Отклонить</button>`;
     } else if (sheet.kind === 'part') {
       const x = S.reg.rows.find((r) => r.id === sheet.id);
-      const pay = sheet.pay, rest = Math.round((x.amount - pay) * 100) / 100;
+      const pay = parseMoney(sheet.payText), valid = pay > 0 && pay < x.amount;
+      const rest = valid ? Math.round((x.amount - pay) * 100) / 100 : 0;
       const n = shortNum(x.number);
-      const p1 = recalcPurpose(x.purpose, x.amount, pay), p2 = recalcPurpose(x.purpose, x.amount, rest);
-      const valid = pay > 0 && pay < x.amount;
-      const opts = [3, 7, 14].map((k) => { const v = addDays(x.date, k) < today() ? addDays(today(), k) : addDays(x.date, k); return `<button data-act="rest" data-d="${v}" class="${sheet.restDate === v ? 'on' : ''}">${dm(v)}</button>`; }).join('');
+      const p1 = recalcPurpose(x.purpose, x.amount, valid ? pay : x.amount), p2 = recalcPurpose(x.purpose, x.amount, rest);
+      const days = payDaysAfter(x.date);
+      const opts = days.slice(0, 15).map((v) => `<button data-act="rest" data-d="${v}" class="${sheet.restDate === v ? 'on' : ''}">${DOW[pd(v).getDay()]} ${dm(v)}</button>`).join('');
       h = 'Оплатить часть';
       b = `<div class="ro">${esc(x.number)} · ${esc(x.vendor)} · ${money(x.amount, cur)}</div>
         <div class="part p1"><div class="l"><span>Оплатить сейчас · № ${esc(n)}/1</span><span>К оплате · ${dm(x.date)}</span></div>
-          <div class="big">${pay ? money(pay, cur) : '0 ' + cur}</div>
-          <input class="amount-input" id="payInput" inputmode="decimal" value="${pay || ''}" placeholder="Сумма к оплате">
-          ${p1.changed ? `<div class="pv">Назначение: ${markPurpose(p1.text)}</div>` : ''}</div>
+          <input class="amount-input pay-edit" id="payInput" inputmode="decimal" autocomplete="off" value="${esc(sheet.payText)}" placeholder="Сумма к оплате" aria-label="Сумма к оплате, ${esc(cur)}">
+          <div class="pv" id="pv1" ${valid && p1.changed ? '' : 'hidden'}>Назначение: ${valid && p1.changed ? markPurpose(p1.text) : ''}</div></div>
         <div class="chips"><button data-act="pct" data-p="30">30%</button><button data-act="pct" data-p="50">Пополам</button><button data-act="pct" data-p="70">70%</button></div>
         <div class="part"><div class="l"><span>Остаток позже · № ${esc(n)}/2</span><span>Согласована · в календарь</span></div>
-          <div class="big" style="font-size:22px">${valid ? money(rest, cur) : '—'}</div>
-          <div class="dates"><span class="ro">на</span><div class="chips">${opts}</div><input type="date" id="restDate" min="${today()}" value="${esc(sheet.restDate)}"></div>
-          ${valid && p2.changed ? `<div class="pv">Назначение: ${markPurpose(p2.text)}</div>` : ''}</div>
-        <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', '⌫'].map((k) => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>
-        <div class="note">Как при разделении в 1С: две заявки №${esc(n)}/1 и №${esc(n)}/2, суммы в назначении пересчитаны, в комментарии — исходная сумма ${money(x.amount, cur)} и номера частей. Применяется при отправке решения.</div>
-        ${sheet.err ? `<div class="err">${esc(sheet.err)}</div>` : ''}`;
-      f = `${draft().rows[x.id] && draft().rows[x.id].v === 'part' ? '<button class="btn" data-act="part-clear">Убрать</button>' : ''}<button class="btn g grow" data-act="part-save" ${valid && sheet.restDate ? '' : 'disabled'}>Утвердить ${valid ? money(pay, cur) : ''} к оплате</button>`;
+          <div class="big" id="restBig" style="font-size:22px">${valid ? money(rest, cur) : '—'}</div>
+          <div class="ro" style="margin:4px 0 6px">Дата оплаты остатка — только платежные дни</div>
+          <div class="chips day-chips">${opts || '<span class="ro">Нет платежных дней — обновите реестр</span>'}</div></div>
+        <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map((k) => `<button data-act="key" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="note">Как при разделении в 1С: две заявки №${esc(n)}/1 и №${esc(n)}/2, суммы в назначении пересчитаны, в комментарии — исходная сумма ${money(x.amount, cur)} и номера частей, в реестре — пометка «Частичная оплата». Применяется при отправке решения.</div>
+        <div class="err" id="partErr" ${sheet.err || (!valid && sheet.payText) ? '' : 'hidden'}>${esc(sheet.err || (!valid && sheet.payText ? 'Сумма к оплате должна быть больше нуля и меньше суммы заявки' : ''))}</div>`;
+      f = `${draft().rows[x.id] && draft().rows[x.id].v === 'part' ? '<button class="btn" data-act="part-clear">Убрать</button>' : ''}<button class="btn g grow" id="partSave" data-act="part-save" ${valid && sheet.restDate ? '' : 'disabled'}>${valid ? 'Утвердить ' + money(pay, cur) + ' к оплате' : 'Утвердить часть'}</button>`;
     } else if (sheet.kind === 'send') {
       const t = totals(); const d = draft();
       h = 'Отправить решение?';
       b = `<div class="kv"><span>Утверждено</span><b>${t.ok} — ${money(S.reg.rows.filter((x) => (d.rows[x.id] || {}).v === 'ok').reduce((s, x) => s + x.amount, 0), cur)} → «К оплате»</b>
           ${t.part ? `<span>Оплата части</span><b>${t.part} — ${money(S.reg.rows.filter((x) => (d.rows[x.id] || {}).v === 'part').reduce((s, x) => s + d.rows[x.id].pay, 0), cur)} сейчас, остатки → «Согласована»</b>` : ''}
-          <span>Отклонено</span><b>${t.no} — ${money(t.sumNo, cur)} → «Не согласована»</b></div>
+          <span>Отклонено</span><b>${t.no} — ${money(t.sumNo, cur)} → остаются «Согласована», в календарь</b></div>
         <div class="ta"><textarea id="sendComment" placeholder="Комментарий к решению — необязательно">${esc(d.comment || '')}</textarea><button class="mic" data-act="mic" data-target="sendComment" aria-label="Голосовой ввод">${I.mic}</button></div>
         <div class="note">Задача согласования в 1С будет выполнена. Изменить решение после отправки нельзя.</div>
         ${sheet.err ? `<div class="err">${esc(sheet.err)}</div>` : ''}`;
@@ -479,8 +490,22 @@
     el.innerHTML = `<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-label="${esc(h)}"><div class="sh"><b>${esc(h)}</b><button class="x" data-act="sheet-close" aria-label="Закрыть">✕</button></div><div class="sb">${b}</div><div class="sf">${f}</div></div></div>`;
     const why = $('#whyText'); if (why) why.addEventListener('input', () => { sheet.why = why.value; });
     const sc = $('#sendComment'); if (sc) sc.addEventListener('input', () => { draft().comment = sc.value; saveDrafts(); });
-    const pi = $('#payInput'); if (pi) pi.addEventListener('change', () => { const v = Number(String(pi.value).replace(/\s/g, '').replace(',', '.')); sheet.pay = isFinite(v) ? Math.round(v * 100) / 100 : 0; renderSheet(); });
-    const rd = $('#restDate'); if (rd) rd.addEventListener('change', () => { if (rd.value && rd.value >= today()) sheet.restDate = rd.value; renderSheet(); });
+    const pi = $('#payInput'); if (pi) pi.addEventListener('input', () => { sheet.payText = pi.value; sheet.fresh = false; sheet.err = ''; partLive(); });
+    const onDay = el.querySelector('.day-chips .on'); if (onDay && onDay.scrollIntoView) onDay.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+
+  /* Живое обновление окна «Оплатить часть» при вводе с клавиатуры телефона — без перерисовки,
+     чтобы поле не теряло фокус и нажатие «Утвердить» не пропадало. */
+  function partLive() {
+    if (!sheet || sheet.kind !== 'part') return;
+    const x = S.reg.rows.find((r) => r.id === sheet.id), cur = (S.reg && S.reg.currency) || '₽';
+    const pay = parseMoney(sheet.payText), valid = pay > 0 && pay < x.amount;
+    const rest = valid ? Math.round((x.amount - pay) * 100) / 100 : 0;
+    const set = (id, fn) => { const e = $('#' + id); if (e) fn(e); };
+    set('restBig', (e) => { e.textContent = valid ? money(rest, cur) : '—'; });
+    set('partErr', (e) => { const t = !valid && sheet.payText ? 'Сумма к оплате должна быть больше нуля и меньше суммы заявки' : ''; e.textContent = t; e.hidden = !t; });
+    set('partSave', (e) => { e.disabled = !(valid && sheet.restDate); e.textContent = valid ? 'Утвердить ' + money(pay, cur) + ' к оплате' : 'Утвердить часть'; });
+    set('pv1', (e) => { const p1 = recalcPurpose(x.purpose, x.amount, valid ? pay : x.amount); e.hidden = !(valid && p1.changed); e.innerHTML = valid && p1.changed ? 'Назначение: ' + markPurpose(p1.text) : ''; });
   }
 
   /* ---------- голосовой ввод ---------- */
@@ -667,8 +692,10 @@
       case 'no': { const cur = draft().rows[t.dataset.id]; openSheet({ kind: 'no', id: t.dataset.id, why: cur && cur.v === 'no' ? cur.why : '' }); break; }
       case 'part': {
         const x = S.reg.rows.find((r) => r.id === t.dataset.id); const cur = draft().rows[x.id];
-        const def = addDays(x.date, 7) < today() ? addDays(today(), 7) : addDays(x.date, 7);
-        openSheet({ kind: 'part', id: x.id, pay: cur && cur.v === 'part' ? cur.pay : Math.round(x.amount / 2), restDate: cur && cur.v === 'part' ? cur.restDate : def });
+        const days = payDaysAfter(x.date), week = addDays(x.date < today() ? today() : x.date, 7);
+        const def = days.find((v) => v >= week) || days[0] || '';
+        const keep = cur && cur.v === 'part' && days.indexOf(cur.restDate) >= 0 ? cur.restDate : def;
+        openSheet({ kind: 'part', id: x.id, payText: moneyText(cur && cur.v === 'part' ? cur.pay : Math.round(x.amount / 2)), fresh: true, restDate: keep });
         break;
       }
       case 'approve-rest': S.reg.rows.forEach((x) => { if (!draft().rows[x.id]) draft().rows[x.id] = { v: 'ok' }; }); saveDrafts(); renderDetail(true); break;
@@ -682,16 +709,24 @@
         if (!why) { toast('Укажите причину отклонения'); return; }
         const id = sheet.id; closeSheet(); setDecision(id, { v: 'no', why }); break;
       }
-      case 'pct': { const x = S.reg.rows.find((r) => r.id === sheet.id); sheet.pay = Math.round(x.amount * Number(t.dataset.p) / 100); renderSheet(); break; }
+      case 'pct': { const x = S.reg.rows.find((r) => r.id === sheet.id); sheet.payText = moneyText(Math.round(x.amount * Number(t.dataset.p)) / 100); sheet.fresh = true; sheet.err = ''; renderSheet(); break; }
       case 'key': {
-        const x = S.reg.rows.find((r) => r.id === sheet.id);
-        let s = String(Math.floor(sheet.pay || 0));
-        if (t.dataset.k === '⌫') s = s.slice(0, -1); else s = (s === '0' ? '' : s) + t.dataset.k;
-        const v = Number(s || 0);
-        sheet.pay = v >= x.amount ? sheet.pay : v; sheet.err = v >= x.amount ? 'Сумма к оплате должна быть меньше суммы заявки' : ''; renderSheet(); break;
+        // Кнопки приложения: после «Пополам/30%/70%» и при открытии ввод начинается заново
+        const k = t.dataset.k, wasFresh = sheet.fresh;
+        let txt = wasFresh ? '' : String(sheet.payText || '');
+        sheet.fresh = false;
+        if (k === '⌫') txt = wasFresh ? '' : txt.slice(0, -1);
+        else if (k === ',') { if (txt.indexOf(',') < 0) txt = (txt || '0') + ','; }
+        else { const dec = txt.split(',')[1]; if (dec === undefined || dec.length < 2) txt = (txt === '0' ? '' : txt) + k; }
+        sheet.payText = txt; sheet.err = ''; renderSheet(); break;
       }
       case 'rest': sheet.restDate = t.dataset.d; renderSheet(); break;
-      case 'part-save': { const id = sheet.id; const v = { v: 'part', pay: sheet.pay, restDate: sheet.restDate }; closeSheet(); setDecision(id, v); break; }
+      case 'part-save': {
+        const x = S.reg.rows.find((r) => r.id === sheet.id), pay = parseMoney(sheet.payText);
+        if (!(pay > 0 && pay < x.amount)) { sheet.err = 'Сумма к оплате должна быть больше нуля и меньше суммы заявки'; renderSheet(); break; }
+        if (!sheet.restDate) { sheet.err = 'Выберите платежный день для остатка'; renderSheet(); break; }
+        const id = sheet.id; const v = { v: 'part', pay, restDate: sheet.restDate }; closeSheet(); setDecision(id, v); break;
+      }
       case 'part-clear': { const id = sheet.id; closeSheet(); setDecision(id, null); break; }
       case 'mic': listen(t.dataset.target); break;
       case 'ping': {

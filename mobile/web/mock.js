@@ -96,6 +96,7 @@
         decisionDate: r.decisionDate ? r.decisionDate.replace('T', ' ').slice(0, 16) : '', currency: '₽',
         task: { id: 't-' + r.id, author: r.author, date: '', deadline: '', done: r.status !== 'НаСогласовании' },
         canApprove: r.status === 'НаСогласовании', rows: r.rows.map((x) => Object.assign({}, x)), accounts,
+        payDays: (() => { const out = []; const v = new Date(); v.setHours(12); while (out.length < 40) { v.setDate(v.getDate() + 1); if (v.getDay() % 6) out.push(v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0')); } return out; })(),
       };
     }
     function shortNum(n) { let t = String(n).trim(); const p = t.lastIndexOf('-'); if (p >= 0) t = t.slice(p + 1); return t.replace(/^0+(?=\d)/, ''); }
@@ -131,12 +132,13 @@
       let ok = 0, no = 0, sum = 0; const parts = [];
       for (const x of r.rows) {
         const d = byId[x.id];
-        if (d.v === 'no') { x.decision = 'no'; x.why = d.why; x.status = x.statusName = 'Не согласована'; no++; continue; }
+        if (d.v === 'no') { x.decision = 'no'; x.why = d.why; x.status = x.statusName = 'Согласована'; no++; continue; }
         if (d.v === 'part') {
           const rest = Math.round((x.amount - d.pay) * 100) / 100;
           const n = shortNum(x.number);
           parts.push(`№${n} — ${d.pay} сейчас, остаток ${rest} на ${d.restDate} (заявка ЕР00-000${++seq})`);
           x.purpose = x.purpose.replace(sumTxt(x.amount), sumTxt(d.pay)).replace(vat(x.amount), vat(d.pay));
+          x.partNote = `${d.pay} из ${x.amount} сейчас, остаток ${rest} на ${d.restDate}`;
           x.amount = d.pay; x.part = '№' + n + '/1';
         }
         x.decision = 'ok'; x.why = ''; x.status = 'КОплате'; x.statusName = 'К оплате'; ok++; sum += x.amount;

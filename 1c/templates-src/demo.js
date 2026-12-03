@@ -56,6 +56,7 @@
     'uuid-147': { kind: 'approved', text: 'Заявка утверждена в реестре платежей № VL00-000013 от 06.11.2026.' }
   };
   payments.forEach(function (p) { if (p.id === 'uuid-143') p.pp = '№ 1021 от 09.11.2026'; });
+  payments.forEach(function (p) { if (p.number === 'ЗП-000142') p.rejected = { reg: 'Реестр платежей № VL00-000014 от 06.11.2026', why: 'Сначала сверка с поставщиком', date: '06.11.2026 17:40' }; });
   function withLocks(list) {
     return list.map(function (p) {
       var lock = LOCKS[p.id] || (st.inRegister[p.id] ? { kind: 'approval', text: 'Заявка в реестре на согласовании: ' + st.inRegister[p.id] + '.' } : null);
@@ -72,7 +73,7 @@
       today: today, factDate: st.start < today ? st.start : today,
       period: { start: st.start, end: end, days: st.days, dates: dates, allDates: all },
       nonWorking: weekends(add(today, -120), add(end, 120)), calendarFrom: add(today, -120), calendarTo: add(end, 120),
-      calendarSource: 'Демо · Пн–Пт', errors: [], warnings: warnings || [],
+      calendarSource: 'Демо · Пн–Пт', registerDays: ['2026-11-06', '2026-11-09'], errors: [], warnings: warnings || [],
       orgs: [{ id: 'o1', name: 'АПК «Зеленые поля»' }, { id: 'o2', name: 'ООО «АгроСервис»' }],
       accounts: JSON.parse(JSON.stringify(accounts)), receipts: receipts, incomes: JSON.parse(JSON.stringify(incomes)), planned: JSON.parse(JSON.stringify(planned.filter(function (x) { return x.date >= today && x.date <= end || st.draft[x.id]; }))), articles: articles, currency: '₽', statuses: [{ id: 'НеСогласована', name: 'Не согласована' }, { id: 'Согласована', name: 'Согласована' }, { id: 'КОплате', name: 'К оплате' }, { id: 'Отклонена', name: 'Отклонена' }], approvedStatuses: ['Согласована', 'КОплате'], registerStatus: 'Согласована', registers: st.registers, inRegister: st.inRegister, docTitles: { out: 'Заявка на расходование денежных средств', plan: 'Ожидаемое поступление денежных средств' },
       payments: withLocks(JSON.parse(JSON.stringify(payments))), rights: RIGHTS, approver: /approver=none/.test(location.search) ? '' : 'Петрова Е. А.', view: { byArticle: !/flat/.test(location.search) }, draft: JSON.parse(JSON.stringify(st.draft)), history: st.history

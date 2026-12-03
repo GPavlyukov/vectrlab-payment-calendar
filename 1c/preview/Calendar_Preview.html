@@ -206,11 +206,25 @@ footer{justify-content:flex-end;padding:14px 0 24px}footer button{font-size:11px
 .metric strong .cur{font-size:17px;font-weight:400;color:#7c8c83;letter-spacing:0}
 .metric small b{color:#4f6458;font-weight:650}
 .bridge{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.marker.rejected:before{content:'';position:absolute;top:-4px;left:-4px;width:8px;height:8px;border-radius:50%;background:#c4573e;border:2px solid white}
+.notice.leftovers{background:#fdf3ef;border-color:#efcdbf;color:#6b3626;line-height:1.55}
+.notice.leftovers b{color:#4f2416}
+.lo-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 0;border-top:1px solid #f1dbd2}
+.lo-row:first-of-type{border-top:0}
+.lo-row .lo-what{flex:1 1 420px;min-width:0}
+.lo-row small{display:block;color:#8a5a4a}
+.lo-btn{padding:5px 11px;border:1px solid #d9a898;border-radius:8px;background:white;color:#7a2f1c;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.lo-btn:hover{background:#fbe7e0}
+.lo-btn.pri{background:#b4523d;border-color:#b4523d;color:white}
+.lo-btn.pri:hover{background:#9c4532}
+.lo-btn:disabled{opacity:.5;cursor:default}
+.lo-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:4px}
 </style></head><body>
 <main>
 <section class="heading"><div><h1>Платежный календарь</h1></div></section>
 <div id="errors" class="notice error" hidden></div>
 <div id="warnings" class="notice" hidden></div>
+<div id="leftovers" class="notice leftovers" hidden></div>
 <section class="metrics" id="metrics"></section>
 <div class="filters"><label>Организация <select id="org"><option value="all">Все организации</option></select></label><label>Счет <select id="account"><option value="all">Все счета</option></select></label><label>Ожидаемые поступления <select id="planMode"><option value="include">Учитывать в прогнозе</option><option value="exclude">Не учитывать в прогнозе</option></select></label></div>
 <section class="workspace"><div class="section-head plan-heading"><div><h2>План движения денежных средств <span id="count"></span></h2></div><div class="legend"><span><i class="blue"></i>Поступление</span><span><i class="blue-plan"></i>Ожидаемое</span><span><i class="green"></i>Согласована</span><span><i class="violet"></i>К оплате</span><span><i class="amber"></i>На согласовании</span><span><i class="red"></i>За сроком</span></div></div>
@@ -302,6 +316,7 @@ footer{justify-content:flex-end;padding:14px 0 24px}footer button{font-size:11px
     'uuid-147': { kind: 'approved', text: 'Заявка утверждена в реестре платежей № VL00-000013 от 06.11.2026.' }
   };
   payments.forEach(function (p) { if (p.id === 'uuid-143') p.pp = '№ 1021 от 09.11.2026'; });
+  payments.forEach(function (p) { if (p.number === 'ЗП-000142') p.rejected = { reg: 'Реестр платежей № VL00-000014 от 06.11.2026', why: 'Сначала сверка с поставщиком', date: '06.11.2026 17:40' }; });
   function withLocks(list) {
     return list.map(function (p) {
       var lock = LOCKS[p.id] || (st.inRegister[p.id] ? { kind: 'approval', text: 'Заявка в реестре на согласовании: ' + st.inRegister[p.id] + '.' } : null);
@@ -318,7 +333,7 @@ footer{justify-content:flex-end;padding:14px 0 24px}footer button{font-size:11px
       today: today, factDate: st.start < today ? st.start : today,
       period: { start: st.start, end: end, days: st.days, dates: dates, allDates: all },
       nonWorking: weekends(add(today, -120), add(end, 120)), calendarFrom: add(today, -120), calendarTo: add(end, 120),
-      calendarSource: 'Демо · Пн–Пт', errors: [], warnings: warnings || [],
+      calendarSource: 'Демо · Пн–Пт', registerDays: ['2026-11-06', '2026-11-09'], errors: [], warnings: warnings || [],
       orgs: [{ id: 'o1', name: 'АПК «Зеленые поля»' }, { id: 'o2', name: 'ООО «АгроСервис»' }],
       accounts: JSON.parse(JSON.stringify(accounts)), receipts: receipts, incomes: JSON.parse(JSON.stringify(incomes)), planned: JSON.parse(JSON.stringify(planned.filter(function (x) { return x.date >= today && x.date <= end || st.draft[x.id]; }))), articles: articles, currency: '₽', statuses: [{ id: 'НеСогласована', name: 'Не согласована' }, { id: 'Согласована', name: 'Согласована' }, { id: 'КОплате', name: 'К оплате' }, { id: 'Отклонена', name: 'Отклонена' }], approvedStatuses: ['Согласована', 'КОплате'], registerStatus: 'Согласована', registers: st.registers, inRegister: st.inRegister, docTitles: { out: 'Заявка на расходование денежных средств', plan: 'Ожидаемое поступление денежных средств' },
       payments: withLocks(JSON.parse(JSON.stringify(payments))), rights: RIGHTS, approver: /approver=none/.test(location.search) ? '' : 'Петрова Е. А.', view: { byArticle: !/flat/.test(location.search) }, draft: JSON.parse(JSON.stringify(st.draft)), history: st.history
@@ -754,6 +769,55 @@ function refreshFilterOptions() {
   $('account').value = S.account;
 }
 
+/* ---------- Заявки «Согласована», оставшиеся вне реестра в платежных днях ----------
+   Платежный день требует внимания, если он уже прошел или по нему отправлялся реестр (P.registerDays):
+   заявки, которые не вошли в реестр или были отклонены согласующим, надо перенести на будущий платежный день. */
+function isRejected(p) { return !!p && p.kind === 'out' && !!p.rejected && effStatus(p) === P.registerStatus && !(P.inRegister || {})[p.id]; }
+function nextPayDay(d) { var t = add(d, 1); if (t < P.today) t = P.today; return nearestWorkday(t, 1); }
+function leftovers() {
+  if (!P.registerStatus) return [];
+  var regDays = {}; (P.registerDays || []).forEach(function (d) { regDays[d] = 1; });
+  var acc = accountFilter(), by = {}, list = [];
+  P.items.forEach(function (it) {
+    var p = it.doc;
+    if (it.kind !== 'out' || !acc[it.account] || p.lock || (P.inRegister || {})[p.id] || it.moved) return;
+    if (effStatus(p) !== P.registerStatus || !(it.date < P.today || regDays[it.date])) return;
+    var g = by[it.date];
+    if (!g) { g = by[it.date] = { date: it.date, items: [], sum: 0, rejected: 0, locked: 0 }; list.push(g); }
+    g.items.push(it); g.sum += it.amount;
+    if (isRejected(p)) g.rejected++;
+    if (editMode(it) === 'none') g.locked++;
+  });
+  return list.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+}
+function renderLeftovers() {
+  var box = $('leftovers'), list = leftovers();
+  box.hidden = !list.length;
+  if (!list.length) { box.innerHTML = ''; return; }
+  var total = 0, n = 0, movable = 0;
+  list.forEach(function (g) { total += g.sum; n += g.items.length; movable += g.items.length - g.locked; });
+  var h = '<div class="lo-head"><span>⚠ <b>В платежных днях остались заявки вне реестра: ' + n + ' на ' + short(total) + ' ' + esc(CUR) + '.</b> Они в статусе «' + esc(STATUS_NAMES[P.registerStatus] || P.registerStatus) +
+    '» и не будут оплачены, пока их не перенесут на будущий платежный день и не включат в реестр.</span>' +
+    (movable && list.length > 1 ? '<button type="button" class="lo-btn pri" data-lo="all">Перенести все на ближайшие платежные дни</button>' : '') + '</div>';
+  list.forEach(function (g) {
+    var t = nextPayDay(g.date), nums = g.items.slice(0, 6).map(function (it) { return label(it.doc); }).join(', ') + (g.items.length > 6 ? ' и ещё ' + (g.items.length - 6) : '');
+    h += '<div class="lo-row"><div class="lo-what"><b>' + dateText(g.date) + (g.date < P.today ? ' (прошел)' : '') + '</b> — ' + g.items.length + ' ' + plural(g.items.length, 'заявка', 'заявки', 'заявок') + ' на ' + short(g.sum) + ' ' + esc(CUR) +
+      (g.rejected ? ', из них отклонено согласующим: ' + g.rejected : '') + '<small>' + esc(nums) + (g.locked ? ' · просроченные переносит пользователь с ролью «Перенос заявок из прошлого»' : '') + '</small></div>' +
+      '<button type="button" class="lo-btn' + (list.length === 1 ? ' pri' : '') + '" data-lo="' + esc(g.date) + '"' + (g.locked === g.items.length ? ' disabled' : '') + '>Перенести на ' + dateText(t) + '</button></div>';
+  });
+  box.innerHTML = h;
+}
+function moveLeftovers(day) {
+  var batch = [];
+  leftovers().forEach(function (g) {
+    if (day !== 'all' && g.date !== day) return;
+    var t = nextPayDay(g.date);
+    g.items.forEach(function (it) { if (editMode(it) !== 'none') batch.push({ key: it.key, ch: { d: t } }); });
+  });
+  var n = batch.length ? applyBatch(batch) : 0;
+  toast(n ? 'Перенесено в черновик: ' + n + ' ' + plural(n, 'заявка', 'заявки', 'заявок') + '. Проверьте и нажмите «Применить», затем включите их в реестр.' : 'Нет заявок, которые можно перенести');
+}
+
 function render() {
   if (!P) return;
   rebuildItems();
@@ -776,6 +840,7 @@ function render() {
   $('errors').innerHTML = P.errors.length ? '<b>Обработка не смогла прочитать данные ERP.</b> Проверьте имена в функции ИменаМетаданных() модуля объекта:<br>' + P.errors.map(esc).join('<br>') : '';
   $('warnings').hidden = !P.warnings.length;
   $('warnings').innerHTML = P.warnings.map(esc).join('<br>');
+  renderLeftovers();
 
   $('period').textContent = dateText(start) + ' — ' + dateText(end) + ' ' + parse(end).getFullYear();
   $('periodStart').value = start; $('periodEnd').value = end;
@@ -835,8 +900,8 @@ function render() {
   function markerHtml(en, ln, kind) {
     var it = en.item, p = it.doc, past = it.date < P.today, mode = editMode(it), movable = mode !== 'none', lockTip = lockText(it);
     var cls = 'marker' + (kind === 'in' ? ' income' + (p.plan ? ' plan' + (S.planMode === 'include' ? '' : ' excluded') : '') + (p.posted ? '' : ' unposted') : (p.approved ? (p.status === 'КОплате' ? ' topay' : '') : ' pending') + (it.date > p.due ? ' late' : '')) +
-      (it.moved ? ' moved' : '') + (it.accMoved ? ' acc-moved' : '') + (effStatus(p) !== p.status ? ' st-moved' : '') + (S.sel[it.key] ? ' selected' : '') + (it.n > 1 ? ' part' : '') + (past && !movable ? ' past' : '') + (past && movable ? ' overdue' : '') + (p.pp ? ' has-pp' : '') + (p.kind === 'out' && p.lock ? ' locked' : '');
-    var tip = (p.vendor || p.purpose) + ' · ' + money(en.amount) + ' ' + CUR + (it.n > 1 ? ' · часть ' + (it.idx + 1) + '/' + it.n : '') + (p.parts.length > 1 ? ' · документ ' + money(p.amount) + ' ' + CUR : '') +
+      (it.moved ? ' moved' : '') + (it.accMoved ? ' acc-moved' : '') + (effStatus(p) !== p.status ? ' st-moved' : '') + (S.sel[it.key] ? ' selected' : '') + (it.n > 1 ? ' part' : '') + (past && !movable ? ' past' : '') + (past && movable ? ' overdue' : '') + (p.pp ? ' has-pp' : '') + (p.kind === 'out' && p.lock ? ' locked' : '') + (isRejected(p) ? ' rejected' : '');
+    var tip = (isRejected(p) ? '✕ Отклонена в «' + p.rejected.reg + '»' + (p.rejected.why ? ': ' + p.rejected.why : '') + ' — перенесите на платежный день. ' : '') + (p.vendor || p.purpose) + ' · ' + money(en.amount) + ' ' + CUR + (it.n > 1 ? ' · часть ' + (it.idx + 1) + '/' + it.n : '') + (p.parts.length > 1 ? ' · документ ' + money(p.amount) + ' ' + CUR : '') +
       (it.accMoved ? ' · счет: ' + accountTitle(accountById(it.account)) : '') + (it.moved ? ' · в 1С: ' + dateText(p.date) : '') + (p.pp ? ' · платёжное поручение ' + p.pp : '') + (lockTip ? '. ' + lockTip : '') + (movable ? (mode === 'date' ? ' Перетащите на сегодня или позже' : '. Перетащите на другую дату' + (canSplit(p) ? ' или на счет' : '')) + ', нажмите для карточки.' : ' Нажмите, чтобы открыть позицию.');
     return '<button class="' + cls + '" draggable="' + movable + '" data-item="' + esc(it.key) + '" data-row="' + esc(ln.key) + '"' + (it.n > 1 ? ' data-part="' + (it.idx + 1) + '/' + it.n + '"' : '') + ' aria-label="' + esc((p.vendor || p.purpose) + ', ' + money(en.amount) + ' ' + CUR + ', ' + dateText(it.date)) + '" title="' + esc(tip) + '">' + short(en.amount) + '</button>';
   }
@@ -1359,6 +1424,7 @@ $('cardDateBtn').onclick = function (e) {
   showPicker({ host: $('cardDateBtn').parentNode, owner: $('cardDateBtn'), single: true, months: 1, minDate: P.today, workOnly: true, from: $('dateInput').value,
     onApply: function (d) { $('dateInput').value = d; $('cardDateText').textContent = fullDate(d); applyCardMode(); updateDateWarning(); } });
 };
+$('leftovers').onclick = function (e) { var b = e.target.closest('[data-lo]'); if (b && !b.disabled) moveLeftovers(b.getAttribute('data-lo')); };
 $('dateRevert').onclick = function () { var it = itemByKey(editingKey); closeModal('dateModal'); if (it) revertDoc(it.doc.id); };
 $('dateSplit').onclick = function () { var it = itemByKey(editingKey); if (it) openSplit(it.doc.id); };
 $('selCard').onclick = function () { openGroupCard(); };

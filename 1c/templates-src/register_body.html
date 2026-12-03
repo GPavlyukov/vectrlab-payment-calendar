@@ -38,7 +38,20 @@ tr.rej td{background:#fdf6f3}tr.rej .who b,tr.rej .num b{text-decoration:line-th
 .seg{display:inline-flex;border:1px solid #dce3de;border-radius:8px;overflow:hidden;white-space:nowrap}
 .seg button{border:0;border-radius:0;padding:6px 10px;font-size:11px;background:#fff;color:#6b7d71;margin:0}
 .seg button+button{border-left:1px solid #dce3de}
-.seg button.ok.on{background:#16725b;color:#fff}.seg button.no.on{background:#c65c4a;color:#fff}
+.seg button.ok.on{background:#16725b;color:#fff}.seg button.no.on{background:#c65c4a;color:#fff}.seg button.part.on{background:#9a7a2e;color:#fff}
+.pinfo{margin-top:7px;font-size:11px;line-height:1.45;color:#7a5f22}.pinfo a{margin-left:6px;cursor:pointer;text-decoration:underline}
+.decision.part{color:#8a6d2b}
+.pform{display:grid;gap:12px;margin:4px 0 6px}
+.pform label{display:block;font-size:9px;letter-spacing:1px;color:#819182;font-weight:650;text-transform:uppercase;margin-bottom:6px}
+.pform input{width:100%;box-sizing:border-box;height:40px;border:1px solid #dce3de;border-radius:8px;padding:0 12px;font:inherit;font-size:18px;font-weight:650;color:#1b302f}
+.pform input.bad{border-color:#d8907e;background:#fdf6f3}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pchips button{margin:0;padding:5px 11px;border:1px solid #dce3de;border-radius:16px;background:#fff;font-size:12px;cursor:pointer;color:#33493f}
+.pchips button.on{background:#1f5a46;border-color:#1f5a46;color:#fff}
+.pchips button:hover{border-color:#9bb7a6}
+.prest{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-radius:8px;background:#f6f8f5;font-size:12px;color:#4c5e55}.prest b{font-size:15px;color:#1b302f}
+.pnote{font-size:11px !important;color:#6c7d72 !important;line-height:1.5}
+.perr{font-size:12px;color:#b4523d;min-height:16px}
 .why{margin-top:7px;width:100%;border:1px solid #efd6cc;border-radius:6px;padding:6px 8px;font-size:11px;background:#fff;color:#8b4a3a}
 .decision{font-size:11px;font-weight:600}.decision.ok{color:#16725b}.decision.no{color:#b4523d}.decision.rev{color:#8a6d2b}
 tr.rev td{background:#fbf8f0}tr.rev .who b,tr.rev .num b{color:#a59a80}
@@ -90,6 +103,18 @@ tr.rev td{background:#fbf8f0}tr.rev .who b,tr.rev .num b{color:#a59a80}
 <div class="mh"><h2 id="revTitle">Отозвать заявку из реестра</h2><button type="button" id="revClose" aria-label="Закрыть">✕</button></div>
 <div class="revbody"><p id="revInfo"></p><textarea id="revReason" placeholder="Причина отзыва — будет записана в реестр"></textarea></div>
 <div class="foot"><span class="grow"></span><button type="button" id="revCancel">Отмена</button><button type="button" class="primary" id="revOk">Отозвать</button></div>
+</div></div>
+<div class="shade" id="partShade"><div class="modal small">
+<div class="mh"><h2>Оплатить часть заявки</h2><button type="button" id="partClose" aria-label="Закрыть">✕</button></div>
+<div class="revbody"><p id="partInfo"></p>
+<div class="pform">
+<div><label for="partPay">Оплатить сейчас, <span id="partCur"></span></label><input id="partPay" inputmode="decimal" autocomplete="off" spellcheck="false">
+<div class="pchips"><button type="button" data-pct="30">30%</button><button type="button" data-pct="50">Пополам</button><button type="button" data-pct="70">70%</button></div></div>
+<div class="prest"><span>Остаток — новой заявкой «Согласована»</span><b id="partRest">—</b></div>
+<div><label>Дата оплаты остатка — платежный день</label><div class="pchips" id="partDays"></div></div>
+</div>
+<p class="pnote" id="partNote"></p><div class="perr" id="partErr"></div></div>
+<div class="foot"><button type="button" id="partClear">Убрать решение</button><span class="grow"></span><button type="button" id="partCancel">Отмена</button><button type="button" class="primary" id="partOk">Утвердить часть</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
@@ -144,6 +169,10 @@ function stepsHtml() {
 }
 function decisionOf(r) { return D.canApprove ? (DEC[r.id] ? DEC[r.id].v : '') : r.decision; }
 function sumRows(rows) { var s = 0; rows.forEach(function (r) { s += r.amount; }); return s; }
+/* Сумма к оплате по строке с учетом решения «часть» */
+function payOf(r) { var d = D.canApprove ? DEC[r.id] : null; return d && d.v === 'part' ? d.pay : r.amount; }
+function sumPay(rows) { var s = 0; rows.forEach(function (r) { s += payOf(r); }); return Math.round(s * 100) / 100; }
+function shortNum(n) { var m = String(n || '').match(/0*(\d+)$/); return m ? m[1] : String(n || ''); }
 function byDecision(v) { return D.rows.filter(function (r) { return decisionOf(r) === v; }); }
 
 function render() {
@@ -166,17 +195,17 @@ function render() {
   }
 
   // карточки
-  var ok = byDecision('ok'), no = byDecision('no'), und = rows.length - ok.length - no.length;
+  var ok = byDecision('ok').concat(byDecision('part')), no = byDecision('no'), und = rows.length - ok.length - no.length, nPart = byDecision('part').length;
   var minAcc = null; D.accounts.forEach(function (a) { if (!minAcc || a.after < minAcc.after) minAcc = a; });
   h += '<div class="cards" style="margin-top:' + (!approve && D.decisionDate ? '14px' : '0') + '">';
   if (approve) {
     h += card('', 'К оплате по реестру', short(sumRows(rows)) + ' ' + cur(), rows.length + ' ' + plural(rows.length, 'заявка', 'заявки', 'заявок') + ' · ' + D.accounts.length + ' ' + plural(D.accounts.length, 'счёт', 'счёта', 'счетов'));
-    h += card('ok', 'Утверждено', short(sumRows(ok)) + ' ' + cur(), ok.length + ' → статус «К оплате»');
-    h += card('bad', 'Отклонено', short(sumRows(no)) + ' ' + cur(), no.length + ' → «Не согласована», вернётся в календарь');
+    h += card('ok', 'Утверждено', short(sumPay(ok)) + ' ' + cur(), ok.length + ' → статус «К оплате»' + (nPart ? ', из них частично: ' + nPart : ''));
+    h += card('bad', 'Отклонено', short(sumRows(no)) + ' ' + cur(), no.length + ' → останутся «Согласована», вернутся в календарь');
   } else {
     var withPp = ok.filter(function (r) { return r.pp; }).length;
     h += card('ok', 'Утверждено → «К оплате»', money(sumRows(ok)) + ' ' + cur(), ok.length + ' ' + plural(ok.length, 'заявка', 'заявки', 'заявок'));
-    h += card('bad', 'Отклонено → «Не согласована»', money(sumRows(no)) + ' ' + cur(), no.length ? no.length + ' ' + plural(no.length, 'заявка вернулась', 'заявки вернулись', 'заявок вернулись') + ' в календарь' : 'нет');
+    h += card('bad', 'Отклонено → в календарь', money(sumRows(no)) + ' ' + cur(), no.length ? no.length + ' ' + plural(no.length, 'заявка осталась', 'заявки остались', 'заявок остались') + ' «Согласована» — перенести на платежный день' : 'нет');
     h += card('', 'Платёжные поручения', withPp + ' из ' + ok.length, withPp === ok.length && ok.length ? 'созданы по всем утверждённым' : 'созданы не по всем');
   }
   if (minAcc) h += card(minAcc.after < 0 ? 'warn' : '', 'Минимальный остаток после оплат', short(minAcc.after) + ' ' + cur(), esc(minAcc.title) + ' · без прочих платежей периода');
@@ -207,11 +236,13 @@ function render() {
       (approve ? '<td>' + esc(r.article) + (r.priority ? '<span class="prio">' + esc(r.priority) + '</span>' : '') + '</td>' : '') +
       '<td>' + esc(r.account) + '</td><td class="num"><b>' + money(r.amount) + '</b></td>';
     if (approve) {
-      h += '<td style="width:260px"><span class="seg"><button type="button" class="ok' + (v === 'ok' ? ' on' : '') + '" data-dec="ok" data-id="' + esc(r.id) + '">✓ Утвердить</button><button type="button" class="no' + (v === 'no' ? ' on' : '') + '" data-dec="no" data-id="' + esc(r.id) + '">✕ Отклонить</button></span>' +
-        (v === 'no' ? '<input class="why" data-why="' + esc(r.id) + '" placeholder="Причина отклонения" value="' + esc(DEC[r.id].why || '') + '">' : '') + '</td></tr>';
+      var dp = DEC[r.id] || {};
+      h += '<td style="width:330px"><span class="seg"><button type="button" class="ok' + (v === 'ok' ? ' on' : '') + '" data-dec="ok" data-id="' + esc(r.id) + '">✓ Утвердить</button><button type="button" class="part' + (v === 'part' ? ' on' : '') + '" data-part="' + esc(r.id) + '" title="Оплатить часть сейчас, остаток — позже отдельной заявкой">½ Часть</button><button type="button" class="no' + (v === 'no' ? ' on' : '') + '" data-dec="no" data-id="' + esc(r.id) + '">✕ Отклонить</button></span>' +
+        (v === 'no' ? '<input class="why" data-why="' + esc(r.id) + '" placeholder="Причина отклонения" value="' + esc(dp.why || '') + '">' : '') +
+        (v === 'part' ? '<div class="pinfo">Сейчас <b>' + money(dp.pay) + '</b>, остаток ' + money(Math.round((r.amount - dp.pay) * 100) / 100) + ' — на ' + dShort(dp.restDate) + ' (№' + esc(shortNum(r.number)) + '/2, «Согласована»)<a data-part="' + esc(r.id) + '">изменить</a></div>' : '') + '</td></tr>';
     } else {
       var revBtn = D.canRevoke && v === 'ok' ? '<br><button type="button" class="revoke" data-revoke="' + esc(r.id) + '"' + (r.pp ? ' disabled title="Сначала пометьте платёжное поручение на удаление"' : ' title="Вернуть заявку в календарь для исправления"') + '>↩ Отозвать</button>' : '';
-      h += '<td>' + (v === 'ok' ? '<span class="decision ok">✓ Утверждено</span>' + revBtn : v === 'rev' ? '<span class="decision rev">↩ Отозвано</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : v === 'no' ? '<span class="decision no">✕ Отклонено</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : '<span class="sub">нет решения</span>') + '</td>' +
+      h += '<td>' + (v === 'ok' ? '<span class="decision ok">✓ Утверждено</span>' + (r.partNote ? '<span class="sub decision part">½ Частичная оплата: ' + esc(r.partNote) + '</span>' : '') + revBtn : v === 'rev' ? '<span class="decision rev">↩ Отозвано</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : v === 'no' ? '<span class="decision no">✕ Отклонено</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : '<span class="sub">нет решения</span>') + '</td>' +
         '<td><span class="pill flat ' + (r.status === 'КОплате' ? 'violet' : 'grey') + '">' + esc(r.statusName) + '</span></td>' +
         '<td class="pp">' + (r.pp ? '<a data-open="pp" data-id="' + esc(r.pp.id) + '">' + esc(r.pp.title) + '</a>' + (r.pp.posted ? '<span class="sub">проведено</span>' : '<span class="sub">записано</span>') : (v === 'ok' ? '<span class="wait">—</span>' : '')) + '</td></tr>';
     }
@@ -223,7 +254,7 @@ function render() {
   // подвал
   var tools = '<button type="button" data-cmd="print">⎙ Печать</button><button type="button" data-cmd="pdf">⬇ PDF</button><button type="button" data-cmd="email">✉ Письмо с PDF</button>';
   if (approve) {
-    h += '<div class="foot"><span class="sum">Утверждено <b>' + ok.length + '</b> · отклонено <b>' + no.length + '</b>' + (und ? ' · без решения <b>' + und + '</b>' : '') + '</span><span class="grow"></span>' + tools +
+    h += '<div class="foot"><span class="sum">Утверждено <b>' + ok.length + '</b>' + (nPart ? ' (частично ' + nPart + ')' : '') + ' на <b>' + short(sumPay(ok)) + '</b> · отклонено <b>' + no.length + '</b>' + (und ? ' · без решения <b>' + und + '</b>' : '') + '</span><span class="grow"></span>' + tools +
       '<button type="button" id="allOk">✓ Утвердить все</button><button type="button" class="primary" id="sendDecision"' + (und ? ' disabled title="Примите решение по каждой заявке"' : '') + '>Отправить решение</button></div>';
   } else {
     var pending = payRows().filter(function (r) { return !r.pp; }).length;
@@ -246,6 +277,9 @@ function bind() {
       if (d.v === 'no') { var inp = document.querySelector('[data-why="' + id + '"]'); if (inp) inp.focus(); }
     };
   });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-part]'), function (b) {
+    b.onclick = function (e) { e.preventDefault(); openPart(b.getAttribute('data-part')); };
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-why]'), function (inp) {
     inp.oninput = function () { DEC[inp.getAttribute('data-why')].why = inp.value; };
   });
@@ -260,7 +294,9 @@ function bind() {
   });
   if ($('allOk')) $('allOk').onclick = function () { D.rows.forEach(function (r) { DEC[r.id] = { v: 'ok', why: '' }; }); render(); };
   if ($('sendDecision')) $('sendDecision').onclick = function () {
-    var list = D.rows.map(function (r) { var d = DEC[r.id] || {}; return { id: r.id, v: d.v || '', why: d.why || '' }; });
+    var list = D.rows.map(function (r) { var d = DEC[r.id] || {}; return d.v === 'part' ? { id: r.id, v: 'part', pay: d.pay, restDate: d.restDate } : { id: r.id, v: d.v || '', why: d.why || '' }; });
+    var noWhy = D.rows.filter(function (r) { var d = DEC[r.id] || {}; return d.v === 'no' && !String(d.why || '').replace(/\s+/g, ''); });
+    if (noWhy.length) { toast('Укажите причину отклонения: ' + noWhy.map(function (r) { return r.number; }).join(', ')); return; }
     if (list.some(function (x) { return !x.v; })) { toast('Примите решение по каждой заявке'); return; }
     send({ action: 'decide', rows: list, comment: $('decComment') ? $('decComment').value : '' });
   };
@@ -305,6 +341,56 @@ function renderPay() {
 }
 function closePay() { $('payShade').classList.remove('show'); }
 var REV = null;
+/* ---------- Оплата части (как в мобильном приложении): часть 1 — к оплате в реестре, остаток — новая заявка ---------- */
+var PART = null;
+function iso(v) { return v.getFullYear() + '-' + (v.getMonth() < 9 ? '0' : '') + (v.getMonth() + 1) + '-' + (v.getDate() < 10 ? '0' : '') + v.getDate(); }
+function payDaysAfter(d) {
+  var list = (D.payDays && D.payDays.length) ? D.payDays.slice() : (function () { var out = [], v = pd(D.today); while (out.length < 60) { v.setDate(v.getDate() + 1); if (v.getDay() !== 0 && v.getDay() !== 6) out.push(iso(v)); } return out; })();
+  return list.filter(function (x) { return x > d && x >= D.today; });
+}
+function parseMoney(s) { var v = Number(String(s || '').replace(/[\s\u00a0]/g, '').replace(',', '.')); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; }
+function openPart(id) {
+  var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var cur0 = DEC[id] && DEC[id].v === 'part' ? DEC[id] : null, days = payDaysAfter(r.date);
+  var def = days.filter(function (x) { return x >= iso((function () { var v = pd(r.date); v.setDate(v.getDate() + 7); return v; })()); })[0] || days[0] || '';
+  PART = { id: id, r: r, days: days, restDate: cur0 ? cur0.restDate : def };
+  $('partInfo').innerHTML = '<b>' + esc(r.number) + '</b> · ' + esc(r.vendor) + ' · ' + money(r.amount) + ' ' + esc(cur()) + ' · платеж ' + dShort(r.date);
+  $('partCur').textContent = cur();
+  $('partPay').value = cur0 ? money(cur0.pay) : money(Math.round(r.amount / 2));
+  $('partNote').innerHTML = 'Как при разделении в календаре: заявка №' + esc(shortNum(r.number)) + '/1 на сумму оплаты остается в реестре и получит статус «К оплате», остаток станет заявкой №' + esc(shortNum(r.number)) +
+    '/2 в статусе «Согласована» на выбранный платежный день. Суммы в назначении платежа пересчитываются, в комментарии заявок и в строке реестра — пометка о частичной оплате. Применяется при отправке решения.';
+  $('partClear').hidden = !cur0;
+  $('partShade').classList.add('show');
+  renderPart();
+  try { $('partPay').focus(); $('partPay').select(); } catch (e) {}
+}
+function renderPart() {
+  if (!PART) return;
+  var r = PART.r, pay = parseMoney($('partPay').value), ok = pay > 0 && pay < r.amount;
+  $('partPay').classList.toggle('bad', !ok && $('partPay').value !== '');
+  $('partRest').textContent = ok ? money(Math.round((r.amount - pay) * 100) / 100) + ' ' + cur() : '—';
+  $('partErr').textContent = !ok && $('partPay').value !== '' ? 'Сумма к оплате должна быть больше нуля и меньше суммы заявки (' + money(r.amount) + ')' : !PART.days.length ? 'Нет платежных дней для остатка' : '';
+  $('partDays').innerHTML = PART.days.slice(0, 15).map(function (d) { var v = pd(d); return '<button type="button" data-rest="' + d + '" class="' + (d === PART.restDate ? 'on' : '') + '">' + DOW[v.getDay()] + ' ' + dShort(d) + '</button>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rest]'), function (b) { b.onclick = function () { PART.restDate = b.getAttribute('data-rest'); renderPart(); }; });
+  $('partOk').disabled = !ok || !PART.restDate;
+  $('partOk').textContent = ok ? 'Утвердить ' + money(pay) + ' ' + cur() + ' к оплате' : 'Утвердить часть';
+}
+function closePart() { $('partShade').classList.remove('show'); PART = null; }
+$('partPay').oninput = renderPart;
+$('partPay').onkeydown = function (e) { if ((e.key === 'Enter' || e.keyCode === 13) && !$('partOk').disabled) $('partOk').onclick(); };
+Array.prototype.forEach.call(document.querySelectorAll('[data-pct]'), function (b) {
+  b.onclick = function () { if (!PART) return; $('partPay').value = money(Math.round(PART.r.amount * Number(b.getAttribute('data-pct'))) / 100); renderPart(); };
+});
+$('partClose').onclick = $('partCancel').onclick = closePart;
+$('partClear').onclick = function () { if (PART) { DEC[PART.id] = { v: '', why: '' }; } closePart(); render(); };
+$('partOk').onclick = function () {
+  if (!PART) return;
+  var pay = parseMoney($('partPay').value);
+  if (!(pay > 0 && pay < PART.r.amount) || !PART.restDate) return;
+  DEC[PART.id] = { v: 'part', pay: pay, restDate: PART.restDate, why: '' };
+  closePart(); render();
+};
+
 function openRevoke(id) {
   var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
   REV = id;
@@ -328,14 +414,14 @@ $('payCreate').onclick = function () {
   send({ action: 'createPayments', ids: ids, channel: $('chDirect').checked ? 'direct' : 'file', openExchange: $('openExchange').checked });
   closePay();
 };
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) { closePay(); closeRevoke(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) { closePay(); closeRevoke(); closePart(); } });
 
 window.appLoad = function (json) {
   D = typeof json === 'string' ? JSON.parse(json) : json;
   if (!D.rows) D.rows = [];
   if (!D.accounts) D.accounts = [];
   DEC = {};
-  if (D.canApprove) D.rows.forEach(function (r) { DEC[r.id] = { v: r.decision || '', why: r.why || '' }; });
+  if (D.canApprove) D.rows.forEach(function (r) { DEC[r.id] = { v: r.decision === 'rev' ? '' : (r.decision || ''), why: r.decision === 'no' ? (r.why || '') : '' }; });
   render();
 };
 

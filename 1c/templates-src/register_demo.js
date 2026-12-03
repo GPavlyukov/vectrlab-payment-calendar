@@ -14,7 +14,7 @@
     id: 'r12', title: 'Реестр платежей № VL00-000012 от 29.11.2026', status: 'НаСогласовании', statusName: 'На согласовании',
     org: 'АПК «Зеленые поля»', periodFrom: '2026-11-30', periodTo: '2026-12-04', author: 'Казначей Иванова', approver: 'Фин. директор Петров',
     comment: 'Прошу согласовать платежи на следующую неделю. Лизинг — крайний срок 1 декабря.', created: '29.11.2026, 10:42',
-    decisionComment: '', decisionDate: '', currency: '₽', today: '2026-11-29',
+    decisionComment: '', decisionDate: '', currency: '₽', today: '2026-11-29', payDays: ['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-14','2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-21'],
     task: { id: 't1', author: 'Казначей Иванова', date: '29.11.2026, 10:42', deadline: '29.11.2026 23:59', done: false },
     canApprove: true, canPay: false, canRevoke: true, direct: { available: false, note: 'Будет доступно после настройки 1С:ДиректБанк для счетов организации' },
     rows: rows
@@ -35,7 +35,9 @@
     setTimeout(function () {
       if (cmd.action === 'decide') {
         var ok = 0, no = 0;
-        cmd.rows.forEach(function (d) { st.rows.forEach(function (r) { if (r.id === d.id) { r.decision = d.v; r.why = d.why; r.status = d.v === 'ok' ? 'КОплате' : 'НеСогласована'; r.statusName = d.v === 'ok' ? 'К оплате' : 'Не согласована'; if (d.v === 'ok') ok++; else no++; } }); });
+        cmd.rows.forEach(function (d) { st.rows.forEach(function (r) { if (r.id === d.id) {
+          if (d.v === 'part') { var rest = Math.round((r.amount - d.pay) * 100) / 100; r.partNote = d.pay.toLocaleString('ru-RU') + ' из ' + r.amount.toLocaleString('ru-RU') + ' ₽ сейчас, остаток ' + rest.toLocaleString('ru-RU') + ' ₽ на ' + d.restDate.split('-').reverse().join('.'); r.amount = d.pay; d.v = 'ok'; }
+          r.decision = d.v; r.why = d.why || ''; r.status = d.v === 'ok' ? 'КОплате' : 'Согласована'; r.statusName = d.v === 'ok' ? 'К оплате' : 'Согласована'; if (d.v === 'ok') ok++; else no++; } }); });
         st.status = no === 0 ? 'Утвержден' : ok === 0 ? 'Возвращен' : 'УтвержденЧастично';
         st.statusName = no === 0 ? 'Утвержден' : ok === 0 ? 'Возвращен' : 'Утвержден частично';
         st.decisionComment = cmd.comment; st.decisionDate = '29.11.2026, 15:10'; st.canApprove = false; st.canPay = ok > 0;

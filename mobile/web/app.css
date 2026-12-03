@@ -180,3 +180,10 @@ input,textarea{font:inherit;color:inherit}
 .ptr.on .ptr-i::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid var(--green);border-right-color:transparent;border-radius:50%;animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 .item .v,.item .p,.item .m,.reg .t,.reg .s,.kv b{overflow-wrap:anywhere;min-width:0}
+/* Оплата части: сумма — редактируемое поле (клавиатура телефона или кнопки ниже) */
+.amount-input.pay-edit{display:block!important;height:52px;font-size:28px;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);-webkit-appearance:none}
+.amount-input.pay-edit:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #1f8a6a22}
+.part .pv[hidden],.err[hidden]{display:none}
+.day-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:2px}
+.day-chips::-webkit-scrollbar{display:none}
+.day-chips button{flex-shrink:0;height:34px;padding:0 11px}
