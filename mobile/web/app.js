@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.10';
+  const VERSION = '0.9.11';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -351,7 +351,7 @@
       const d = pd(g.date);
       return `<div class="dgroup">${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]} · ${g.rows.length} ${plural(g.rows.length, 'заявка', 'заявки', 'заявок')}</div>` + g.rows.map((x) => itemHtml(x, cur)).join('');
     }).join('');
-    const accs = R.accounts.map((a) => `<div class="a"><span>${esc(a.title)}</span><span>${short(a.total, cur)} → ${short(a.after, cur)}</span></div>`).join('');
+    const accs = R.accounts.map((a) => `<div class="a"><div class="an">${esc(a.title)}</div><div class="av">${a.balance != null ? `<span><i>остаток</i>${short(a.balance, cur)}</span>` : ''}<span><i>к оплате</i>${short(a.total, cur)}</span><span class="${a.after < 0 ? 'neg' : ''}"><i>после</i>${short(a.after, cur)}</span></div></div>`).join('');
     const d = draft();
     let foot;
     if (R.canApprove) {
