@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Отклонение строки реестра</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #6f7d77; font-family: Inter, Roboto, sans-serif; color: #1b302f; display: flex; flex-direction: column; justify-content: flex-end; position: relative">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; padding: 80px 16px; display: flex; flex-direction: column; gap: 12px; opacity: .35">
+    <div style="height: 64px; border-radius: 14px; background: #ffffff"></div>
+    <div style="height: 150px; border-radius: 14px; background: #ffffff"></div>
+    <div style="height: 150px; border-radius: 14px; background: #ffffff"></div>
+  </div>
+
+  <section role="dialog" aria-labelledby="rejTitle" style="position: relative; background: #ffffff; border-radius: 22px 22px 0 0; padding: 10px 20px 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -12px 40px rgba(27,48,47,.25)">
+    <div aria-hidden="true" style="width: 40px; height: 4px; border-radius: 2px; background: #d5ddd8; align-self: center"></div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="rejTitle" style="margin: 0; font-size: 19px; font-weight: 700">Отклонить заявку</h2>
+      <span style="font-size: 13px; color: #4f6158">ЗР-000140 · ООО «АгроХим» · 540 000 ₽ · 4 декабря</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 600">Частые причины</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #1b302f; background: #1b302f; color: #ffffff; font-family: inherit; font-size: 13px; font-weight: 600">Перенести на следующую неделю</button>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #dbe3de; background: #ffffff; color: #1b302f; font-family: inherit; font-size: 13px">Нет закрывающих документов</button>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #dbe3de; background: #ffffff; color: #1b302f; font-family: inherit; font-size: 13px">Превышен лимит</button>
+        <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #dbe3de; background: #ffffff; color: #1b302f; font-family: inherit; font-size: 13px">Уточнить сумму</button>
+      </div>
+    </div>
+
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">
+      Причина отклонения <span style="font-weight: 400; color: #4f6158">обязательно — её увидит казначей</span>
+      <span style="position: relative; display: block"><textarea style="width: 100%; min-height: 104px; box-sizing: border-box; border: 1.5px solid #b4523d; border-radius: 12px; padding: 10px 64px 10px 12px; font-family: inherit; font-size: 15px; line-height: 1.4; color: #1b302f; resize: none">Перенести на следующую неделю, сначала сверка остатков СЗР на складе</textarea><button type="button" aria-label="Остановить диктовку" style="position: absolute; right: 8px; bottom: 8px; width: 48px; height: 48px; border-radius: 24px; border: 0; background: #b4523d; color: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px rgba(180,82,61,.18)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></span>
+      <span style="font-size: 12px; font-weight: 500; color: #9a3f2e">● Слушаю · офлайн. Говорите — текст появится в поле, его можно поправить</span>
+    </label>
+
+    <div style="display: flex; gap: 10px; padding-top: 4px">
+      <a href="Phone_Register.dc.html" style="flex: 1; height: 50px; box-sizing: border-box; border-radius: 12px; border: 1px solid #dbe3de; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #1b302f">Отмена</a>
+      <a href="Phone_Register.dc.html" style="flex: 1.4; height: 50px; border-radius: 12px; background: #b4523d; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Отклонить строку</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

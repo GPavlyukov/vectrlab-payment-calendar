@@ -1,0 +1,1628 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Платежный календарь</title><style>
+:root{--ink:#1b302f;--muted:#81908f;--line:#e5eae7;--green:#16725b;--bg:#f4f6f3;--red:#c65c4a;--amber:#b9862d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #dce3de;border-radius:7px;padding:9px 13px;transition:.15s}button:hover{background:#edf4ef;border-color:#9fbbb0}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#10523f;color:white}.rail{position:fixed;width:215px;inset:0 auto 0 0;background:#183e35;color:#c4d5ca;padding:32px 17px;display:flex;flex-direction:column}.brand{font-size:35px;font-weight:750;color:#e3eddf;padding:0 12px;letter-spacing:-2px}.brand span{font-weight:350}.brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b4cd81;margin-left:3px}.rail-label{font-size:9px;letter-spacing:1.4px;margin:47px 12px 15px;color:#87a398}.nav{background:none;border:0;color:#adc5b9;text-align:left;padding:13px 12px;display:flex;gap:10px;margin-bottom:6px;font-size:15px}.nav span{font-size:12px}.nav.active{background:#315449;color:white}.nav:hover{background:#315449}.rail-bottom{margin-top:auto;font-size:11px;padding:18px 12px;border-top:1px solid #3a5a50;line-height:2}.rail-bottom small{color:#87a398}.demo-dot{width:6px;height:6px;display:inline-block;border-radius:50%;background:#b6cd87;margin-right:5px}main{margin-left:215px;padding:0 32px;max-width:2100px}header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.breadcrumb{color:#768681;font-size:12px}.breadcrumb span{margin:0 13px;color:#bdc7c0}.profile{display:flex;gap:24px;align-items:center}.profile b{background:#e2e9dc;border-radius:50%;padding:10px;font-size:11px}.live{font-size:11px;color:#5c7c6e}.heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 25px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:#688975;font-weight:700}h1{font-size:29px;letter-spacing:-.8px;margin:8px 0}p{color:var(--muted);margin:7px 0;font-size:12px}.actions{display:flex;gap:8px}.filters{display:flex;align-items:center;gap:7px;margin-bottom:21px;flex-wrap:wrap}.filters label{color:#849089;font-size:10px;display:flex;flex-direction:column;margin-right:13px;gap:4px}.filters select{background:transparent;border:0;color:var(--ink);padding:0 20px 0 0;max-width:220px;font-size:12px}.filters>button{padding:6px 10px;background:transparent}.filters b{font-size:12px;min-width:145px;text-align:center}.divider{height:28px;border-left:1px solid #dce3dd;margin:0 12px}.filter-end{margin-left:auto;font-size:10px;color:#8c968d}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.metric{border:1px solid var(--line);border-radius:10px;background:white;padding:17px 20px}.metric label{display:block;color:#7c8c83;font-size:11px}.metric strong{font-size:27px;font-weight:600;letter-spacing:-.8px;display:block;margin:10px 0}.metric small{color:#7e9182;font-size:10px}.metric.danger{background:#fcf5ed;border-color:#efdecb}.metric.danger strong{color:#b75c3e}.workspace,.accounts-box,.insights{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}.section-head{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;gap:10px}h2{font-size:14px;margin:0;font-weight:650}h2>span{font-size:10px;background:#eff3ee;color:#778877;padding:3px 7px;margin-left:7px;border-radius:5px}.section-head p{font-size:10px;margin:6px 0 0}.section-head>span{font-size:10px;color:#869389}.legend{display:flex;gap:14px;font-size:10px;color:#829086}.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}.green{background:var(--green)}.amber{background:var(--amber)}.red{background:var(--red)}.calendar-scroll{overflow:auto}#calendar{min-width:990px}.grid-row{display:grid;grid-template-columns:repeat(7,minmax(77px,1fr)) 315px}.grid-row>div{border-top:1px solid var(--line);border-right:1px solid #eef1ed;min-width:0}.date-head{background:#fafbf8;text-align:center;padding:13px 4px;font-size:11px;color:#819087}.date-head b{display:block;font-size:16px;margin:5px;color:#314a3b;font-weight:550}.date-head.weekend{background:#f4f5f0}.date-head.today b{background:#d9e9cf;border-radius:5px;display:inline-block;padding:3px 9px;margin:2px}.request-head{padding:12px 15px;background:#f6f8f4}.search{width:100%;border:1px solid #e0e7dd;border-radius:5px;background:white;padding:7px 9px;font-size:11px}.request-tools{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:#89958b}.request-tools select{border:0;background:transparent;font-size:10px;color:#637969}.cash{padding:11px 3px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;background:#f8fbf5}.cash .out{color:#b47d6e;font-size:9px;margin:4px 0}.cash strong{font-size:12px}.cash.negative{background:#fff2ed;color:var(--red)}.cash-label{padding:13px 15px;background:#f8fbf5;font-size:11px}.cash-label small{display:block;color:#8c9c8d;margin-top:5px;font-size:9px}.cell{height:65px;display:flex;align-items:center;justify-content:center;padding:7px;background:#fff;position:relative}.cell.weekend{background:#fafbf8}.cell.dragover{background:#dcebd6;outline:2px inset #72a284}.marker{padding:7px 6px;width:100%;max-width:103px;border:1px solid #d1e6db;background:#edf6ee;color:#246c51;font-size:11px;font-weight:650;cursor:grab;box-shadow:0 1px 2px #183e3506}.marker.pending{color:#a57422;background:#fcf6e8;border-color:#eddfbd}.marker.late{color:#bf5e46;background:#fcf0ea;border-color:#edc7b9}.marker:before{content:'⠿';float:left;opacity:.6}.request{padding:10px 14px;position:relative;cursor:pointer}.request:hover{background:#f5f8f1}.request .title{font-size:11px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.request .sub{font-size:10px;color:#92a08f;display:flex;justify-content:space-between;gap:5px}.request .priority{color:#a57422;font-size:9px;margin-left:5px}.request .priority.critical{color:#be5b47}.calendar-foot{padding:12px 19px;background:#fafbf8;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:9px;color:#8b998d}.bottom{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:20px}.account-row{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid var(--line)}.bank-icon{border-radius:8px;background:#eff3e8;width:32px;height:32px;display:grid;place-items:center;color:#5b7a53;font-weight:700}.account-row b{font-size:11px;display:block}.account-row small{font-size:9px;color:#93a08f;display:block;margin-top:5px}.account-row .balance{text-align:right;font-size:14px}.insight{border-top:1px solid var(--line);padding:15px 20px;display:flex;gap:12px}.insight>i{font-style:normal;border-radius:7px;background:#faf0df;color:#b68131;min-width:29px;height:29px;display:grid;place-items:center}.insight b{font-size:11px;line-height:1.5}.insight p{font-size:10px;line-height:1.5;margin:4px 0 0}.tag{color:#417c57!important;background:#edf3e6;font-size:8px!important;padding:4px 7px;border-radius:4px}footer{display:flex;align-items:center;font-size:9px;color:#8b998c;gap:20px;padding:23px 0}footer span{margin-left:auto}footer button{border:0;background:none;font-size:9px;padding:0;color:#768772}dialog{border:1px solid #dbe4d8;border-radius:14px;width:490px;padding:25px;box-shadow:0 25px 100px #183e3540;color:var(--ink)}dialog::backdrop{background:#183e3566;backdrop-filter:blur(3px)}.dialog-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.dialog-title button{border:0;padding:4px 8px}form label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#6a7e6d;margin-bottom:15px}form input,form select{padding:10px;border:1px solid #dce4d8;border-radius:6px;background:white;color:var(--ink);width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#183e35;color:white;padding:14px 24px;border-radius:8px;box-shadow:0 5px 30px #0002;display:none;z-index:99;font-size:12px}.toast.show{display:block}#editWarning{color:#ba683d;font-size:11px}#historyList{max-height:420px;overflow:auto;font-size:12px;line-height:1.7}.history-item{padding:12px 0;border-top:1px solid var(--line)}.history-item small{color:#8a9988;display:block}.empty{padding:30px;color:#8b998c} @media(min-width:1600px){.cell{height:71px}.grid-row{grid-template-columns:repeat(7,minmax(100px,1fr)) 345px}}@media(max-width:1180px){.rail{width:65px;padding:25px 10px}.brand{font-size:28px;padding:0}.brand span,.brand i,.nav span,.rail-label,.rail-bottom{display:none}.nav{font-size:22px;padding:12px}.nav:first-of-type{margin-top:50px}main{margin-left:65px;padding:0 20px}.heading{gap:10px}h1{font-size:25px}.metric{padding:15px}.metric strong{font-size:24px}.legend{gap:8px}}@media(max-width:760px){.rail{display:none}main{margin:0;padding:0 12px}.heading{display:block;margin:22px 0}.actions{margin-top:16px}.metrics{grid-template-columns:1fr 1fr;gap:9px}.metric strong{font-size:23px}.filters{gap:5px}.filter-end{display:none}.divider{display:none}.bottom{grid-template-columns:1fr}.legend{display:none}.calendar-foot span:last-child{display:none}.profile .live{display:none}footer{flex-wrap:wrap;gap:8px}footer span{margin:0}.section-head{padding:15px}.filters label{margin-bottom:12px}dialog{max-width:calc(100% - 24px)} }
+.request-head,.cash-label,.request{position:sticky;right:0;z-index:2;box-shadow:-4px 0 8px #193c3005;border-left:1px solid var(--line)}.request{background:white}.request-head{z-index:3}.request-tools{gap:4px}
+
+/* Compact calendar workspace */
+main{margin-left:0;padding:0 28px;max-width:none}.heading{margin:24px 0 20px}h1{margin-top:0}.plan-heading{padding-bottom:16px}.plan-toolbar{display:flex;align-items:flex-start;gap:22px;padding:17px 20px;background:#fafbf8;border-top:1px solid var(--line);flex-wrap:wrap}.control-label{display:block;font-size:9px;letter-spacing:1.1px;color:#819182;font-weight:650;margin-bottom:9px}.control-line{display:flex;align-items:center;gap:6px}.control-line label{display:flex;align-items:center;gap:6px;color:#8a9788;font-size:10px}.control-line input,.control-line select{border:1px solid #dce3de;border-radius:6px;background:white;padding:8px;color:var(--ink);font-size:11px;height:34px}.control-line button{font-size:11px;padding:8px 10px;height:34px}.position-control{flex:1;min-width:300px}.position-control select{flex:1;min-width:100px;width:230px;max-width:340px}.period-caption{display:block;color:#819182;font-size:10px;margin-top:8px}.history-button{font-size:11px;margin-top:21px;white-space:nowrap}.grid-row{grid-template-columns:repeat(var(--days,7),minmax(88px,1fr)) 315px}.selected-row .cell{background:#f5f9ef}.selected-row .request{background:#eaf2e2;box-shadow:inset 3px 0 #71965d}.selected-row .marker{box-shadow:0 0 0 2px #a9c39a66}.request:focus-visible{outline:2px solid var(--green);outline-offset:-3px}.filters{margin-bottom:20px}.filters label{min-width:200px}#historyDialog{width:590px}#historyDialog .dialog-title{margin-bottom:15px}
+@media(max-width:900px){main{padding:0 16px}.plan-toolbar{gap:15px}.position-control{flex:1}.history-button{margin-top:21px}.period-control{width:100%}.control-line{flex-wrap:wrap}.filters label{min-width:180px}}@media(max-width:560px){main{padding:0 10px}.plan-toolbar{padding:15px}.position-control{min-width:100%;width:100%}.position-control select{width:100%;max-width:none;flex-basis:100%}.history-button{margin-top:0}.control-line input{width:124px}.grid-row{grid-template-columns:repeat(var(--days,7),minmax(88px,1fr)) 260px}.request .sub{font-size:9px}.heading{margin-top:20px}.filters label{min-width:150px}}
+
+.position-details{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#moveBusiness{font-size:10px;color:#a5752d;padding:3px 7px;margin-top:5px;background:#fff8e9;border-color:#eadcc1}#moveBusiness[hidden]{display:none}
+
+/* Дополнения для 1С: черновик плана, модальные окна, уведомления */
+.draft-bar{display:flex;align-items:center;gap:12px;padding:11px 20px;background:#fcf6e8;border-top:1px solid #eddfbd;font-size:11px;color:#8a6a2a;flex-wrap:wrap}.draft-bar b{color:#6d5220;font-weight:650}.draft-bar .grow{flex:1;min-width:10px}.draft-bar button{font-size:11px;padding:7px 11px}.draft-bar[hidden]{display:none!important}
+.marker{position:relative}
+.marker.has-pp{box-shadow:inset 0 -3px 0 #6a5bb0}.marker.moved{border-style:dashed;border-color:#c9a45a}.marker.moved:after{content:'';position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid white}.marker.past{cursor:default;opacity:.7}.marker.past:before{content:''}.marker.locked{cursor:default}.marker.locked:before{content:'';display:inline-block;float:left;width:9px;height:11px;margin-top:1px;opacity:.85;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='11' viewBox='0 0 9 11'%3E%3Crect x='.5' y='4.5' width='8' height='6' rx='1.2' fill='%23687a6f'/%3E%3Cpath d='M2.3 4.6V3.2a2.2 2.2 0 014.4 0v1.4' fill='none' stroke='%23687a6f' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}.marker.locked[draggable=true]{cursor:grab}.marker.overdue{outline:1px dashed #bf5e46;outline-offset:1px}#dateModal select:disabled,#groupModal select:disabled{background-color:#f6f8f5;color:#8d9a92;cursor:default;opacity:1}.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:26px;margin-left:6px;padding:0;border:1px solid #dbe4d8;border-radius:7px;background:white;color:#4f6458;cursor:pointer;vertical-align:middle}.icon-btn:hover{background:#edf4ef}.icon-btn.on{background:#e3efe2;border-color:#b9cfbf;color:#1f5a46}.grp-pop{position:fixed;z-index:70;display:none;width:300px;background:white;border:1px solid #dbe4d8;border-radius:12px;box-shadow:0 18px 60px #183e3533;padding:12px 14px}.grp-pop.show{display:block}.grp-pop h5{margin:0 0 8px;font-size:10px;letter-spacing:.6px;color:#7f9184;font-weight:700}.grp-opt{display:flex;align-items:flex-start;cursor:pointer;font-size:12px;font-weight:600;color:var(--ink)}.grp-opt input{margin:2px 9px 0 0;flex:none}.grp-opt small{display:block;font-size:10.5px;font-weight:400;color:#7a897f;line-height:1.45;margin-top:3px}.request .sub,.request.lvl2 .sub{font-size:11px;color:#4f6158;font-weight:500}.reg-appr{margin-left:14px;font-size:12px;color:#4f6158}.reg-appr b{color:var(--ink)}.reg-appr.warn{color:#b4523d}.lock-note{font-size:11px;line-height:1.5;color:#5b4a2a;background:#fcf6e8;border:1px solid #eddfbd;border-radius:8px;padding:8px 12px;margin:0 0 10px 0}.lock-note:before{content:'';display:inline-block;width:9px;height:11px;margin-right:7px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='11' viewBox='0 0 9 11'%3E%3Crect x='.5' y='4.5' width='8' height='6' rx='1.2' fill='%23687a6f'/%3E%3Cpath d='M2.3 4.6V3.2a2.2 2.2 0 014.4 0v1.4' fill='none' stroke='%23687a6f' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat}
+.notice{background:#fcf5ed;border:1px solid #efdecb;color:#9a5a3a;border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:11px;line-height:1.6}.notice.error{background:#fff2ed;border-color:#edc7b9;color:#b0503c}.notice[hidden]{display:none!important}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#183e3566;display:none;align-items:center;justify-content:center;z-index:50}.modal.show{display:flex}.modal-box{background:white;border:1px solid #dbe4d8;border-radius:14px;width:490px;max-width:calc(100% - 24px);padding:25px;box-shadow:0 25px 100px #183e3540;color:var(--ink)}#historyModal .modal-box{width:590px}
+.date-info{font-size:12px;color:var(--ink);line-height:1.7;margin-bottom:16px;padding:12px 14px;background:#fafbf8;border:1px solid var(--line);border-radius:8px}.date-info small{display:block;color:#8a9988}
+.bank-group{border-top:1px solid var(--line)}.bank-head{display:grid;grid-template-columns:35px 1fr auto 18px;align-items:center;gap:10px;padding:13px 20px;cursor:pointer;user-select:none}.bank-head:hover{background:#f5f8f1}.bank-head b{font-size:11px;display:block}.bank-head small{font-size:9px;color:#93a08f;display:block;margin-top:5px}.bank-head .balance{text-align:right;font-size:14px}.bank-head .chevron{color:#8a9788;font-size:12px;transition:transform .15s;text-align:center}.bank-group.open .chevron{transform:rotate(90deg)}.bank-group.open .bank-head{background:#fafbf8}
+.bank-items{display:none;background:#fcfdfb}.bank-group.open .bank-items{display:block}
+.account-row{cursor:pointer;grid-template-columns:35px 1fr auto 18px;padding:11px 20px}.account-row:hover{background:#f5f8f1}.account-row b{font-variant-numeric:tabular-nums;letter-spacing:.2px}.account-row .balance{font-size:13px}.account-row .edit{color:#b0bbb0;font-size:11px;text-align:center}
+.history-group{font-size:9px;letter-spacing:1.2px;color:#819182;font-weight:650;margin:14px 0 4px}
+.date-head span{display:block}
+.control-line input,.control-line select,.control-line button{height:34px;min-height:34px;line-height:16px;margin:0;vertical-align:middle;box-sizing:border-box}
+.control-line select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding:0 28px 0 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23637969' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center}
+.control-line select::-ms-expand{display:none}
+.control-line input{padding:0 8px}.control-line button{display:inline-flex;align-items:center;justify-content:center;padding:0 11px}
+#periodSize{width:150px}
+.toolbar-actions{display:flex;gap:6px;margin-top:20px;margin-left:auto;flex-wrap:wrap}.toolbar-actions button{height:34px;display:inline-flex;align-items:center;font-size:11px;padding:0 11px;white-space:nowrap}
+.filters{margin-top:0}.metrics{margin-bottom:18px}
+/* Дерево статей ДДС, колонка документов слева */
+.grid-row{grid-template-columns:315px repeat(var(--days,7),minmax(88px,1fr))}
+@media(min-width:1600px){.grid-row{grid-template-columns:345px repeat(var(--days,7),minmax(100px,1fr))}}
+@media(max-width:560px){.grid-row{grid-template-columns:260px repeat(var(--days,7),minmax(88px,1fr))}}
+.request-head,.cash-label,.request,.tree-label{position:sticky;left:0;right:auto;z-index:2;border-left:0!important;border-right:1px solid var(--line)!important;box-shadow:4px 0 8px #193c3008}
+.request-head{z-index:3}
+.tree-label{display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;user-select:none;min-height:44px;background:inherit}
+.tree-label .chev{width:12px;flex:none;color:#7f9184;transition:transform .15s;font-size:13px;text-align:center}.tree-label.open .chev{transform:rotate(90deg)}
+.tree-label .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree-label .cnt{font-size:9px;color:#778877;background:#eff3ee;border-radius:5px;padding:2px 6px;font-weight:500}
+.tree-label .tot{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tree-label.muted{cursor:default;color:#8b998d;font-size:11px;padding-left:30px}
+.tree-row.sec>div{background:#f3f6f0}.tree-row.sec .tree-label{font-size:12px;font-weight:700;letter-spacing:.3px;min-height:46px}
+.tree-row.art>div{background:#fbfcfa}.tree-row.art .tree-label{padding-left:28px;font-size:11px;font-weight:600}
+.tree-row .tree-label:hover{background:#edf4ef}
+.tree-row.in .tot,.sum-cell.in{color:var(--green)}.tree-row.out .tot,.sum-cell.out{color:#b05f4b}
+.sum-cell{display:flex;align-items:center;justify-content:center;font-size:11px;font-variant-numeric:tabular-nums;min-height:44px}.tree-row.sec .sum-cell{font-weight:650}
+.request.lvl2{padding-left:46px}
+.cell{height:56px}
+.marker.income{color:#1f6680;background:#eaf3f7;border-color:#c8dfe9;cursor:pointer}.marker.income:before{content:'+';opacity:.7;float:left}
+.marker.income.plan{background:#f4f9fb;border-style:dashed;border-color:#8fbfd2;cursor:grab}.marker.income.plan:before{content:'⠿';float:left;opacity:.6}
+.marker.income.plan.excluded{opacity:.55}
+.marker.income.unposted{color:#7a98a5}
+.legend i.blue-plan{background:white;border:1.5px dashed #2f86a6;width:7px;height:7px}
+.legend i.blue{background:#2f86a6}
+.link-button{border:0;background:none;padding:0;font-size:10px;color:#637969;height:auto}.link-button:hover{background:none;color:var(--green)}
+optgroup{font-style:normal;color:#768681}
+#period{display:none}
+.pf-wrap{position:relative}
+.period-field{display:inline-flex;align-items:center;gap:0;height:34px;padding:0 11px;font-size:11px;min-width:268px;border-radius:6px}
+.period-field b{font-weight:600;font-variant-numeric:tabular-nums}.period-field .pf-l{font-size:11px;font-weight:600;color:var(--ink)}.period-field>*{margin-right:7px}.period-field>svg{margin-right:0}.period-field .pf-l[hidden]{display:none!important}.pf-to .pf-l{margin-right:4px}.period-field .pf-to[hidden]{display:none!important}.period-field svg{margin-left:auto;color:#637969}
+.period-field.active{border-color:var(--green);box-shadow:0 0 0 3px #16725b1f}
+.dp{position:absolute;top:40px;left:0;z-index:40;background:white;border:1px solid #dbe4d8;border-radius:12px;box-shadow:0 18px 60px #183e3533;padding:14px 16px;display:none;width:540px}.dp.show{display:block}.dp.floating{position:fixed;margin:0;z-index:60}
+.dp-head{display:flex;align-items:center;position:absolute;left:12px;right:12px;top:12px;pointer-events:none}.dp-head button{pointer-events:auto;border:0;background:none;font-size:16px;padding:2px 9px;height:28px}.dp-head .grow{flex:1}
+.dp-months{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.dp-month h4{margin:4px 0 10px;text-align:center;font-size:12px;font-weight:650;text-transform:capitalize}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.dp-grid .wd{font-size:9px;color:#8a9788;text-align:center;padding:4px 0;letter-spacing:.6px}
+.dp-day{height:30px;border:0;background:none;padding:0;font-size:11px;border-radius:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.dp-day:hover{background:#edf4ef}
+.dp-day.off{color:#b8c2bb}.dp-day:disabled,.dp-day:disabled:hover{opacity:1;cursor:default;background:none;color:#cdd5cf}.dp-day.cur{box-shadow:inset 0 0 0 1px #d9a58f;border-radius:6px;color:#b4523d}.dp-day.out{visibility:hidden}
+.dp-day.today{box-shadow:inset 0 0 0 1px #9fbbb0;border-radius:6px}
+.dp-day.in{background:#e3efe2;color:#1f5a46}
+.dp-day.in.off{color:#93ad9f}
+.dp-day.start,.dp-day.end{background:var(--green)!important;color:white!important;border-radius:6px;font-weight:650}
+.dp-day.start.in-range{border-radius:6px 0 0 6px}.dp-day.end.in-range{border-radius:0 6px 6px 0}
+.dp-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:11px;color:#6a7e6d}.dp-foot .grow{flex:1}.dp-foot button{height:32px;padding:0 12px;font-size:11px}
+.no-flex-gap .actions>*+*,.no-flex-gap .dialog-actions>*+*{margin-left:8px}
+.no-flex-gap .filters>*+*{margin-left:7px}.no-flex-gap .filters label select{margin-top:4px}
+.filters label{font-size:14px!important;font-weight:700!important;color:#1b302f!important}
+.filters label select{-webkit-appearance:none;-moz-appearance:none;appearance:none;margin:6px 0 0 0!important;padding:0 24px 0 0!important;text-indent:0;height:24px;line-height:24px;min-width:220px;font-family:inherit;font-size:13px;font-weight:400;color:#1b302f;border:0;border-radius:0;font-weight:400!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23637969' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 4px center;cursor:pointer}
+.no-flex-gap form label input,.no-flex-gap form label select{margin-top:7px}
+.no-flex-gap .section-head>*+*,.no-flex-gap .heading>*+*{margin-left:10px}
+.no-flex-gap .legend>*+*{margin-left:14px}.no-flex-gap .request .sub>*+*{margin-left:5px}
+.no-flex-gap .insight>*+*,.no-flex-gap .draft-bar>*+*{margin-left:12px}
+.no-flex-gap footer>*+*{margin-left:20px}.no-flex-gap .request-tools>*+*{margin-left:4px}
+.no-flex-gap .plan-toolbar>*+*{margin-left:22px}.no-flex-gap .plan-toolbar>.toolbar-actions{margin-left:auto}
+.no-flex-gap .control-line>*+*,.no-flex-gap .toolbar-actions>*+*{margin-left:6px}
+.no-flex-gap .position-details>*+*{margin-left:9px}
+.no-flex-gap .tree-label>*+*,.no-flex-gap .dp-foot>*+*{margin-left:8px}
+.date-field{min-width:0;width:100%}.date-field b{font-weight:600}
+.dp.one{width:290px}.dp.one .dp-months{grid-template-columns:1fr}
+.modal .pf-wrap{display:block}
+.cell{flex-direction:column}.cell .marker+.marker{margin-top:3px}
+.marker.part:after{content:attr(data-part);position:absolute;top:-7px;left:-6px;font-size:8px;font-weight:700;background:#b9862d;color:white;border-radius:8px;padding:1px 5px;border:2px solid white;width:auto;height:auto;right:auto}
+.marker.acc-moved{border-style:dashed;border-color:#2f86a6;box-shadow:inset 0 0 0 1px #2f86a633}
+.acc-panel{display:none;position:sticky;left:0;z-index:4;box-sizing:border-box;background:#f4f9f3;border-top:1px dashed #9fbbb0;border-bottom:1px dashed #9fbbb0;padding:9px 16px 10px 20px}
+.acc-panel.show{display:block}
+.acc-panel-h{display:flex;align-items:baseline;font-size:10px;color:#5f7d6d;font-weight:650;margin-bottom:7px}.acc-panel-h .acc-hint{margin-left:auto;font-weight:400;color:#8a9788;padding-left:12px}
+.chips{display:flex;flex-wrap:wrap}.chips>*{margin:0 8px 4px 0}
+.chip{display:flex;align-items:center;border:1.5px solid #dce4dc;border-radius:8px;background:white;padding:6px 10px;font-size:11px;white-space:nowrap}
+.chip b{font-size:11px;margin-right:10px}
+.chip .bal{font-variant-numeric:tabular-nums;color:#6a7e6d}
+.chip.current{border-style:dashed;background:#fafbf8;color:#8a9788}.chip.hover{border-color:var(--green);box-shadow:0 0 0 3px #16725b26;background:#f2f9f3}
+.chip .neg{color:var(--red);font-weight:650}.chip .ok{color:var(--green);font-weight:650}
+.chip[data-acc]{cursor:copy}
+.split-modal{width:640px}
+.split-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}
+.split-table th{font-size:9px;letter-spacing:1px;color:#8a9788;text-align:left;font-weight:650;padding:6px;border-bottom:1px solid var(--line)}
+.split-table td{padding:6px;border-bottom:1px solid #f0f3ef;vertical-align:middle}
+.split-table input,.split-table select{height:32px;border:1px solid #dce3de;border-radius:6px;padding:0 8px;font-size:11px;width:100%;background:white;color:var(--ink)}
+.split-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.split-table .date-field{height:32px}
+.split-table .del{color:#b0bbb0;font-size:12px}
+.split-tools{display:flex;align-items:center;margin-top:10px}.split-tools>*+*{margin-left:8px}.split-tools button{height:30px;font-size:11px;padding:0 10px}
+.split-tools .lbl{font-size:11px;color:#6a7e6d}.split-tools .grow{flex:1}
+.split-tools input{width:46px;height:30px;border:1px solid #dce3de;border-radius:6px;text-align:center}
+.split-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:14px 0 6px;background:#eef1ed}.split-bar span{display:block}
+.split-sum{display:flex;font-size:11px;color:#6a7e6d}.split-sum span:last-child{margin-left:auto;font-weight:650}.split-sum .ok{color:var(--green)}.split-sum .neg{color:var(--red)}
+.split-note{font-size:10px;color:#7f9184;line-height:1.55;margin-top:14px;padding:10px 12px;background:#fafbf8;border:1px solid var(--line);border-radius:8px}
+#accLabel[hidden]{display:none!important}
+#dateModal .modal-box{width:640px}
+/* Поля карточки: одинаковая высота и отступ от подписи в любом движке */
+#dateModal form label{gap:0}
+#dateModal form label>.pf-wrap,#dateModal form label>input,#dateModal form label>select{margin-top:7px!important}
+#dateModal .date-field,#dueInput,#cardAccount{height:38px;box-sizing:border-box}
+#dueInput{padding:0 12px;font-size:11px}.dialog-actions button{white-space:nowrap}
+/* Старая запись отступов сеток для встроенного браузера 1С */
+.metrics{grid-gap:14px}.bottom{grid-gap:18px}.two{grid-gap:15px}.account-row,.bank-head{grid-column-gap:10px}
+.dp-months{grid-gap:22px}.dp-grid{grid-row-gap:2px}
+@media(max-width:760px){.metrics{grid-gap:9px}}
+.no-grid-gap .two>*+*{margin-left:15px}.no-grid-gap .metrics>*+*{margin-left:14px}.no-grid-gap .bottom>*+*{margin-left:18px}
+.no-grid-gap .dp-months>*+*{margin-left:22px}.no-grid-gap .account-row>*+*,.no-grid-gap .bank-head>*+*{margin-left:10px}
+.add-wrap{position:relative;display:inline-block}.add-wrap .caret{font-size:9px;margin-left:4px;opacity:.85}
+[hidden]{display:none!important}
+.reg-f label>.fld,.reg-f label>select.fld,.reg-f label>.seg{margin-top:6px!important}
+.reg-f label{font-size:14px!important;font-weight:700!important;color:#1b302f!important;padding-left:13px}
+.reg-f label>.fld,.reg-f label>select.fld,.reg-f label>.seg{margin-left:-13px;font-weight:400}
+.reg-f .fld,.reg-f select.fld{height:38px!important;box-sizing:border-box;border:1px solid #dce3de;border-radius:8px;font-family:inherit;font-size:12px;line-height:36px;min-width:230px;width:auto;padding:0 30px 0 12px;color:#1b302f;background-color:#fff}
+.reg-f select.fld{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23637969' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
+.reg-f span.fld{padding-right:12px;display:flex;align-items:center;white-space:nowrap;font-size:12px!important}
+.reg-f .seg{height:38px!important;box-sizing:border-box;display:flex;align-items:stretch;padding:3px;background:#f3f6f3;border:1px solid #dce3de;border-radius:8px}
+.reg-f .seg span{display:flex;align-items:center;padding:0 12px;border-radius:6px;font-size:12px;color:#5f7468;white-space:nowrap}
+.reg-f .seg span+span{margin-left:2px}
+.reg-f .seg span:hover{background:#e9efea}
+.reg-f .seg .on,.reg-f .seg .on:hover{background:#dde7e0;color:#1b302f;font-weight:600}
+.reg-h .reg-list{margin-left:auto;margin-right:12px;font-size:11px;padding:7px 11px}
+.csel-pop{position:fixed;z-index:200;background:#fff;border:1px solid #dbe4d8;border-radius:10px;box-shadow:0 14px 40px #183e3530;padding:6px;max-height:320px;overflow:auto;display:none;box-sizing:border-box}
+.csel-pop.show{display:block}
+.csel-pop .csel-opt{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:8px 12px 8px 28px;font-size:12px;height:auto;min-height:0;line-height:16px;background:none;color:var(--ink);white-space:nowrap;position:relative;margin:0}
+.csel-pop .csel-opt:hover,.csel-pop .csel-opt.hot{background:#edf4ef}
+.csel-pop .csel-opt.cur{color:var(--green);font-weight:600}
+.csel-pop .csel-opt.cur:before{content:'✓';position:absolute;left:10px;top:8px;font-size:11px}
+.csel-pop .csel-opt:disabled{opacity:.45;cursor:default;background:none}
+select.csel-open{border-color:#9fbbb0!important;box-shadow:0 0 0 3px #16725b1a}
+.add-menu{position:absolute;right:0;top:38px;z-index:40;min-width:260px;background:white;border:1px solid #dbe4d8;border-radius:10px;box-shadow:0 14px 40px #183e3530;padding:6px;display:none}
+.add-menu.show{display:block}.add-menu button{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:9px 12px;font-size:12px;height:auto;background:none}
+.add-menu button:hover{background:#edf4ef}.add-menu button[hidden]{display:none!important}
+footer{justify-content:flex-end;padding:14px 0 24px}footer button{font-size:11px;color:#637969}
+.card-two{margin-top:2px}#statusLabel select{height:38px}
+.request-tools{font-size:12px;color:#4f6458;margin-top:9px;align-items:center}
+.request-tools .link-button,.request-tools #toggleAll{font-size:12px;color:#4f6458;font-weight:500}
+.request-tools .link-button:hover{color:var(--green)}
+.request-tools select{font-size:12px;color:#4f6458;font-weight:500}
+.marker.st-moved{outline:2px dashed var(--green);outline-offset:2px}
+.marker.selected{box-shadow:0 0 0 2px white,0 0 0 4px #2f6fd6}
+.sel-bar{display:flex;align-items:center;padding:10px 20px;background:#eef3fc;border-top:1px solid #d3def3;font-size:11px;color:#3a5384;flex-wrap:wrap}.sel-bar>*+*{margin-left:12px}
+.sel-bar b{font-weight:650}.sel-bar .sel-hint{color:#7a8bb0;font-size:10px}.sel-bar .grow{flex:1}.sel-bar button{font-size:11px;padding:7px 11px}.sel-bar[hidden]{display:none!important}
+.group-box{width:560px}
+.group-fields label{display:flex;flex-direction:column;font-size:11px;color:#6a7e6d;margin-bottom:14px}.group-fields label[hidden]{display:none!important}
+.group-fields label>.pf-wrap,.group-fields label>select{margin-top:7px}
+.group-fields .date-field,.group-fields select{height:38px;width:100%;box-sizing:border-box}
+.group-fields select{padding:0 10px;border:1px solid #dce4d8;border-radius:6px;background:white;color:var(--ink);font-size:12px}
+.group-fields .link-button{align-self:flex-start;margin-top:6px;font-size:11px}
+.lasso{position:fixed;display:none;z-index:60;pointer-events:none;border:1px dashed #2f6fd6;background:#2f6fd614;border-radius:3px}
+#calendar .cell,#calendar .sum-cell{user-select:none;-webkit-user-select:none}
+.marker.topay{color:#5b3fa6;background:#f2eefc;border-color:#d8cdf4}
+.legend i.violet{background:#6b4fb3}
+.modal-box.reg{width:min(1240px,calc(100% - 40px));max-width:none;padding:0;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
+.reg-h{display:flex;align-items:center;padding:20px 24px 14px}.reg-h h2{font-size:17px}.reg-h .num{margin-left:10px;font-size:10px;background:#eff3ee;color:#778877;padding:3px 8px;border-radius:5px}.reg-h .x{margin-left:auto;border:0;font-size:15px}
+.reg-f{display:flex;align-items:flex-end;padding:0 24px 14px;flex-wrap:wrap}.reg-f>*+*{margin-left:14px}.reg-f[hidden]{display:none!important}
+.reg-f label{display:flex;flex-direction:column;font-size:10px;color:#819182}.reg-f label>*{margin-top:5px}
+.reg-f .fld{height:34px;border:1px solid #dce3de;border-radius:6px;padding:0 10px;display:flex;align-items:center;font-size:11px;background:white;min-width:160px;color:var(--ink)}
+.seg{display:flex;border:1px solid #dce3de;border-radius:7px;overflow:hidden;height:34px}.seg span{padding:0 12px;display:flex;align-items:center;font-size:11px;cursor:pointer;color:var(--ink)}.seg span:hover{background:#edf4ef}.seg .on,.seg .on:hover{background:#183e35;color:white}
+.reg-author{margin:0 24px 14px}.reg-author[hidden]{display:none!important}#regWarn{margin:0 24px 12px}
+.reg-table{overflow:auto;flex:1;min-height:120px}
+.reg table{width:100%;border-collapse:collapse;font-size:11px}
+.reg th{position:sticky;top:0;z-index:1;font-size:9px;letter-spacing:1px;color:#819182;text-align:left;font-weight:650;padding:9px 10px;background:#fafbf8;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.reg td{padding:10px;border-bottom:1px solid #f0f3ef;vertical-align:top}
+.reg tr.off td{color:#9aa69c}.reg .r{text-align:right;font-variant-numeric:tabular-nums}
+.reg .grp td{background:#f3f6f0;font-weight:650;font-size:11px;padding:8px 10px}
+.reg .muted{color:#8a9788;font-size:10px;display:block;margin-top:3px}
+.reg input[type=checkbox]{width:14px;height:14px;accent-color:var(--green);margin:0}
+.reg .neg{color:var(--red);font-weight:650}.reg .ok{color:var(--green)}
+.pill{font-size:9px;padding:2px 6px;border-radius:4px;background:#edf6ee;color:#246c51;white-space:nowrap;display:inline-block}
+.pill.hi{background:#fcf6e8;color:#a57422}.pill.cr{background:#fcf0ea;color:#bf5e46}.pill.violet{background:#f2eefc;color:#5b3fa6}
+.reg-sum{display:grid;grid-template-columns:1.2fr 1fr;grid-gap:18px;padding:16px 24px;border-top:1px solid var(--line);background:#fcfdfb}
+.no-grid-gap .reg-sum>*+*{margin-left:18px}
+.acc-sum div div,#regAccSum>div{display:flex;justify-content:space-between;font-size:11px;padding:6px 0;border-bottom:1px dashed #e5eae7}
+.reg-sum h5{margin:0 0 8px;font-size:9px;letter-spacing:1.2px;color:#5f7d6d}
+.reg-sum textarea{width:100%;height:58px;border:1px solid #dce3de;border-radius:6px;padding:8px;font:inherit;font-size:11px;resize:none;box-sizing:border-box}
+.reg-foot{display:flex;align-items:center;padding:14px 24px;border-top:1px solid var(--line)}.reg-foot>*+*{margin-left:8px}.reg-foot .tot{font-size:12px}.reg-foot .tot b{font-size:15px}.reg-foot .grow{flex:1}
+.reg-foot button[hidden]{display:none!important}
+.approve-btn{border-color:#d8cdf4;color:#5b3fa6;background:#f7f4fe}.approve-btn b{background:#6b4fb3;color:white;border-radius:9px;padding:0 6px;font-size:10px}
+.add-menu button small{display:block;color:#8a9788;font-size:10px;margin-top:2px}
+.metric strong .cur{font-size:17px;font-weight:400;color:#7c8c83;letter-spacing:0}
+.metric small b{color:#4f6458;font-weight:650}
+.bridge{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+</style></head><body>
+<main>
+<section class="heading"><div><h1>Платежный календарь</h1></div></section>
+<div id="errors" class="notice error" hidden></div>
+<div id="warnings" class="notice" hidden></div>
+<section class="metrics" id="metrics"></section>
+<div class="filters"><label>Организация <select id="org"><option value="all">Все организации</option></select></label><label>Счет <select id="account"><option value="all">Все счета</option></select></label><label>Ожидаемые поступления <select id="planMode"><option value="include">Учитывать в прогнозе</option><option value="exclude">Не учитывать в прогнозе</option></select></label></div>
+<section class="workspace"><div class="section-head plan-heading"><div><h2>План движения денежных средств <span id="count"></span></h2></div><div class="legend"><span><i class="blue"></i>Поступление</span><span><i class="blue-plan"></i>Ожидаемое</span><span><i class="green"></i>Согласована</span><span><i class="violet"></i>К оплате</span><span><i class="amber"></i>На согласовании</span><span><i class="red"></i>За сроком</span></div></div>
+<div class="draft-bar" id="draftBar" hidden><span>✎ Черновик плана · <b id="draftCount"></b></span><span id="draftSum"></span><span class="grow"></span><button id="discard">Отменить все</button><button id="apply" class="primary">✓ Применить</button></div>
+<div class="sel-bar" id="selBar" hidden><span>☑ Выделено <b id="selCount"></b></span><span id="selSum"></span><span class="sel-hint">рамка мышью или Ctrl + щелчок — выделить · перетащите любую выделенную — сдвинутся все · правая кнопка — общая карточка · щелчок в пустом месте — снять выделение</span><span class="grow"></span><button type="button" class="primary" id="selCard">Общая карточка</button></div><div class="plan-toolbar"><div class="period-control"><span class="control-label" id="periodLabel">ПЕРИОД</span><div class="control-line"><button id="prev" aria-label="Предыдущий период">‹</button><div class="pf-wrap"><button type="button" id="periodField" class="period-field" aria-haspopup="dialog"><span class="pf-l" id="pfFromLabel">С</span><b id="pfFrom"></b><span class="pf-to" id="pfToWrap"><span class="pf-l">по</span> <b id="pfTo"></b></span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.2"/></svg></button><input type="hidden" id="periodStart"><input type="hidden" id="periodEnd"><div class="dp" id="datePicker" role="dialog" aria-label="Выбор периода"><div class="dp-head"><button type="button" id="dpPrev" aria-label="Предыдущий месяц">‹</button><span class="grow"></span><button type="button" id="dpNext" aria-label="Следующий месяц">›</button></div><div class="dp-months" id="dpMonths"></div><div class="dp-foot"><span id="dpInfo"></span><span class="grow"></span><button type="button" id="dpCancel">Отмена</button><button type="button" id="dpApply" class="primary">Применить</button></div></div></div><button id="next" aria-label="Следующий период">›</button><select id="periodSize" aria-label="Длительность периода"><option value="day">День</option><option value="week">Неделя</option><option value="2weeks">Две недели</option><option value="month">Месяц</option><option value="custom">Свой период</option></select></div><span id="period" class="period-caption"></span></div><div class="toolbar-actions"><div class="add-wrap"><button id="addBtn" class="primary" aria-haspopup="menu">＋ Добавить <span class="caret">▾</span></button><div class="add-menu" id="addMenu" role="menu"><button type="button" role="menuitem" data-new="out" id="addOut">Заявка на расходование ДС</button><button type="button" role="menuitem" data-new="plan" id="addPlan">Ожидаемое поступление ДС</button></div></div><div class="add-wrap" id="regWrap" hidden><button id="regBtn" class="approve-btn">☑ На согласовании <b id="regCount"></b> <span class="caret">▾</span></button><div class="add-menu" id="regMenu"></div></div><button id="export">≡ Реестр платежей</button><button id="navHistory">↺ История изменений</button></div></div>
+<div class="calendar-scroll"><div id="calendar"></div></div></section>
+<section class="bottom"><div class="accounts-box"><div class="section-head"><h2>Счета и остатки</h2><span>На начало выбранного периода · нажмите, чтобы задать резерв</span></div><div id="accounts"></div></div><div class="insights"><div class="section-head"><h2>Контроль казначейства</h2><span class="tag">LIVE</span></div><div id="insights"></div></div></section>
+<footer><button id="reload">↻ Обновить данные</button></footer>
+</main>
+
+<div class="modal" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="dateTitle"><div class="modal-box"><form id="dateForm"><div class="dialog-title"><h2 id="dateTitle">Платежная позиция</h2><button type="button" id="dateClose">✕</button></div><div class="date-info" id="dateInfo"></div><div class="two"><label id="dateLabel">Дата платежа по плану<span class="pf-wrap"><button type="button" class="period-field date-field" id="cardDateBtn"><b id="cardDateText"></b><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.2"/></svg></button></span><input id="dateInput" type="hidden"></label><label id="dueLabel">Крайний срок<input id="dueInput" type="text" disabled></label></div><div class="two card-two"><label id="accLabel">Счет списания<select id="cardAccount"></select></label><label id="statusLabel"><span id="statusLabelText">Статус</span><select id="cardStatus"></select></label></div><div class="lock-note" id="lockNote" hidden></div><div id="editWarning"></div><div class="dialog-actions"><button type="button" id="dateOpen" style="margin-right:auto">↗ Открыть заявку</button><button type="button" id="dateSplit">Разделить…</button><button type="button" id="dateRevert">Вернуть как в 1С</button><button type="button" id="dateCancel">Отмена</button><button type="submit" class="primary" id="dateSubmit">В черновик</button></div></form></div></div>
+<div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal-box"><div class="dialog-title"><h2 id="historyTitle">История изменений</h2><button id="closeHistory">✕</button></div><div id="historyList"></div></div></div>
+<div class="modal" id="splitModal" role="dialog" aria-modal="true" aria-labelledby="splitTitle"><div class="modal-box split-modal"><div class="dialog-title"><h2 id="splitTitle">Разделить платеж</h2><button type="button" id="splitClose">✕</button></div>
+<div class="date-info" id="splitInfo"></div>
+<table class="split-table"><thead><tr><th style="width:26px">№</th><th style="width:180px">ДАТА ПЛАТЕЖА</th><th>СЧЕТ</th><th style="width:140px;text-align:right">СУММА</th><th style="width:26px"></th></tr></thead><tbody id="splitRows"></tbody></table>
+<div class="split-tools"><button type="button" id="splitAdd">＋ Часть</button><span class="lbl">Поровну на</span><input id="splitN" value="2"><button type="button" id="splitEqual">Разделить</button><span class="grow"></span><button type="button" id="splitWeekly">По графику: каждую неделю</button></div>
+<div class="split-bar" id="splitBar"></div><div class="split-sum"><span id="splitSumText"></span><span id="splitSumState"></span></div>
+<div class="split-note">При «Применить» часть 1 остается в исходной заявке (сумма уменьшится), для остальных частей создаются новые заявки копированием исходной с тем же статусом; суммы в «Расшифровке платежа» пересчитываются пропорционально.</div>
+<div class="dialog-actions"><button type="button" id="splitCancel">Отмена</button><button type="button" class="primary" id="splitSave">В черновик</button></div></div></div>
+<div class="acc-panel" id="accPanel"><div class="acc-panel-h"><span id="accPanelTitle"></span><span class="acc-hint">отпустите на счете — сменится счет, в ячейке сетки — дата</span></div><div class="chips" id="accChips"></div></div>
+<div class="modal" id="groupModal" role="dialog" aria-modal="true" aria-labelledby="groupTitle"><div class="modal-box group-box"><div class="dialog-title"><h2 id="groupTitle">Выделенные позиции</h2><button type="button" id="groupClose">✕</button></div><div class="date-info" id="groupInfo"></div><div class="group-fields"><label>Дата для всех<span class="pf-wrap"><button type="button" class="period-field date-field" id="groupDateBtn"><b id="groupDateText">Не менять</b><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.2"/></svg></button></span><button type="button" class="link-button" id="groupDateClear" hidden>✕ не менять дату</button></label><label id="groupStatusLabel">Статус заявок<select id="groupStatus"></select></label><label id="groupPostLabel">Ожидаемые поступления<select id="groupPost"><option value="">— не менять —</option><option value="posted">Проведен</option><option value="unposted">Не проведен</option></select></label></div><div class="lock-note" id="groupNote" hidden></div><div class="dialog-actions"><button type="button" id="groupCancel">Отмена</button><button type="button" class="primary" id="groupSave">В черновик</button></div></div></div><div class="modal" id="regModal" role="dialog" aria-modal="true" aria-labelledby="regTitle"><div class="modal-box reg">
+<div class="reg-h"><h2 id="regTitle">Реестр платежей</h2><span class="num" id="regTag"></span><button type="button" class="x" id="regClose">✕</button></div>
+<div class="reg-f" id="regFilters"><label>Период<span class="fld" id="regPeriod"></span></label><label>Организация<select class="fld" id="regOrg"></select></label><label>Счет<select class="fld" id="regAccount"></select></label><label>Группировка<span class="seg"><span data-reg-group="date">По датам</span><span data-reg-group="account">По счетам</span><span data-reg-group="article">По статьям ДДС</span></span></label></div>
+<div class="reg-author date-info" id="regAuthor" hidden></div>
+<div class="notice" id="regWarn" hidden></div>
+<div class="reg-table"><table><thead><tr><th style="width:30px"><input type="checkbox" id="regAll"></th><th style="width:110px">ЗАЯВКА</th><th>КОНТРАГЕНТ / НАЗНАЧЕНИЕ</th><th>СТАТЬЯ ДДС</th><th>СЧЕТ СПИСАНИЯ</th><th>ПРИОРИТЕТ</th><th class="r" style="width:120px">СУММА, <span id="regCur"></span></th><th class="r" style="width:130px">ОСТАТОК СЧЕТА</th><th>СТАТУС</th><th style="width:24px"></th></tr></thead><tbody id="regRows"></tbody></table></div>
+<div class="reg-sum"><div class="acc-sum"><h5>ПО СЧЕТАМ СПИСАНИЯ (ОТМЕЧЕННЫЕ)</h5><div id="regAccSum"></div></div><div><h5 id="regCommentLabel">КОММЕНТАРИЙ ДЛЯ СОГЛАСУЮЩЕГО</h5><textarea id="regComment" maxlength="1000"></textarea></div></div>
+<div class="reg-foot"><span class="tot" id="regTotal"></span><span class="reg-appr" id="regApprover"></span><span class="grow"></span><button type="button" id="regPrint">Печать</button><button type="button" id="regList" title="Реестры, отправленные ранее">☰ Все реестры</button><button type="button" id="regCancel">Отмена</button><button type="button" id="regReturn">↩ Вернуть на доработку</button><button type="button" class="primary" id="regApprove">✓ Утвердить отмеченные</button><button type="button" class="primary" id="regSend">Отправить на согласование →</button></div>
+</div></div>
+<div class="lasso" id="lasso"></div><div class="grp-pop" id="groupingPop" role="dialog" aria-label="Группировка строк"><h5>ГРУППИРОВКА</h5><label class="grp-opt"><input type="checkbox" id="grpArticle"><span>По статьям ДДС<small>Приход и расход разбиваются по статьям; если выключить — документы списком под «Приход» и «Расход»</small></span></label></div><div class="toast" role="status" id="toast"></div>
+<input type="button" id="bridge1c" class="bridge" value="" tabindex="-1" aria-hidden="true">
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- Совместимость: старые движки (браузер внутри 1С) не знают gap у flex ---------- */
+(function () {
+  var d = document.createElement('div'); d.style.display = 'flex'; d.style.flexDirection = 'column'; d.style.rowGap = '1px';
+  d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+  document.body.appendChild(d); var ok = d.scrollHeight === 1; document.body.removeChild(d);
+  if (!ok) document.documentElement.className += ' no-flex-gap';
+  // отступы в сетках (grid-gap)
+  var g = document.createElement('div');
+  g.style.cssText = 'display:grid;grid-template-columns:1px 1px;grid-gap:5px;gap:5px;position:absolute;visibility:hidden';
+  g.appendChild(document.createElement('div')); g.appendChild(document.createElement('div'));
+  document.body.appendChild(g); var gridOk = g.lastChild.offsetLeft >= 5; document.body.removeChild(g);
+  if (!gridOk) document.documentElement.className += ' no-grid-gap';
+})();
+
+/* ---------- Утилиты ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var MONTHS_GEN = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
+var MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+var WEEKDAYS = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function money(n) { n = Math.round(Number(n) || 0); var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (n < 0 ? '−' : '') + s; }
+function short(n) { n = Number(n) || 0; if (Math.abs(n) >= 1e6) { var v = Math.round(Math.abs(n) / 1e4) / 100; return (n < 0 ? '−' : '') + String(v).replace('.', ',') + ' млн'; } return money(n); }
+function parse(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function iso(v) { return v.getFullYear() + '-' + pad2(v.getMonth() + 1) + '-' + pad2(v.getDate()); }
+function add(d, n) { var v = parse(d); v.setDate(v.getDate() + n); return iso(v); }
+function dateText(d) { if (!d) return ''; var v = parse(d); return v.getDate() + ' ' + MONTHS_GEN[v.getMonth()]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function keys(o) { return Object.keys(o || {}); }
+function plural(n, one, few, many) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; }
+
+/* ---------- Состояние ---------- */
+var P = null;               // данные из 1С
+var nonWorking = {};        // нерабочие дни из производственного календаря
+var S = { sel: {}, byArticle: true, planMode: 'include', openBank: null, open: { 'sec:in': true, 'sec:out': true }, org: 'all', account: 'all', query: '', statusFilter: 'all', selectedId: null, draft: {}, undo: [] };
+var editingKey = null;      // элемент (документ#часть), открытый в карточке
+var DRAG = null;            // перетаскиваемый элемент
+var KIND_TITLE = { 'in': 'Приход', out: 'Расход' };
+var APPROVED = {}, STATUS_NAMES = {};
+var CUR = '₽';
+
+function isWorkday(d) {
+  if (nonWorking[d]) return false;
+  if (P && P.calendarFrom && d >= P.calendarFrom && d <= P.calendarTo) return true;
+  var w = parse(d).getDay(); return w !== 0 && w !== 6;
+}
+function nearestWorkday(d, dir) { dir = dir || 1; var i = 0; while (!isWorkday(d) && i++ < 60) d = add(d, dir); return d; }
+/* Переносить можно заявки (расход) и ожидаемые поступления; фактические поступления — по своей дате.
+   Менять счет и делить на части можно только заявки. */
+function isMovable(p) { return !!p && (p.kind === 'out' || p.plan === true); }
+function canSplit(p) { return !!p && p.kind === 'out'; }
+/* Права на изменение позиции: 'none' — только просмотр, 'date' — только дата (не раньше сегодня), 'full' — всё.
+   Блокировка заявки приходит из 1С (p.lock): approval — в реестре на согласовании, approved — утверждена в реестре,
+   pp — по заявке создано платежное поручение. Просроченные заявки (дата раньше сегодня) меняет только пользователь
+   с ролью «Перенос заявок из прошлого» (P.rights.movePast) и только на сегодня или позже. */
+function editMode(it) {
+  if (!it) return 'none';
+  var p = it.doc; if (!isMovable(p)) return 'none';
+  var R = P.rights || {}, past = it.date < P.today;
+  if (p.kind === 'out' && p.lock) {
+    if (p.lock.kind === 'approved' && R.movePast && p.date < P.today) return 'date';
+    return 'none';
+  }
+  if (past) return p.kind === 'out' && R.movePast ? 'date' : 'none'; // сначала перенос, потом счет и статус
+  return 'full';
+}
+/* Просроченная заявка без блокировки: после выбора новой даты (не раньше сегодня) — полный доступ */
+function movedOut(it, d) { return !!it && it.doc.kind === 'out' && !it.doc.lock && editMode(it) === 'date' && !!d && d >= P.today; }
+function cardMode(it) { var m = editMode(it); return m === 'date' && movedOut(it, $('dateInput').value) ? 'full' : m; }
+function applyCardMode() {
+  var it = itemByKey(editingKey); if (!it) return;
+  var p = it.doc, full = cardMode(it) === 'full';
+  if (canSplit(p)) $('cardAccount').disabled = !full;
+  $('cardStatus').disabled = !isMovable(p) || !full;
+  $('dateSplit').hidden = !canSplit(p) || !full;
+}
+function lockText(it) {
+  if (!it) return '';
+  var p = it.doc, R = P.rights || {};
+  if (p.kind === 'out' && p.lock) return p.lock.text + (p.lock.kind === 'approved' ? (editMode(it) === 'date' ? ' Можно перенести только дату — на сегодня или позже.' : ' Изменение запрещено; исправление — через отзыв строки из реестра.') : ' Изменение запрещено.');
+  if (it.date < P.today && isMovable(p)) return p.kind === 'out' && R.movePast ? 'Заявка просрочена: сначала перенесите ее на сегодня или позже — после этого станут доступны счет, статус и разделение.' : 'Заявка просрочена — изменять ее могут только пользователи с ролью «Перенос заявок из прошлого».';
+  return '';
+}
+function accountById(id) { for (var i = 0; i < P.accounts.length; i++) if (P.accounts[i].id === id) return P.accounts[i]; return null; }
+function accountTitle(a) { return a ? a.name + ' ···' + String(a.number || a.tail || '').slice(-4) : '—'; }
+function docById(id) { return P.docIndex[id] || null; }
+function paymentById(id) { var d = docById(id); return isMovable(d) ? d : null; }
+function articleName(id) { return id === 'none' ? 'Без статьи ДДС' : (P.articles[id] || 'Статья ДДС'); }
+function selectedAccounts() { return P.accounts.filter(function (a) { return (S.org === 'all' || a.orgId === S.org) && (S.account === 'all' || a.id === S.account); }); }
+function accountFilter() { var ids = {}; selectedAccounts().forEach(function (a) { ids[a.id] = 1; }); return ids; }
+function round2(n) { return Math.round(n * 100) / 100; }
+/* Статус с учетом черновика. Заявка — значение перечисления статусов;
+   ожидаемое поступление — posted / unposted (проведен или нет); фактическое поступление не меняется. */
+function effStatus(p) { var e = isMovable(p) ? draftEntry(p.id) : null; return (e && e.st) || p.status; }
+function statusTitle(p) {
+  var st = effStatus(p);
+  if (p.kind === 'out') return STATUS_NAMES[st] || p.statusName;
+  if (p.plan) return st === 'unposted' ? 'Не проведен' : 'Проведен';
+  return p.statusName;
+}
+function approvedOf(p) {
+  var st = effStatus(p);
+  if (p.kind === 'out') return st === p.status ? !!p.approved : !!APPROVED[st];
+  if (p.plan) return st === 'posted';
+  return true;
+}
+
+/* ---------- Черновик: {d: дата, a: счет} или {parts: [{d, a, s}]} ---------- */
+function draftEntry(id) { var v = S.draft[id]; if (!v) return null; return typeof v === 'string' ? { d: v } : v; }
+function setDraftEntry(p, e) {
+  if (e && e.parts && e.parts.length === 1) e = { d: e.parts[0].d, a: e.parts[0].a, st: e.st };
+  if (e && e.st === p.status) delete e.st;
+  if (e && !e.parts) {
+    if (e.d === p.date) delete e.d;
+    if (e.a === p.account) delete e.a;
+    if (!e.d && !e.a && !e.st) e = null;
+  }
+  if (e) S.draft[p.id] = e; else delete S.draft[p.id];
+}
+function draftIds() { return keys(S.draft).filter(function (id) { return !!paymentById(id); }); }
+
+/* Элементы сетки: документ или его часть после разделения */
+function mkItem(p, i, n, d, a, s) {
+  var k = p.amount ? s / p.amount : 1;
+  return {
+    key: p.id + '#' + i, doc: p, idx: i, n: n, kind: p.kind, plan: !!p.plan, date: d, account: a, amount: s, approved: approvedOf(p),
+    parts: p.parts.map(function (x) { return { article: x.article, amount: x.amount * k }; }),
+    moved: d !== p.date, accMoved: a !== p.account
+  };
+}
+function itemsOf(p) {
+  var e = isMovable(p) ? draftEntry(p.id) : null;
+  if (e && e.parts && canSplit(p)) return e.parts.map(function (pt, i) { return mkItem(p, i, e.parts.length, pt.d, pt.a || p.account, pt.s); });
+  return [mkItem(p, 0, 1, (e && e.d) || p.date, (e && e.a && canSplit(p)) ? e.a : p.account, p.amount)];
+}
+function rebuildItems() {
+  var arr = [];
+  P.payments.forEach(function (p) { arr.push.apply(arr, itemsOf(p)); });
+  P.incomes.forEach(function (p) { arr.push.apply(arr, itemsOf(p)); });
+  P.items = arr; P.itemIndex = {};
+  arr.forEach(function (it) { P.itemIndex[it.key] = it; });
+}
+function itemByKey(key) { return P.itemIndex[key] || null; }
+function eff(p) { return itemsOf(p)[0].date; }
+function selectedItems(kind) { var ids = accountFilter(); return P.items.filter(function (it) { return it.kind === kind && ids[it.account]; }); }
+
+/* ---------- Прогноз остатков ----------
+   До сегодняшнего дня — факт из регистра ДенежныеСредстваБезналичные,
+   с сегодняшнего — остаток на начало дня + поступления (с учетом ожидаемых) − согласованные заявки (с учетом черновика). */
+function factNet(a, upTo) { var s = 0; keys(a.facts).forEach(function (d) { if (d <= upTo) s += a.facts[d][0] - a.facts[d][1]; }); return s; }
+function todayOpening(a) { return a.opening + factNet(a, add(P.today, -1)); }
+function plannedIn(accIds, from, to) {
+  var s = 0;
+  P.items.forEach(function (it) {
+    if (it.kind !== 'in') return;
+    if (it.plan && (S.planMode !== 'include' || !it.approved)) return;
+    if (accIds[it.account] && it.date >= from && it.date <= to) s += it.amount;
+  });
+  P.receipts.forEach(function (r) { if (accIds[r.account] && r.date >= from && r.date <= to) s += r.amount; });
+  return s;
+}
+function plannedOut(accIds, from, to) {
+  var s = 0;
+  P.items.forEach(function (it) { if (it.kind === 'out' && it.approved && accIds[it.account] && it.date >= from && it.date <= to) s += it.amount; });
+  return s;
+}
+function endBalance(a, date) {
+  if (date < P.today) return a.opening + factNet(a, date);
+  var one = {}; one[a.id] = 1;
+  return todayOpening(a) + plannedIn(one, P.today, date) - plannedOut(one, P.today, date);
+}
+function openingAt(a, date) { return date <= P.factDate ? a.opening : endBalance(a, add(date, -1)); }
+function projection() {
+  var acc = selectedAccounts(), ids = accountFilter();
+  return P.period.allDates.map(function (date) {
+    var incoming = 0, out = 0;
+    if (date < P.today) {
+      acc.forEach(function (a) { var f = a.facts[date]; if (f) { incoming += f[0]; out += f[1]; } });
+    } else {
+      incoming = plannedIn(ids, date, date);
+      out = plannedOut(ids, date, date);
+    }
+    var balances = acc.map(function (a) { return { a: a, b: endBalance(a, date) }; });
+    return {
+      date: date, incoming: incoming, out: out, fact: date < P.today,
+      balance: balances.reduce(function (s, x) { return s + x.b; }, 0),
+      gaps: balances.filter(function (x) { return x.b < 0; })
+    };
+  });
+}
+
+/* ---------- Связь с 1С ---------- */
+function send(cmd) {
+  var b = $('bridge1c');
+  b.value = JSON.stringify(cmd);
+  b.setAttribute('data-pending', '1');
+  if (typeof window.__bridge === 'function') { window.__bridge(cmd); return; } // режим превью
+  b.click();
+}
+function sendDraft() { send({ action: 'draft', draft: S.draft }); }
+function sameDraft(a, b) {
+  var ka = keys(a).sort(), kb = keys(b).sort(); if (ka.join() !== kb.join()) return false;
+  for (var i = 0; i < ka.length; i++) if (JSON.stringify(a[ka[i]]) !== JSON.stringify(b[ka[i]])) return false;
+  return true;
+}
+
+function normalizeDoc(p, kind) {
+  p.kind = kind;
+  if (kind === 'in') { p.due = p.date; p.approved = p.plan ? !!p.posted : true; if (!p.statusName) p.statusName = p.posted ? 'Проведен' : 'Не проведен'; if (p.plan) p.status = p.posted ? 'posted' : 'unposted'; }
+  if (kind === 'out' && !p.status) p.status = '';
+  if (!p.parts || !p.parts.length) p.parts = [{ article: 'none', amount: p.amount }];
+  if (!p.org) { var a = accountById(p.account); p.org = a ? a.orgId : ''; }
+  P.docIndex[p.id] = p;
+}
+
+window.appLoad = function (json) {
+  var p = typeof json === 'string' ? JSON.parse(json) : json;
+  var draft = p.draft || {};
+  if (!sameDraft(draft, S.draft)) S.undo = [];
+  P = p; S.draft = draft;
+  ['accounts', 'orgs', 'payments', 'incomes', 'planned', 'receipts', 'history', 'errors', 'warnings', 'nonWorking'].forEach(function (k) { if (!P[k]) P[k] = []; });
+  if (!P.articles) P.articles = {};
+  if (!P.inRegister) P.inRegister = {};
+  if (!P.registers) P.registers = [];
+  if (P.view && typeof P.view.byArticle === 'boolean') S.byArticle = P.view.byArticle;
+  P.docIndex = {};
+  APPROVED = {}; (P.approvedStatuses || []).forEach(function (x) { APPROVED[x] = true; });
+  STATUS_NAMES = {}; (P.statuses || []).forEach(function (x) { STATUS_NAMES[x.id] = x.name; });
+  if (P.docTitles) { if (P.docTitles.out) $('addOut').textContent = P.docTitles.out; if (P.docTitles.plan) $('addPlan').textContent = P.docTitles.plan; $('addPlan').hidden = !P.docTitles.plan; }
+  P.accounts.forEach(function (a) { if (!a.facts) a.facts = {}; });
+  P.payments.forEach(function (d) { normalizeDoc(d, 'out'); });
+  P.planned.forEach(function (d) { d.plan = true; });
+  P.incomes = P.incomes.concat(P.planned);
+  P.incomes.forEach(function (d) { normalizeDoc(d, 'in'); });
+  // «руб.» из справочника валют показываем знаком ₽, как в макете; другие валюты — как в 1С
+  if (P.currency) CUR = /^(руб|rub|rur|643)/i.test(P.currency.replace(/\s/g, '')) ? '₽' : P.currency;
+  nonWorking = {}; P.nonWorking.forEach(function (d) { nonWorking[d] = 1; });
+  if (S.org !== 'all' && !P.orgs.some(function (o) { return o.id === S.org; })) S.org = 'all';
+  refreshFilterOptions();
+  render();
+};
+
+/* ---------- Изменения черновика ---------- */
+function checkpoint() { S.undo.push(JSON.stringify(S.draft)); if (S.undo.length > 30) S.undo.shift(); }
+/* Меняет дату и/или счет элемента (документа или его части) */
+/* Меняет черновик для одного элемента без перерисовки; true — если что-то изменилось */
+function applyItemChange(key, ch) {
+  var it = itemByKey(key); if (!it) return false;
+  var p = paymentById(it.doc.id); if (!p) return false;
+  var mode = editMode(it); if (mode === 'none') return false;
+  if (mode === 'date' && !movedOut(it, ch.d)) { ch = { d: ch.d }; if (!ch.d) return false; }
+  if (ch.d && ch.d < P.today) return false;
+  if (ch.a && !canSplit(p)) return false;
+  var old = draftEntry(p.id), e = old ? JSON.parse(JSON.stringify(old)) : {};
+  if (ch.st) e.st = ch.st;
+  if (e.parts) { var pt = e.parts[it.idx]; if (!pt) return false; if (ch.d) pt.d = ch.d; if (ch.a) pt.a = ch.a; }
+  else { if (ch.d) e.d = ch.d; if (ch.a) e.a = ch.a; }
+  var before = JSON.stringify(S.draft[p.id] || null);
+  setDraftEntry(p, e);
+  return JSON.stringify(S.draft[p.id] || null) !== before;
+}
+/* Пакет изменений одним шагом отмены: [{key, ch}] */
+function applyBatch(list) {
+  checkpoint();
+  var n = 0; list.forEach(function (x) { if (applyItemChange(x.key, x.ch)) n++; });
+  if (!n) { S.undo.pop(); return 0; }
+  sendDraft(); render(); return n;
+}
+function updateItem(key, ch) {
+  var it = itemByKey(key); if (!it) return;
+  var p = paymentById(it.doc.id); if (!p) return;
+  var mode = editMode(it);
+  if (mode === 'none') { toast(label(p) + ': ' + (lockText(it) || 'изменение недоступно')); return; }
+  if (mode === 'date' && (ch.a || ch.st) && !movedOut(it, ch.d)) { toast(label(p) + (p.lock ? ': заявка утверждена в реестре — можно изменить только дату' : ': заявка просрочена — сначала перенесите ее на сегодня или позже')); if (!ch.d) return; ch = { d: ch.d }; }
+  if (ch.d && ch.d < P.today) { toast('Нельзя перенести платеж на прошедшую дату'); return; }
+  if (ch.a && !canSplit(p)) return;
+  checkpoint();
+  if (!applyItemChange(key, ch)) { S.undo.pop(); return; }
+  S.selectedId = p.id;
+  sendDraft(); render();
+  var msg = [];
+  if (ch.d) msg.push(dateText(ch.d) + (p.kind === 'out' && ch.d > p.due ? ' · позже крайнего срока' : '') + (isWorkday(ch.d) ? '' : ' · выходной день'));
+  if (ch.a) msg.push('счет ' + accountTitle(accountById(ch.a)));
+  if (ch.st) msg.push('статус «' + statusTitle(p) + '»');
+  toast(label(p) + (it.n > 1 ? ' (часть ' + (it.idx + 1) + '/' + it.n + ')' : '') + ' → ' + msg.join(', '));
+}
+function revertDoc(id) { var p = paymentById(id); if (!p || !S.draft[id]) return; checkpoint(); delete S.draft[id]; sendDraft(); render(); toast(label(p) + ': возвращено как в 1С'); }
+function label(p) { return p.number || p.vendor; }
+/* Вид документа для 1С: out — заявка, in — поступление, plan — ожидаемое поступление */
+function openDoc(p) { send({ action: 'open', id: p.id, kind: p.plan ? 'plan' : p.kind }); }
+function revealDoc(p) {
+  if (!p) return;
+  S.open['sec:' + p.kind] = true;
+  p.parts.forEach(function (pt) { S.open['art:' + p.kind + ':' + pt.article] = true; });
+}
+function describeEntry(p) {
+  var e = draftEntry(p.id); if (!e) return '';
+  var stTxt = e.st ? 'статус → ' + statusTitle(p) : '';
+  if (e.parts) return (stTxt ? stTxt + ', ' : '') + 'разделена на ' + e.parts.length + ': ' + e.parts.map(function (pt) { return dateText(pt.d) + ' ' + short(pt.s) + (pt.a && pt.a !== p.account ? ' (' + accountTitle(accountById(pt.a)) + ')' : ''); }).join(', ');
+  var parts = [];
+  if (e.d) parts.push(dateText(p.date) + ' → ' + dateText(e.d));
+  if (e.a) parts.push('счет → ' + accountTitle(accountById(e.a)));
+  if (stTxt) parts.push(stTxt);
+  return parts.join(', ');
+}
+
+/* ---------- Дерево: Приход / Расход → статья ДДС → документы ---------- */
+function buildTree(start, end) {
+  var q = S.query.toLowerCase();
+  function match(p) { return !q || (p.vendor + ' ' + p.number + ' ' + p.purpose + ' ' + p.parts.map(function (x) { return articleName(x.article); }).join(' ')).toLowerCase().indexOf(q) >= 0; }
+  return ['in', 'out'].map(function (kind) {
+    var items = selectedItems(kind).filter(function (it) {
+      var p = it.doc, inPeriod = (it.date >= start && it.date <= end) || !!S.draft[p.id];
+      return inPeriod && match(p) && (kind === 'in' || S.statusFilter === 'all' || (S.statusFilter === 'approved') === approvedOf(p));
+    });
+    var docs = [], seen = {};
+    var groups = {}, order = [], sums = {}, total = 0;
+    items.forEach(function (it) {
+      var p = it.doc;
+      if (!seen[p.id]) { seen[p.id] = 1; docs.push(p); }
+      // Без группировки по статьям ДДС — одна строка на документ, сумма позиции целиком
+      var parts = S.byArticle ? it.parts : [{ article: '*', amount: it.parts.reduce(function (s, x) { return s + x.amount; }, 0) }];
+      parts.forEach(function (pt) {
+        var g = groups[pt.article];
+        if (!g) { g = groups[pt.article] = { id: pt.article, name: pt.article === '*' ? '' : articleName(pt.article), lines: [], lineMap: {}, sums: {}, total: 0 }; order.push(g); }
+        var lk = kind + ':' + p.id + ':' + pt.article, ln = g.lineMap[lk];
+        if (!ln) { ln = g.lineMap[lk] = { doc: p, key: lk, entries: [] }; g.lines.push(ln); }
+        ln.entries.push({ item: it, amount: pt.amount });
+        g.sums[it.date] = (g.sums[it.date] || 0) + pt.amount; sums[it.date] = (sums[it.date] || 0) + pt.amount;
+        if (it.date >= start && it.date <= end) { g.total += pt.amount; total += pt.amount; }
+      });
+    });
+    order.sort(function (a, b) { return a.id === 'none' ? 1 : b.id === 'none' ? -1 : a.name.localeCompare(b.name, 'ru'); });
+    order.forEach(function (g) { g.lines.sort(function (a, b) { var x = a.entries[0].item.date, y = b.entries[0].item.date; return x < y ? -1 : x > y ? 1 : b.doc.amount - a.doc.amount; }); });
+    return { kind: kind, key: 'sec:' + kind, title: KIND_TITLE[kind], docs: docs, groups: order, sums: sums, total: total };
+  });
+}
+function isOpen(key) { return !!S.query || !!S.open[key]; }
+
+/* ---------- Настройка группировки дерева (значок воронки над «Приход / Расход») ---------- */
+function toggleGroupingPop(btn) {
+  var pop = $('groupingPop');
+  if (pop.classList.contains('show')) { pop.classList.remove('show'); return; }
+  $('grpArticle').checked = S.byArticle;
+  var r = btn.getBoundingClientRect();
+  pop.classList.add('show');
+  var w = pop.offsetWidth;
+  pop.style.top = Math.round(r.bottom + 6) + 'px';
+  pop.style.left = Math.round(Math.max(8, Math.min(r.right - w, window.innerWidth - 8 - w))) + 'px';
+}
+function setByArticle(v) {
+  if (S.byArticle === v) return;
+  S.byArticle = v;
+  send({ action: 'view', view: { byArticle: v } });
+  render();
+}
+
+/* ---------- Отрисовка ---------- */
+function refreshFilterOptions() {
+  $('org').innerHTML = '<option value="all">Все организации</option>' + P.orgs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.name) + '</option>'; }).join('');
+  $('org').value = S.org;
+  var list = P.accounts.filter(function (a) { return S.org === 'all' || a.orgId === S.org; });
+  if (S.account !== 'all' && !list.some(function (a) { return a.id === S.account; })) S.account = 'all';
+  $('account').innerHTML = '<option value="all">Все счета · ' + esc(CUR) + '</option>' + list.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name + ' · ' + a.tail) + '</option>'; }).join('');
+  $('account').value = S.account;
+}
+
+function render() {
+  if (!P) return;
+  rebuildItems();
+  var start = P.period.start, end = P.period.end;
+  var acc = selectedAccounts(), outItems = selectedItems('out'), timeline = projection();
+  var proj = timeline.filter(function (d) { return P.period.dates.indexOf(d.date) >= 0; });
+  var opening = acc.reduce(function (s, a) { return s + openingAt(a, start); }, 0);
+  var out = timeline.reduce(function (s, d) { return s + d.out; }, 0);
+  var incoming = timeline.reduce(function (s, d) { return s + d.incoming; }, 0);
+  // Поступления: факт до сегодняшнего дня и прогноз на остаток периода
+  var inFact = timeline.reduce(function (s, d) { return s + (d.fact ? d.incoming : 0); }, 0), inPlan = incoming - inFact;
+  var planWord = S.planMode === 'include' ? 'прогноз' : 'прогноз без ожидаемых';
+  var incomingNote = start >= P.today ? planWord.charAt(0).toUpperCase() + planWord.slice(1) + ' на период: <b>' + short(inPlan) + '</b>' :
+    end < P.today ? 'Факт за период: <b>' + short(inFact) + '</b>' :
+    'Факт до ' + dateText(P.today) + ': <b>' + short(inFact) + '</b> · ' + planWord + ': <b>' + short(inPlan) + '</b>';
+  var min = timeline.length ? Math.min.apply(null, timeline.map(function (d) { return d.balance; })) : 0;
+  var reserve = acc.reduce(function (s, a) { return s + (a.reserve || 0); }, 0);
+
+  $('errors').hidden = !P.errors.length;
+  $('errors').innerHTML = P.errors.length ? '<b>Обработка не смогла прочитать данные ERP.</b> Проверьте имена в функции ИменаМетаданных() модуля объекта:<br>' + P.errors.map(esc).join('<br>') : '';
+  $('warnings').hidden = !P.warnings.length;
+  $('warnings').innerHTML = P.warnings.map(esc).join('<br>');
+
+  $('period').textContent = dateText(start) + ' — ' + dateText(end) + ' ' + parse(end).getFullYear();
+  $('periodStart').value = start; $('periodEnd').value = end;
+  $('pfFrom').textContent = fullDate(start); $('pfTo').textContent = fullDate(end);
+  var dayMode = P.period.days === 1; $('pfToWrap').hidden = dayMode; $('pfFromLabel').hidden = dayMode;
+  $('periodSize').value = periodMode();
+
+  var approvedDocs = {}; outItems.forEach(function (it) { if (it.approved && it.date >= start && it.date <= end) approvedDocs[it.doc.id] = 1; });
+  var approvedInPeriod = keys(approvedDocs).length;
+  $('metrics').innerHTML = [
+    ['Остаток на начало', opening, start < P.today ? 'Факт по выбранным счетам' : 'Прогноз по выбранным счетам', false],
+    ['Платежи за период', out, approvedInPeriod + ' ' + plural(approvedInPeriod, 'согласованная заявка', 'согласованные заявки', 'согласованных заявок'), false],
+    ['Поступления за период', incoming, incomingNote, false, true],
+    ['Минимальный остаток', min, min < reserve ? 'Ниже страхового резерва ' + short(reserve) + ' ' + CUR : reserve ? 'Резерв покрыт' : 'Резерв не задан', min < reserve]
+  ].map(function (m) { return '<div class="metric ' + (m[3] ? 'danger' : '') + '"><label>' + m[0] + '</label><strong>' + short(m[1]) + ' <span class="cur">' + esc(CUR) + '</span></strong><small>' + (m[4] ? m[2] : esc(m[2])) + '</small></div>'; }).join('');
+
+  // Черновик
+  var ids = draftIds(), nMove = 0, nAcc = 0, nSplit = 0, nSt = 0;
+  ids.forEach(function (id) { var e = draftEntry(id); if (e.st) nSt++; if (e.parts) nSplit++; else { if (e.d) nMove++; if (e.a) nAcc++; } });
+  $('draftBar').hidden = !ids.length;
+  $('draftCount').textContent = ids.length + ' ' + plural(ids.length, 'документ', 'документа', 'документов');
+  var det = [];
+  if (nMove) det.push(nMove + ' ' + plural(nMove, 'перенос', 'переноса', 'переносов'));
+  if (nAcc) det.push(nAcc + ' ' + plural(nAcc, 'смена счета', 'смены счета', 'смен счета'));
+  if (nSplit) det.push(nSplit + ' ' + plural(nSplit, 'разделение', 'разделения', 'разделений'));
+  if (nSt) det.push(nSt + ' ' + plural(nSt, 'смена статуса', 'смены статуса', 'смен статуса'));
+  $('draftSum').textContent = ids.length ? det.join(' · ') + ' · документы ERP пока не изменены' : '';
+  if ($('undo')) $('undo').disabled = !S.undo.length;
+
+  // Дерево документов
+  var tree = buildTree(start, end);
+  var visibleDocs = tree[0].docs.concat(tree[1].docs);
+  $('count').textContent = visibleDocs.length;
+  if (!visibleDocs.some(function (p) { return p.id === S.selectedId; })) S.selectedId = tree[1].docs.length ? tree[1].docs[0].id : visibleDocs.length ? visibleDocs[0].id : null;
+  var cal = $('calendar');
+  cal.style.setProperty('--days', proj.length);
+  cal.style.minWidth = (proj.length * 88 + 315) + 'px';
+  var artKeys = []; tree.forEach(function (sec) { sec.groups.forEach(function (g) { if (g.id !== '*') artKeys.push('art:' + sec.kind + ':' + g.id); }); });
+  var allOpen = artKeys.every(function (k) { return S.open[k]; }) && S.open['sec:in'] && S.open['sec:out'];
+
+  var html = '<div class="grid-row"><div class="request-head"><input class="search" id="search" placeholder="Поиск по документам, контрагентам, статьям" aria-label="Поиск" value="' + esc(S.query) + '"><div class="request-tools"><button type="button" id="toggleAll" class="link-button">' + (allOpen ? '⊟ Свернуть всё' : '⊞ Развернуть всё') + '</button><select id="statusFilter" aria-label="Статус заявок"><option value="all">Все статусы</option><option value="approved">Согласованные</option><option value="pending">На согласовании</option></select><button type="button" id="groupingBtn" class="icon-btn' + (S.byArticle ? '' : ' on') + '" title="Группировка строк" aria-haspopup="dialog"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 2.5h11l-4.2 5v4.3l-2.6-1.3v-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button></div></div>' + proj.map(function (d) {
+    var dt = parse(d.date);
+    return '<div class="date-head ' + (d.date === P.today ? 'today' : '') + '"><span>' + WEEKDAYS[dt.getDay()] + '</span><b>' + dt.getDate() + '</b><span>' + MONTHS[dt.getMonth()] + '</span></div>';
+  }).join('') + '</div>';
+
+  html += '<div class="grid-row"><div class="cash-label">Остаток на конец дня<small>Факт до сегодня, далее прогноз · ' + esc(CUR) + '</small></div>' + proj.map(function (d) {
+    return '<div class="cash ' + (d.balance < 0 ? 'negative' : '') + '" title="' + (d.fact ? 'Факт' : 'Прогноз') + ': поступления ' + money(d.incoming) + ' ' + esc(CUR) + '; платежи ' + money(d.out) + ' ' + esc(CUR) + '"><span>+ ' + short(d.incoming) + '</span><div class="out">− ' + short(d.out) + '</div><strong>' + short(d.balance) + '</strong></div>';
+  }).join('') + '</div>';
+
+  function sumCells(sums, kind) {
+    return proj.map(function (d) { var v = sums[d.date]; return '<div class="sum-cell ' + kind + '">' + (v ? (kind === 'in' ? '+ ' : '− ') + short(v) : '') + '</div>'; }).join('');
+  }
+  function treeLabel(key, cls, name, count, total, kind, hint) {
+    var open = isOpen(key);
+    return '<div class="tree-label ' + cls + (open ? ' open' : '') + '" data-toggle="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + open + '" title="' + esc(hint || name) + '"><span class="chev">›</span><span class="name">' + esc(name) + '</span><span class="cnt">' + count + '</span><span class="tot">' + (total ? (kind === 'in' ? '+ ' : '− ') + short(total) : '') + '</span></div>';
+  }
+  function markerHtml(en, ln, kind) {
+    var it = en.item, p = it.doc, past = it.date < P.today, mode = editMode(it), movable = mode !== 'none', lockTip = lockText(it);
+    var cls = 'marker' + (kind === 'in' ? ' income' + (p.plan ? ' plan' + (S.planMode === 'include' ? '' : ' excluded') : '') + (p.posted ? '' : ' unposted') : (p.approved ? (p.status === 'КОплате' ? ' topay' : '') : ' pending') + (it.date > p.due ? ' late' : '')) +
+      (it.moved ? ' moved' : '') + (it.accMoved ? ' acc-moved' : '') + (effStatus(p) !== p.status ? ' st-moved' : '') + (S.sel[it.key] ? ' selected' : '') + (it.n > 1 ? ' part' : '') + (past && !movable ? ' past' : '') + (past && movable ? ' overdue' : '') + (p.pp ? ' has-pp' : '') + (p.kind === 'out' && p.lock ? ' locked' : '');
+    var tip = (p.vendor || p.purpose) + ' · ' + money(en.amount) + ' ' + CUR + (it.n > 1 ? ' · часть ' + (it.idx + 1) + '/' + it.n : '') + (p.parts.length > 1 ? ' · документ ' + money(p.amount) + ' ' + CUR : '') +
+      (it.accMoved ? ' · счет: ' + accountTitle(accountById(it.account)) : '') + (it.moved ? ' · в 1С: ' + dateText(p.date) : '') + (p.pp ? ' · платёжное поручение ' + p.pp : '') + (lockTip ? '. ' + lockTip : '') + (movable ? (mode === 'date' ? ' Перетащите на сегодня или позже' : '. Перетащите на другую дату' + (canSplit(p) ? ' или на счет' : '')) + ', нажмите для карточки.' : ' Нажмите, чтобы открыть позицию.');
+    return '<button class="' + cls + '" draggable="' + movable + '" data-item="' + esc(it.key) + '" data-row="' + esc(ln.key) + '"' + (it.n > 1 ? ' data-part="' + (it.idx + 1) + '/' + it.n + '"' : '') + ' aria-label="' + esc((p.vendor || p.purpose) + ', ' + money(en.amount) + ' ' + CUR + ', ' + dateText(it.date)) + '" title="' + esc(tip) + '">' + short(en.amount) + '</button>';
+  }
+  function lineRow(ln, kind) {
+    var p = ln.doc, first = ln.entries[0].item, e = first.date;
+    var accs = {}; ln.entries.forEach(function (en) { accs[en.item.account] = 1; });
+    var accIds = keys(accs), a = accIds.length === 1 ? accountById(accIds[0]) : null;
+    var right = !isWorkday(e) ? '⚠ ' + dateText(e) + ' · выходной' : (e < start || e > end) ? '↗ ' + dateText(e) : (a ? a.name : accIds.length + ' ' + plural(accIds.length, 'счет', 'счета', 'счетов'));
+    var pr = p.priority ? '<span class="priority ' + (/крит/i.test(p.priority) ? 'critical' : '') + '" title="' + esc(p.priority) + '">' + (/крит/i.test(p.priority) ? '●' : /высок/i.test(p.priority) ? '↑' : '') + '</span>' : '';
+    var sub = esc(p.number) + (kind === 'out' ? (first.n > 1 ? ' · частей: ' + first.n : ' · до ' + dateText(p.due)) : (p.plan ? ' · план' : ' · факт') + ' · ' + esc(statusTitle(p)));
+    return '<div class="grid-row ' + (p.id === S.selectedId ? 'selected-row' : '') + '"><div class="request lvl2" title="' + esc(p.purpose + ' · ' + money(p.amount) + ' ' + CUR + ' · ' + statusTitle(p)) + '" data-edit="' + esc(p.id) + '" role="button" tabindex="0" aria-pressed="' + (p.id === S.selectedId) + '"><div class="title">' + esc(p.vendor || p.purpose || '—') + pr + '</div><div class="sub"><span>' + sub + '</span><span>' + esc(right) + '</span></div></div>' + proj.map(function (d) {
+      return '<div class="cell" data-row="' + esc(ln.key) + '" data-date="' + d.date + '">' + ln.entries.filter(function (en) { return en.item.date === d.date; }).map(function (en) { return markerHtml(en, ln, kind); }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  tree.forEach(function (sec) {
+    html += '<div class="grid-row tree-row sec ' + sec.kind + '">' + treeLabel(sec.key, 'lvl0', sec.title, sec.docs.length, sec.total, sec.kind, sec.title + ' за период: ' + money(sec.total) + ' ' + CUR) + sumCells(sec.sums, sec.kind) + '</div>';
+    if (!isOpen(sec.key)) return;
+    if (!sec.groups.length) { html += '<div class="grid-row tree-row empty-row"><div class="tree-label lvl1 muted">' + (sec.kind === 'in' ? 'Нет документов поступления' : 'Нет заявок') + ' по отбору</div>' + proj.map(function () { return '<div class="sum-cell"></div>'; }).join('') + '</div>'; return; }
+    sec.groups.forEach(function (g) {
+      if (g.id === '*') { g.lines.forEach(function (ln) { html += lineRow(ln, sec.kind); }); return; }
+      var key = 'art:' + sec.kind + ':' + g.id;
+      var docCount = {}; g.lines.forEach(function (ln) { docCount[ln.doc.id] = 1; });
+      html += '<div class="grid-row tree-row art ' + sec.kind + '">' + treeLabel(key, 'lvl1', g.name, keys(docCount).length, g.total, sec.kind, g.name + ' · за период ' + money(g.total) + ' ' + CUR) + sumCells(g.sums, sec.kind) + '</div>';
+      if (isOpen(key)) g.lines.forEach(function (ln) { html += lineRow(ln, sec.kind); });
+    });
+  });
+  if (P.errors.length) html += '<div class="empty">Нет данных.</div>';
+  cal.innerHTML = html;
+  $('statusFilter').value = S.statusFilter;
+
+  // Счета, сгруппированные по банкам; раскрыта может быть только одна группа
+  var banks = [], byBank = {};
+  acc.forEach(function (a) { if (!byBank[a.name]) { byBank[a.name] = { name: a.name, icon: a.icon, items: [] }; banks.push(byBank[a.name]); } byBank[a.name].items.push(a); });
+  if (S.openBank !== null && !byBank[S.openBank]) S.openBank = null; // при открытии все банки свернуты
+  $('accounts').innerHTML = banks.length ? banks.map(function (g) {
+    var total = 0, res = 0;
+    var rows = g.items.map(function (a) {
+      var b = openingAt(a, start); total += b; res += a.reserve || 0;
+      return '<div class="account-row" data-account="' + esc(a.id) + '" title="Нажмите, чтобы задать страховой резерв"><div></div><div><b>' + esc(a.number || a.tail) + '</b><small>' + esc(a.org) + '</small></div><div class="balance" style="color:' + (b < 0 ? 'var(--red)' : 'inherit') + '">' + money(b) + ' ' + esc(CUR) + '<small>Резерв ' + money(a.reserve || 0) + ' ' + esc(CUR) + '</small></div><div class="edit">✎</div></div>';
+    }).join('');
+    var n = g.items.length;
+    return '<div class="bank-group' + (S.openBank === g.name ? ' open' : '') + '"><div class="bank-head" data-bank="' + esc(g.name) + '" role="button" tabindex="0" aria-expanded="' + (S.openBank === g.name) + '"><div class="bank-icon">' + esc(g.icon) + '</div><div><b>' + esc(g.name) + ' <span style="color:#a5afa0;font-weight:400">/ ' + esc(CUR) + '</span></b><small>' + n + ' ' + plural(n, 'счет', 'счета', 'счетов') + '</small></div><div class="balance" style="color:' + (total < 0 ? 'var(--red)' : 'inherit') + '">' + money(total) + ' ' + esc(CUR) + '<small>Резерв ' + money(res) + ' ' + esc(CUR) + '</small></div><div class="chevron">›</div></div><div class="bank-items">' + rows + '</div></div>';
+  }).join('') : '<div class="empty">Нет счетов по выбранному отбору.</div>';
+
+  // Контроль казначейства
+  var gap = null; for (var i = 0; i < timeline.length; i++) if (timeline[i].gaps.length) { gap = timeline[i]; break; }
+  var lateMap = {}, pendSum = 0, pendMap = {};
+  outItems.forEach(function (it) {
+    if (it.date > it.doc.due) lateMap[it.doc.id] = it.doc;
+    if (!it.approved && it.date >= start && it.date <= end) { pendSum += it.amount; pendMap[it.doc.id] = 1; }
+  });
+  var late = keys(lateMap).map(function (k) { return lateMap[k]; });
+  var below = null; for (var j = 0; j < timeline.length; j++) if (timeline[j].balance < reserve) { below = timeline[j]; break; }
+  var cards = [
+    gap ? ['!', 'Дефицит на счете · ' + dateText(gap.date), gap.gaps.map(function (x) { return x.a.name + ': ' + money(x.b) + ' ' + CUR; }).join('; ') + '. Перенесите платеж, смените счет или пополните счет.']
+        : ['✓', 'Счета обеспечены средствами', 'По согласованным заявкам отрицательных остатков в этом периоде нет.'],
+    late.length ? ['↗', late.length + ' ' + plural(late.length, 'платеж позже крайнего срока', 'платежа позже крайнего срока', 'платежей позже крайнего срока'), late.map(function (p) { return p.vendor; }).join(', ') + '. Проверьте плановую дату.']
+                : ['✓', 'Сроки платежей соблюдены', 'Плановые даты не превышают крайние сроки заявок.'],
+    keys(pendMap).length ? ['◷', 'Ожидают согласования · ' + short(pendSum) + ' ' + CUR, 'Эти заявки видны в сетке, но не уменьшают прогноз. Согласование — в документе заявки.']
+                   : ['◷', 'Страховой резерв · ' + short(reserve) + ' ' + CUR, reserve ? (below ? 'С ' + dateText(below.date) + ' общий остаток ниже резерва.' : 'Общий остаток покрывает установленный резерв.') : 'Задайте резерв, нажав на счет в блоке «Счета и остатки».']
+  ];
+  $('insights').innerHTML = cards.map(function (c) { return '<div class="insight"><i>' + c[0] + '</i><div><b>' + esc(c[1]) + '</b><p>' + esc(c[2]) + '</p></div></div>'; }).join('');
+
+  keys(S.sel).forEach(function (k) { if (!itemByKey(k) || !selectable(k)) delete S.sel[k]; });
+  updateSelBar();
+  updateRegBadge();
+  if ($('regModal').classList.contains('show') && RG) renderRegister();
+  bindCalendar(artKeys, allOpen);
+}
+
+/* ---------- Панель счетов при перетаскивании (смена счета) ----------
+   Появляется прямо под строкой заявки, показывает только счета организации заявки. */
+function showAccPanel(it, rowEl) {
+  var p = it.doc, src = accountById(it.account), amt = it.approved ? it.amount : 0;
+  var list = P.accounts.filter(function (a) { return a.orgId === p.org; });
+  if (list.length < 2) return; // переносить некуда
+  var srcAfter = src ? endBalance(src, it.date) + amt : 0;
+  $('accPanelTitle').textContent = 'На другой счет · ' + (p.vendor || p.number) + ', ' + short(it.amount) + ' ' + CUR + ', ' + dateText(it.date) + (it.approved ? '' : ' · не согласована, в прогнозе не учитывается');
+  $('accChips').innerHTML = list.map(function (a) {
+    if (a.id === it.account) return '<div class="chip current"><b>' + esc(accountTitle(a)) + '</b><span class="bal">текущий · ' + short(endBalance(a, it.date)) + '</span></div>';
+    var after = endBalance(a, it.date) - amt;
+    return '<div class="chip" data-acc="' + esc(a.id) + '" title="' + esc(a.org + ' · ' + (src ? src.name : '') + ' станет: ' + money(srcAfter) + ' ' + CUR) + '"><b>' + esc(accountTitle(a)) + '</b><span class="bal">' + short(endBalance(a, it.date)) + ' → <span class="' + (after < 0 ? 'neg' : 'ok') + '">' + short(after) + '</span></span></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('#accChips [data-acc]'), function (el) {
+    el.ondragover = function (e) { e.preventDefault(); el.classList.add('hover'); };
+    el.ondragleave = function () { el.classList.remove('hover'); };
+    el.ondrop = function (e) { e.preventDefault(); e.stopPropagation(); var k = DRAG && DRAG.item; hideAccPanel(); if (k) updateItem(k, { a: el.getAttribute('data-acc') }); };
+  });
+  var panel = $('accPanel'), scroll = document.querySelector('.calendar-scroll');
+  if (rowEl && rowEl.parentNode) rowEl.parentNode.insertBefore(panel, rowEl.nextSibling);
+  panel.style.width = (scroll ? scroll.clientWidth : 600) + 'px';
+  panel.classList.add('show');
+}
+function hideAccPanel() {
+  var panel = $('accPanel'); if (!panel) return;
+  panel.classList.remove('show');
+  if (panel.parentNode !== document.body) document.body.appendChild(panel); // уводим из сетки, чтобы перерисовка его не удалила
+}
+
+/* ---------- События сетки ---------- */
+function bindCalendar(artKeys, allOpen) {
+  $('search').oninput = function (e) { var pos = e.target.selectionStart; S.query = e.target.value; render(); var s = $('search'); s.focus(); s.setSelectionRange(pos, pos); };
+  $('statusFilter').onchange = function (e) { S.statusFilter = e.target.value; render(); };
+  $('groupingBtn').onclick = function (e) { e.stopPropagation(); toggleGroupingPop($('groupingBtn')); };
+  $('toggleAll').onclick = function () {
+    // Развернуть — все уровни; свернуть — до первого уровня (только «Приход» и «Расход»)
+    var v = !allOpen; S.open['sec:in'] = S.open['sec:out'] = v;
+    artKeys.forEach(function (k) { S.open[k] = v; }); S.query = ''; render();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'), function (el) {
+    var toggle = function () { var k = el.getAttribute('data-toggle'); S.open[k] = !isOpen(k); if (S.query && !S.open[k]) { S.query = ''; } render(); };
+    el.onclick = toggle;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'), function (el) {
+    el.onclick = function () { S.selectedId = el.getAttribute('data-edit'); render(); };
+    el.ondblclick = function () { var p = docById(el.getAttribute('data-edit')); if (p) openDoc(p); };
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItemCard(el.getAttribute('data-edit') + '#0'); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.marker'), function (el) {
+    el.onclick = function (e) {
+      var key = el.getAttribute('data-item');
+      if (e.ctrlKey || e.metaKey || e.shiftKey) { e.preventDefault(); toggleSelect(key); return; }
+      clearSelection(true); openItemCard(key);
+    };
+    el.oncontextmenu = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var key = el.getAttribute('data-item');
+      if (!S.sel[key]) { clearSelection(true); if (!selectable(key)) { openItemCard(key); return; } S.sel[key] = true; }
+      if (selKeys().length > 1) openGroupCard(); else { var k = selKeys()[0]; clearSelection(true); render(); openItemCard(k); }
+    };
+    el.ondragstart = function (e) {
+      if (el.getAttribute('draggable') !== 'true') { e.preventDefault(); return; }
+      var key = el.getAttribute('data-item');
+      var group = S.sel[key] && selKeys().length > 1;
+      DRAG = { item: key, row: el.getAttribute('data-row'), group: group };
+      e.dataTransfer.setData('text/plain', JSON.stringify(DRAG)); e.dataTransfer.effectAllowed = 'move';
+      var it = itemByKey(key);
+      var rowEl = el.closest ? el.closest('.grid-row') : el.parentNode.parentNode;
+      if (!group && it && canSplit(it.doc) && editMode(it) === 'full') setTimeout(function () { showAccPanel(it, rowEl); }, 0);
+    };
+    el.ondragend = function () { hideAccPanel(); DRAG = null; };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.cell'), function (el) {
+    el.ondragover = function (e) { e.preventDefault(); el.classList.add('dragover'); };
+    el.ondragleave = function () { el.classList.remove('dragover'); };
+    el.ondrop = function (e) {
+      e.preventDefault(); el.classList.remove('dragover'); hideAccPanel();
+      var data = DRAG; if (!data) { try { data = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (x) { return; } }
+      if (!data || !itemByKey(data.item)) return;
+      if (data.group) { moveSelection(data.item, el.getAttribute('data-date')); return; }
+      if (el.getAttribute('data-row') !== data.row) { toast('Переносите документ в пределах его строки, а на другой счет — через панель счетов'); return; }
+      updateItem(data.item, { d: el.getAttribute('data-date') });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bank]'), function (el) {
+    var toggle = function () { var b = el.getAttribute('data-bank'); S.openBank = S.openBank === b ? null : b; render(); };
+    el.onclick = toggle;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-account]'), function (el) {
+    el.onclick = function () { var a = accountById(el.getAttribute('data-account')); if (a) send({ action: 'reserve', account: a.id, name: a.name + ' ' + a.tail, value: a.reserve || 0 }); };
+  });
+}
+
+/* ---------- Реестр платежей ----------
+   send    — заявки со статусом «Согласована» за период → задача согласующему в 1С;
+   approve — реестр из задачи текущего пользователя: утвердить отмеченные (→ «К оплате») или вернуть. */
+var RG = null;
+function regStatusName() { return P.registerStatus || 'Согласована'; }
+function primaryArticle(p) { var best = p.parts[0]; p.parts.forEach(function (x) { if (x.amount > best.amount) best = x; }); return best.article; }
+function regEligible(p) {
+  if (RG.mode === 'approve') return !!p;
+  return !P.inRegister[p.id] && !S.draft[p.id];
+}
+function regDocs() {
+  if (RG.mode === 'approve') return RG.reg.ids.map(docById).filter(Boolean);
+  var start = P.period.start, end = P.period.end;
+  return P.payments.filter(function (p) {
+    var a = accountById(p.account);
+    return p.status === regStatusName() && p.date >= start && p.date <= end && a &&
+      (RG.org === 'all' || a.orgId === RG.org) && (RG.account === 'all' || a.id === RG.account);
+  }).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : y.amount - x.amount; });
+}
+function openRegister(mode, reg) {
+  RG = { mode: mode, reg: reg || null, checked: {}, group: 'date', org: S.org, account: S.account };
+  regDocs().forEach(function (p) { if (regEligible(p)) RG.checked[p.id] = true; });
+  $('regOrg').innerHTML = '<option value="all">Все организации</option>' + P.orgs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.name) + '</option>'; }).join('');
+  $('regOrg').value = RG.org;
+  $('regComment').value = '';
+  renderRegister();
+  $('regModal').classList.add('show');
+}
+function renderRegister() {
+  var approve = RG.mode === 'approve';
+  $('regTitle').textContent = approve ? 'Реестр платежей на согласовании' : 'Реестр платежей на согласование';
+  $('regTag').textContent = approve ? (RG.reg.title || '') : 'новый · ' + dateText(P.period.start) + ' — ' + dateText(P.period.end) + ' ' + parse(P.period.end).getFullYear();
+  $('regFilters').hidden = approve;
+  $('regAuthor').hidden = !approve;
+  if (approve) $('regAuthor').innerHTML = '<b>' + esc(RG.reg.author || '') + '</b> · ' + esc(RG.reg.date || '') + (RG.reg.comment ? '<small>' + esc(RG.reg.comment) + '</small>' : '');
+  $('regPeriod').textContent = 'С ' + fullDate(P.period.start) + ' по ' + fullDate(P.period.end);
+  var accList = P.accounts.filter(function (a) { return RG.org === 'all' || a.orgId === RG.org; });
+  if (RG.account !== 'all' && !accList.some(function (a) { return a.id === RG.account; })) RG.account = 'all';
+  $('regAccount').innerHTML = '<option value="all">Все счета</option>' + accList.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(accountTitle(a)) + '</option>'; }).join('');
+  $('regAccount').value = RG.account;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reg-group]'), function (el) { el.classList.toggle('on', el.getAttribute('data-reg-group') === RG.group); });
+
+  var docs = regDocs(), groups = [], gmap = {};
+  docs.forEach(function (p) {
+    var key = RG.group === 'account' ? p.account : RG.group === 'article' ? primaryArticle(p) : p.date;
+    var g = gmap[key];
+    if (!g) {
+      var title = RG.group === 'account' ? accountTitle(accountById(p.account)) : RG.group === 'article' ? articleName(key) :
+        WEEKDAYS[parse(p.date).getDay()].charAt(0) + WEEKDAYS[parse(p.date).getDay()].slice(1).toLowerCase() + ', ' + parse(p.date).getDate() + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][parse(p.date).getMonth()];
+      g = gmap[key] = { title: title, docs: [] }; groups.push(g);
+    }
+    g.docs.push(p);
+  });
+  var html = '';
+  groups.forEach(function (g) {
+    var tot = g.docs.reduce(function (s, p) { return s + p.amount; }, 0);
+    html += '<tr class="grp"><td></td><td colspan="6">' + esc(g.title) + ' · ' + g.docs.length + ' ' + plural(g.docs.length, 'платеж', 'платежа', 'платежей') + '</td><td class="r">' + money(tot) + '</td><td></td><td></td></tr>';
+    g.docs.forEach(function (p) {
+      var ok = regEligible(p), a = accountById(p.account), bal = a ? endBalance(a, p.date) : 0;
+      var tag = !ok ? (P.inRegister[p.id] ? '<span class="pill hi">в реестре: ' + esc(P.inRegister[p.id]) + '</span>' : '<span class="pill hi">изменения не применены</span>') : '<span class="pill' + (p.status === 'КОплате' ? ' violet' : '') + '">' + esc(STATUS_NAMES[p.status] || p.statusName) + '</span>';
+      var pr = p.priority ? '<span class="pill ' + (/крит/i.test(p.priority) ? 'cr' : /высок/i.test(p.priority) ? 'hi' : '') + '">' + esc(p.priority) + '</span>' : '';
+      html += '<tr class="' + (ok ? '' : 'off') + '"><td><input type="checkbox" data-reg-doc="' + esc(p.id) + '"' + (RG.checked[p.id] ? ' checked' : '') + (ok ? '' : ' disabled') + '></td>' +
+        '<td><b>' + esc(p.number) + '</b><span class="muted">' + (RG.group === 'date' ? 'до ' + dateText(p.due) : dateText(p.date)) + '</span></td>' +
+        '<td>' + esc(p.vendor || '—') + '<span class="muted">' + esc(p.purpose) + '</span></td>' +
+        '<td>' + esc(p.parts.map(function (x) { return articleName(x.article); }).join(' · ')) + '</td>' +
+        '<td>' + esc(accountTitle(a)) + '</td><td>' + pr + '</td>' +
+        '<td class="r"><b>' + money(p.amount) + '</b></td>' +
+        '<td class="r' + (bal < 0 ? ' neg' : '') + '">' + money(bal) + '<span class="muted">на конец дня</span></td><td>' + tag + '</td>' +
+        '<td><button type="button" class="link-button" data-reg-open="' + esc(p.id) + '" title="Открыть заявку">↗</button></td></tr>';
+    });
+  });
+  if (!docs.length) html = '<tr><td colspan="10" class="empty">' + (approve ? 'Заявки реестра не найдены — возможно, их статус уже изменен.' : 'Нет заявок со статусом «' + esc(STATUS_NAMES[regStatusName()] || regStatusName()) + '» за период.') + '</td></tr>';
+  $('regRows').innerHTML = html;
+  $('regCur').textContent = CUR;
+
+  // итоги
+  var sel = docs.filter(function (p) { return RG.checked[p.id] && regEligible(p); }), total = 0, byAcc = {}, accOrder = [];
+  sel.forEach(function (p) { total += p.amount; if (!byAcc[p.account]) { byAcc[p.account] = 0; accOrder.push(p.account); } byAcc[p.account] += p.amount; });
+  var eligibleCount = docs.filter(regEligible).length;
+  $('regAll').checked = eligibleCount > 0 && sel.length === eligibleCount;
+  $('regTotal').innerHTML = 'Отмечено <b>' + sel.length + ' из ' + docs.length + '</b> · <b>' + money(total) + ' ' + esc(CUR) + '</b>';
+  var dates = P.period.allDates.filter(function (d) { return d >= P.today; });
+  $('regAccSum').innerHTML = accOrder.length ? accOrder.map(function (id) {
+    var a = accountById(id), mn = null;
+    dates.forEach(function (d) { var b = endBalance(a, d); if (mn === null || b < mn) mn = b; });
+    return '<div><span><b>' + esc(accountTitle(a)) + '</b> · ' + esc(a ? a.org : '') + '</span><span>' + money(byAcc[id]) + ' ' + esc(CUR) + (mn !== null ? ' · <span class="' + (mn < 0 ? 'neg' : 'ok') + '">мин. остаток ' + short(mn) + '</span>' : '') + '</span></div>';
+  }).join('') : '<div><span style="color:#8a9788">Ничего не отмечено</span></div>';
+  var pending = docs.filter(function (p) { return S.draft[p.id]; }).length;
+  $('regWarn').hidden = !pending;
+  $('regWarn').textContent = pending ? 'По ' + pending + ' ' + plural(pending, 'заявке', 'заявкам', 'заявкам') + ' есть неприменённые изменения черновика — примените их, чтобы включить в реестр.' : '';
+  $('regCommentLabel').textContent = approve ? 'КОММЕНТАРИЙ К РЕШЕНИЮ' : 'КОММЕНТАРИЙ ДЛЯ СОГЛАСУЮЩЕГО';
+  $('regSend').hidden = approve; $('regApprove').hidden = !approve; $('regReturn').hidden = !approve;
+  $('regSend').disabled = !sel.length; $('regApprove').disabled = !sel.length; $('regPrint').disabled = !sel.length;
+  var ap = $('regApprover'); ap.hidden = approve;
+  if (!approve) {
+    ap.className = 'reg-appr' + (P.approver ? '' : ' warn');
+    ap.innerHTML = P.approver ? 'Согласующий: <b>' + esc(P.approver) + '</b>' : 'Согласующий не назначен — обратитесь к администратору';
+    if (!P.approver) $('regSend').disabled = true;
+  }
+  bindRegister();
+}
+function bindRegister() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reg-doc]'), function (el) {
+    el.onchange = function () { var id = el.getAttribute('data-reg-doc'); if (el.checked) RG.checked[id] = true; else delete RG.checked[id]; renderRegister(); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reg-open]'), function (el) {
+    el.onclick = function () { var p = docById(el.getAttribute('data-reg-open')); if (p) openDoc(p); };
+  });
+}
+function regSelected() { return regDocs().filter(function (p) { return RG.checked[p.id] && regEligible(p); }); }
+function regPrintRows(docs) {
+  return docs.map(function (p) { return { date: p.date, number: p.number, vendor: p.vendor, purpose: p.purpose, article: p.parts.map(function (x) { return articleName(x.article); }).join(', '), account: accountTitle(accountById(p.account)), priority: p.priority || '', amount: p.amount }; });
+}
+// Реестр-документ (расширение) открывается своей формой, реестр-задача — окном в календаре.
+function openRegisterItem(r) { if (r && r.doc) send({ action: 'openRegister', id: r.doc }); else openRegister('approve', r); }
+function updateRegBadge() {
+  var regs = P.registers || [];
+  $('regWrap').hidden = !regs.length;
+  $('regCount').textContent = regs.length;
+  $('regMenu').innerHTML = regs.map(function (r, i) { return '<button type="button" data-reg-idx="' + i + '">' + esc(r.title) + '<small>' + esc((r.author || '') + ' · ' + (r.date || '')) + '</small></button>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reg-idx]'), function (el) {
+    el.onclick = function (e) { e.stopPropagation(); $('regMenu').classList.remove('show'); openRegisterItem(P.registers[+el.getAttribute('data-reg-idx')]); };
+  });
+}
+
+/* ---------- Групповое выделение ----------
+   Ctrl/Shift + щелчок — выделить позицию; перетаскивание выделенной — сдвиг всех на те же дни;
+   правая кнопка — общая карточка (дата и статус для всех выделенных). */
+function selKeys() { return keys(S.sel).filter(function (k) { return !!itemByKey(k); }); }
+function selectable(key) { return editMode(itemByKey(key)) !== 'none'; }
+function toggleSelect(key) {
+  if (!selectable(key)) { var it0 = itemByKey(key); toast((it0 ? label(it0.doc) + ': ' : '') + (lockText(it0) || 'выделять можно заявки и ожидаемые поступления, доступные для изменения')); return; }
+  if (S.sel[key]) delete S.sel[key]; else S.sel[key] = true;
+  render();
+}
+function clearSelection(silent) { S.sel = {}; if (!silent) render(); }
+function updateSelBar() {
+  var ks = selKeys(), sum = 0;
+  ks.forEach(function (k) { sum += itemByKey(k).amount; });
+  $('selBar').hidden = !ks.length;
+  $('selCount').textContent = ks.length + ' ' + plural(ks.length, 'позиция', 'позиции', 'позиций');
+  $('selSum').textContent = ks.length ? 'на ' + short(sum) + ' ' + CUR : '';
+}
+function moveSelection(anchorKey, targetDate) {
+  var a = itemByKey(anchorKey); if (!a) return;
+  var shift = Math.round((parse(targetDate) - parse(a.date)) / 86400000); if (!shift) return;
+  var list = [], skipped = 0;
+  selKeys().forEach(function (k) {
+    var it = itemByKey(k), d = nearestWorkday(add(it.date, shift), shift > 0 ? 1 : -1);
+    if (d < P.today) d = nearestWorkday(P.today, 1);
+    if (editMode(it) === 'none') { skipped++; return; }
+    list.push({ key: k, ch: { d: d } });
+  });
+  var n = applyBatch(list);
+  toast('Перенесено позиций: ' + n + ' · сдвиг ' + (shift > 0 ? '+' : '') + shift + ' ' + plural(Math.abs(shift), 'день', 'дня', 'дней') + (skipped ? ' · пропущено: ' + skipped : ''));
+}
+var GC = { date: '', date0: '', st0: '', post0: '' };
+/* Общая карточка выделенных позиций.
+   Дата и статус показывают общее значение выделенных позиций (разные — пустое поле).
+   Поле доступно, только если его можно менять хотя бы у одной позиции:
+   дата — у позиций, доступных для изменения; статус — у заявок с полным доступом, а у просроченных
+   (роль «Перенос заявок из прошлого») — после выбора новой даты. В черновик уходит только то, что изменено. */
+function common(list) { return list.length && list.every(function (v) { return v === list[0]; }) ? list[0] : ''; }
+function groupItems() { return selKeys().map(itemByKey).filter(Boolean); }
+function groupCanStatus(kind) {
+  return groupItems().some(function (it) {
+    if (kind === 'out' ? it.doc.kind !== 'out' : !it.doc.plan) return false;
+    var m = editMode(it); return m === 'full' || movedOut(it, GC.date !== GC.date0 ? GC.date : '');
+  });
+}
+function applyGroupMode() {
+  var its = groupItems();
+  $('groupDateBtn').disabled = !its.some(function (it) { return editMode(it) !== 'none'; });
+  $('groupStatus').disabled = !groupCanStatus('out');
+  $('groupPost').disabled = !groupCanStatus('plan');
+}
+function openGroupCard() {
+  var ks = selKeys(); if (!ks.length) return;
+  var its = groupItems(), nOut = 0, nPlan = 0, sum = 0, docs = {};
+  its.forEach(function (it) { sum += it.amount; docs[it.doc.id] = it.doc; if (it.doc.kind === 'out') nOut++; else nPlan++; });
+  var outs = its.filter(function (it) { return it.doc.kind === 'out'; }), plans = its.filter(function (it) { return it.doc.plan; });
+  GC.date0 = common(its.map(function (it) { return it.date; })); GC.date = GC.date0;
+  GC.st0 = common(outs.map(function (it) { return effStatus(it.doc); }));
+  GC.post0 = common(plans.map(function (it) { return effStatus(it.doc); }));
+  $('groupTitle').textContent = 'Выделено ' + ks.length + ' ' + plural(ks.length, 'позиция', 'позиции', 'позиций');
+  $('groupInfo').innerHTML = '<b>' + money(sum) + ' ' + esc(CUR) + '</b>' + (nOut ? ' · заявок: ' + nOut : '') + (nPlan ? ' · ожидаемых поступлений: ' + nPlan : '') +
+    '<small>' + esc(keys(docs).slice(0, 6).map(function (id) { return label(docs[id]) + ' ' + (docs[id].vendor || ''); }).join('; ') + (keys(docs).length > 6 ? '…' : '')) + '</small>';
+  $('groupDateText').textContent = GC.date0 ? fullDate(GC.date0) : '';
+  $('groupDateClear').hidden = true;
+  $('groupStatusLabel').hidden = !nOut;
+  $('groupStatus').innerHTML = '<option value=""></option>' + (P.statuses || []).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>'; }).join('');
+  $('groupStatus').value = GC.st0;
+  $('groupPostLabel').hidden = !nPlan;
+  $('groupPost').innerHTML = '<option value=""></option><option value="posted">Проведен</option><option value="unposted">Не проведен</option>';
+  $('groupPost').value = GC.post0;
+  var nLock = its.filter(function (x) { return editMode(x) === 'date' && x.doc.lock; }).length,
+    nPast = its.filter(function (x) { return editMode(x) === 'date' && !x.doc.lock; }).length;
+  $('groupNote').hidden = !(nLock || nPast);
+  $('groupNote').textContent = [nLock ? 'Утвержденных в реестре: ' + nLock + ' — у них изменится только дата.' : '',
+    nPast ? 'Просроченных: ' + nPast + ' — сначала выберите новую дату (не раньше сегодня), затем статус.' : ''].filter(Boolean).join(' ');
+  applyGroupMode();
+  $('groupModal').classList.add('show');
+}
+function saveGroupCard() {
+  var st = $('groupStatus').disabled ? '' : $('groupStatus').value, post = $('groupPost').disabled ? '' : $('groupPost').value, list = [];
+  var newDate = GC.date && GC.date !== GC.date0 ? GC.date : '';
+  groupItems().forEach(function (it) {
+    var ch = {}, mode = editMode(it), k = it.key;
+    if (mode === 'none') return;
+    if (newDate && newDate !== it.date) ch.d = newDate;
+    var full = mode === 'full' || movedOut(it, newDate);
+    if (it.doc.kind === 'out' && st && st !== effStatus(it.doc) && full) ch.st = st;
+    if (it.doc.plan && post && post !== effStatus(it.doc) && full) ch.st = post;
+    if (ch.d || ch.st) list.push({ key: k, ch: ch });
+  });
+  closeModal('groupModal');
+  if (!list.length) { toast('Ничего не изменено'); return; }
+  var n = applyBatch(list);
+  toast('Изменено позиций: ' + n);
+}
+
+/* ---------- Карточка платежной позиции ---------- */
+function orgAccounts(p) { return P.accounts.filter(function (a) { return !p.org || a.orgId === p.org; }); }
+function openItemCard(key) {
+  var it = itemByKey(key); if (!it) return;
+  var p = it.doc;
+  editingKey = key; S.selectedId = p.id; render();
+  it = itemByKey(key); if (!it) return;
+  var a = accountById(it.account), isIn = p.kind === 'in', mode = editMode(it), locked = mode === 'none', full = mode === 'full';
+  $('dateTitle').textContent = (p.number || 'Документ') + (p.plan ? ' · Ожидаемое поступление' : isIn ? ' · Поступление ДС' : ' · Платежная позиция') + (it.n > 1 ? ' · часть ' + (it.idx + 1) + '/' + it.n : '');
+  var parts = p.parts.map(function (pt) { return articleName(pt.article) + (p.parts.length > 1 ? ' — ' + money(pt.amount) + ' ' + CUR : ''); }).join('; ');
+  $('dateInfo').innerHTML = '<b>' + esc(p.vendor || p.purpose || '—') + '</b> · ' + money(it.amount) + ' ' + esc(CUR) + (it.n > 1 ? ' из ' + money(p.amount) + ' ' + esc(CUR) : '') + '<small>' + esc(p.purpose) + '</small><small>Статья ДДС: ' + esc(parts) + '</small><small>' + esc((a ? a.name + ' ' + a.tail + ' · ' : '') + statusTitle(p) + (isMovable(p) ? ' · в 1С: ' + dateText(p.date) + (canSplit(p) ? ', ' + accountTitle(accountById(p.account)) : '') : '')) + '</small>';
+  $('dateLabel').firstChild.nodeValue = p.plan ? 'Дата поступления по плану' : isIn ? 'Дата документа' : 'Дата платежа по плану';
+  $('dueLabel').style.visibility = isIn ? 'hidden' : 'visible';
+  $('dateInput').value = it.date; $('cardDateText').textContent = fullDate(it.date); $('cardDateBtn').disabled = locked;
+  $('dueInput').value = p.due ? fullDate(p.due) : '';
+  $('accLabel').hidden = !canSplit(p);
+  if (canSplit(p)) {
+    $('cardAccount').innerHTML = orgAccounts(p).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(accountTitle(x) + ' · ' + x.org) + '</option>'; }).join('');
+    $('cardAccount').value = it.account; $('cardAccount').disabled = !full;
+  }
+  // Статус: заявка — статусы перечисления, ожидаемое поступление — проведен / не проведен
+  var stOpts = p.kind === 'out' ? (P.statuses || []).map(function (x) { return [x.id, x.name]; })
+    : p.plan ? [['posted', 'Проведен'], ['unposted', 'Не проведен']] : [[p.status || '', p.statusName]];
+  $('cardStatus').innerHTML = stOpts.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+  $('cardStatus').value = effStatus(p) || '';
+  $('cardStatus').disabled = !isMovable(p) || !full;
+  $('statusLabelText').textContent = it.n > 1 ? 'Статус (для всей заявки)' : 'Статус';
+  $('dateSubmit').hidden = locked;
+  $('dateSplit').hidden = !canSplit(p) || !full;
+  $('dateRevert').hidden = !isMovable(p) || !S.draft[p.id];
+  $('lockNote').hidden = !lockText(it);
+  $('lockNote').textContent = lockText(it);
+  $('dateOpen').textContent = isIn ? '↗ Открыть документ' : '↗ Открыть заявку';
+  updateDateWarning();
+  $('dateModal').classList.add('show');
+}
+function updateDateWarning() {
+  var it = itemByKey(editingKey); if (!it) return;
+  var p = it.doc, d = $('dateInput').value;
+  if (!isMovable(p)) { $('editWarning').textContent = 'Фактическое поступление показывается по своей дате; изменить ее можно в самом документе.'; return; }
+  if (editMode(it) === 'none') { $('editWarning').textContent = ''; return; }
+  if (d < P.today) { $('editWarning').textContent = ''; return; }
+  $('editWarning').textContent = [p.kind === 'out' && d > p.due ? 'Плановая дата позже крайнего срока.' : '', p.plan && $('cardStatus').value === 'unposted' ? 'Документ не проведен — в прогнозе не учитывается.' : '', d && !isWorkday(d) ? 'Дата платежа приходится на выходной.' : ''].filter(Boolean).join(' ');
+}
+
+/* ---------- Окно «Разделить платеж» ---------- */
+var SP = null;
+function parseAmount(s) { var v = Number(String(s).replace(/[\s ]/g, '').replace(',', '.')); return isFinite(v) ? v : NaN; }
+function fmtAmount(n) { n = round2(n); var neg = n < 0, a = Math.abs(n), int = Math.floor(a + 1e-9), fr = Math.round((a - int) * 100); return (neg ? '−' : '') + String(int).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (fr ? ',' + pad2(fr) : ''); }
+function openSplit(docId) {
+  var p = paymentById(docId); if (!canSplit(p)) return;
+  var e = draftEntry(p.id);
+  var rows = e && e.parts ? e.parts.map(function (pt) { return { d: pt.d, a: pt.a || p.account, s: pt.s }; }) : null;
+  if (!rows) { var it = itemsOf(p)[0]; var half = Math.floor(p.amount * 50) / 100; rows = [{ d: it.date, a: it.account, s: half }, { d: it.date, a: it.account, s: round2(p.amount - half) }]; }
+  SP = { doc: p, rows: rows };
+  closeModal('dateModal');
+  $('splitTitle').textContent = (p.number || 'Заявка') + ' · Разделить платеж';
+  var a = accountById(p.account);
+  $('splitInfo').innerHTML = '<b>' + esc(p.vendor || '—') + '</b> · ' + fmtAmount(p.amount) + ' ' + esc(CUR) + '<small>' + esc(p.purpose) + '</small><small>Статья ДДС: ' + esc(p.parts.map(function (x) { return articleName(x.article); }).join('; ')) + ' · ' + esc(a ? accountTitle(a) : '') + ' · ' + esc(statusTitle(p)) + '</small>';
+  renderSplit();
+  $('splitModal').classList.add('show');
+}
+function renderSplit() {
+  var p = SP.doc, accs = orgAccounts(p), colors = ['#16725b', '#2f86a6', '#b9862d', '#7a5ea8', '#c65c4a', '#5b7a53'];
+  $('splitRows').innerHTML = SP.rows.map(function (r, i) {
+    return '<tr><td>' + (i + 1) + '</td><td><div class="pf-wrap"><button type="button" class="period-field date-field" data-split-date="' + i + '"><b>' + fullDate(r.d) + '</b><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.2"/></svg></button></div></td><td><select data-split-acc="' + i + '">' +
+      accs.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === r.a ? ' selected' : '') + '>' + esc(accountTitle(a)) + '</option>'; }).join('') + '</select></td><td><input class="num" data-split-sum="' + i + '" value="' + fmtAmount(r.s) + '"></td><td>' + (SP.rows.length > 1 ? '<button type="button" class="link-button del" data-split-del="' + i + '" title="Удалить часть">✕</button>' : '') + '</td></tr>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-split-date]'), function (el) {
+    el.onclick = function (e) {
+      e.stopPropagation(); var i = +el.getAttribute('data-split-date');
+      showPicker({ host: el.parentNode, owner: el, single: true, minDate: P.today, workOnly: true, from: SP.rows[i].d, onApply: function (d) { SP.rows[i].d = d; renderSplit(); } });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-split-acc]'), function (el) { el.onchange = function () { SP.rows[+el.getAttribute('data-split-acc')].a = el.value; }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-split-sum]'), function (el) {
+    el.oninput = function () { SP.rows[+el.getAttribute('data-split-sum')].s = parseAmount(el.value); updateSplitState(); };
+    el.onblur = function () { var v = SP.rows[+el.getAttribute('data-split-sum')].s; if (isFinite(v)) el.value = fmtAmount(v); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-split-del]'), function (el) { el.onclick = function () { SP.rows.splice(+el.getAttribute('data-split-del'), 1); renderSplit(); }; });
+  updateSplitState(colors);
+}
+function updateSplitState(colors) {
+  colors = colors || ['#16725b', '#2f86a6', '#b9862d', '#7a5ea8', '#c65c4a', '#5b7a53'];
+  var p = SP.doc, total = 0, bad = '';
+  SP.rows.forEach(function (r) { if (!(r.s > 0)) bad = 'Сумма каждой части должна быть больше нуля.'; else total += r.s; if (r.d < P.today) bad = 'Дата части не может быть в прошлом.'; });
+  total = round2(total);
+  var diff = round2(p.amount - total);
+  $('splitBar').innerHTML = SP.rows.map(function (r, i) { return '<span style="width:' + Math.max(0, Math.min(100, (r.s > 0 ? r.s : 0) / p.amount * 100)) + '%;background:' + colors[i % colors.length] + '"></span>'; }).join('');
+  $('splitSumText').textContent = 'Распределено ' + fmtAmount(total) + ' из ' + fmtAmount(p.amount) + ' ' + CUR;
+  var ok = !bad && diff === 0;
+  $('splitSumState').className = ok ? 'ok' : 'neg';
+  $('splitSumState').textContent = bad || (diff === 0 ? '✓ без остатка' : diff > 0 ? 'Осталось распределить ' + fmtAmount(diff) : 'Превышение на ' + fmtAmount(-diff));
+  $('splitSave').disabled = !ok;
+}
+function splitEqual() {
+  var n = Math.max(1, Math.min(24, parseInt($('splitN').value, 10) || 2)), p = SP.doc;
+  var base = Math.floor(p.amount * 100 / n) / 100, rows = [];
+  for (var i = 0; i < n; i++) { var r = SP.rows[i] || SP.rows[SP.rows.length - 1]; rows.push({ d: r.d, a: r.a, s: i === n - 1 ? round2(p.amount - base * (n - 1)) : base }); }
+  SP.rows = rows; renderSplit();
+}
+function splitWeekly() {
+  var d0 = SP.rows[0].d < P.today ? nearestWorkday(P.today, 1) : SP.rows[0].d;
+  SP.rows.forEach(function (r, i) { r.d = nearestWorkday(add(d0, 7 * i), 1); });
+  renderSplit();
+}
+function saveSplit() {
+  var p = SP.doc;
+  var parts = SP.rows.map(function (r) { return { d: r.d, a: r.a, s: round2(r.s) }; });
+  var before = JSON.stringify(S.draft[p.id] || null);
+  checkpoint();
+  setDraftEntry(p, parts.length > 1 ? { parts: parts } : { d: parts[0].d, a: parts[0].a });
+  if (JSON.stringify(S.draft[p.id] || null) === before) S.undo.pop();
+  closeModal('splitModal'); S.selectedId = p.id; revealDoc(p); sendDraft(); render();
+  toast(label(p) + (parts.length > 1 ? ': разделена на ' + parts.length + ' ' + plural(parts.length, 'часть', 'части', 'частей') : ': разделение снято'));
+}
+
+function closeModal(id) { $(id).classList.remove('show'); }
+
+/* ---------- Статические элементы ---------- */
+$('cardStatus').onchange = function () { updateDateWarning(); };
+$('dateForm').onsubmit = function (e) {
+  e.preventDefault(); var it = itemByKey(editingKey); if (!it) return;
+  var ch = {}, d = $('dateInput').value;
+  if (d && d !== it.date) ch.d = d;
+  var mode = cardMode(it); if (mode === 'none') { closeModal('dateModal'); return; }
+  if (mode === 'full' && canSplit(it.doc)) { var a = $('cardAccount').value; if (a && a !== it.account) ch.a = a; }
+  if (mode === 'full' && isMovable(it.doc)) { var st = $('cardStatus').value; if (st && st !== effStatus(it.doc)) ch.st = st; }
+  closeModal('dateModal'); if (ch.d || ch.a || ch.st) updateItem(editingKey, ch);
+};
+$('cardDateBtn').onclick = function (e) {
+  e.stopPropagation(); e.preventDefault();
+  showPicker({ host: $('cardDateBtn').parentNode, owner: $('cardDateBtn'), single: true, months: 1, minDate: P.today, workOnly: true, from: $('dateInput').value,
+    onApply: function (d) { $('dateInput').value = d; $('cardDateText').textContent = fullDate(d); applyCardMode(); updateDateWarning(); } });
+};
+$('dateRevert').onclick = function () { var it = itemByKey(editingKey); closeModal('dateModal'); if (it) revertDoc(it.doc.id); };
+$('dateSplit').onclick = function () { var it = itemByKey(editingKey); if (it) openSplit(it.doc.id); };
+$('selCard').onclick = function () { openGroupCard(); };
+$('groupClose').onclick = $('groupCancel').onclick = function () { closeModal('groupModal'); };
+$('groupSave').onclick = saveGroupCard;
+$('groupDateBtn').onclick = function (e) {
+  e.stopPropagation(); e.preventDefault();
+  showPicker({ host: $('groupDateBtn').parentNode, owner: $('groupDateBtn'), single: true, months: 1, minDate: P.today, workOnly: true, from: GC.date || P.today,
+    onApply: function (d) { GC.date = d; $('groupDateText').textContent = fullDate(d); applyGroupMode(); } });
+};
+$('groupDateClear').onclick = function (e) { e.preventDefault(); GC.date = ''; $('groupDateText').textContent = 'Не менять'; $('groupDateClear').hidden = true; };
+/* Выделение рамкой: зажать левую кнопку на пустой ячейке сетки и протянуть.
+   С Ctrl/Shift рамка добавляет к уже выделенному. Щелчок в пустом месте снимает выделение. */
+var LASSO = null, LASSO_DONE = false;
+document.addEventListener('mousedown', function (e) {
+  if (e.button !== 0 || !P) return;
+  var t = e.target; if (!t || !t.closest) return;
+  if (t.closest('.marker') || !t.closest('#calendar') || !(t.closest('.cell') || t.closest('.sum-cell'))) return;
+  var add = e.ctrlKey || e.metaKey || e.shiftKey, base = {};
+  if (add) keys(S.sel).forEach(function (k) { base[k] = true; });
+  LASSO = { x: e.clientX, y: e.clientY, base: base, hits: {}, moved: false };
+  e.preventDefault(); // не выделять текст
+});
+document.addEventListener('mousemove', function (e) {
+  if (!LASSO) return;
+  var dx = e.clientX - LASSO.x, dy = e.clientY - LASSO.y;
+  if (!LASSO.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+  LASSO.moved = true;
+  var l = Math.min(e.clientX, LASSO.x), t = Math.min(e.clientY, LASSO.y), r = Math.max(e.clientX, LASSO.x), b = Math.max(e.clientY, LASSO.y);
+  var box = $('lasso');
+  box.style.display = 'block'; box.style.left = l + 'px'; box.style.top = t + 'px'; box.style.width = (r - l) + 'px'; box.style.height = (b - t) + 'px';
+  LASSO.hits = {};
+  Array.prototype.forEach.call(document.querySelectorAll('#calendar .marker[data-item]'), function (m) {
+    var k = m.getAttribute('data-item'), rc = m.getBoundingClientRect();
+    var hit = rc.right >= l && rc.left <= r && rc.bottom >= t && rc.top <= b && selectable(k);
+    if (hit) LASSO.hits[k] = true;
+    m.classList.toggle('selected', !!(hit || LASSO.base[k]));
+  });
+});
+document.addEventListener('mouseup', function () {
+  if (!LASSO) return;
+  var l = LASSO; LASSO = null; $('lasso').style.display = 'none';
+  if (!l.moved) return;
+  S.sel = l.base; keys(l.hits).forEach(function (k) { S.sel[k] = true; });
+  LASSO_DONE = true; setTimeout(function () { LASSO_DONE = false; }, 0);
+  render();
+});
+document.addEventListener('click', function (e) {
+  if (LASSO_DONE) { LASSO_DONE = false; return; }
+  if (!P || !selKeys().length || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  var t = e.target;
+  if (t && t.closest && (t.closest('.marker') || t.closest('.modal') || t.closest('#selBar') || t.closest('.dp') || t.closest('.add-menu') || t.closest('.csel-pop') || t.tagName === 'SELECT')) return;
+  clearSelection();
+});
+$('splitAdd').onclick = function () { var last = SP.rows[SP.rows.length - 1]; SP.rows.push({ d: last.d, a: last.a, s: 0 }); renderSplit(); };
+$('splitEqual').onclick = splitEqual;
+$('splitWeekly').onclick = splitWeekly;
+$('splitSave').onclick = saveSplit;
+$('splitClose').onclick = $('splitCancel').onclick = function () { closeModal('splitModal'); };
+$('dateClose').onclick = $('dateCancel').onclick = function () { closeModal('dateModal'); };
+$('closeHistory').onclick = function () { closeModal('historyModal'); };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if ($('regModal').classList.contains('show') || $('groupModal').classList.contains('show') || $('dateModal').classList.contains('show') || $('splitModal').classList.contains('show') || $('historyModal').classList.contains('show') || $('datePicker').classList.contains('show')) { closeModal('dateModal'); closeModal('historyModal'); closeModal('splitModal'); closeModal('groupModal'); closeModal('regModal'); closePicker(); hideAccPanel(); } else if (selKeys().length) clearSelection(); } });
+
+if ($('undo')) $('undo').onclick = function () { if (!S.undo.length) return; S.draft = JSON.parse(S.undo.pop()); sendDraft(); render(); toast('Последнее изменение черновика отменено'); };
+$('apply').onclick = function () { send({ action: 'apply', draft: S.draft }); };
+$('discard').onclick = function () { send({ action: 'discard' }); };
+$('export').onclick = function () { openRegister('send'); };
+$('regBtn').onclick = function (e) { e.stopPropagation(); if ((P.registers || []).length === 1) openRegisterItem(P.registers[0]); else $('regMenu').classList.toggle('show'); };
+document.addEventListener('click', function () { $('regMenu').classList.remove('show'); });
+document.addEventListener('click', function (e) { var pop = $('groupingPop'); if (pop.classList.contains('show') && !(e.target.closest && e.target.closest('#groupingPop'))) pop.classList.remove('show'); });
+window.addEventListener('scroll', function () { $('groupingPop').classList.remove('show'); }, false);
+$('grpArticle').onchange = function () { setByArticle($('grpArticle').checked); };
+$('regClose').onclick = $('regCancel').onclick = function () { closeModal('regModal'); };
+$('regOrg').onchange = function () { RG.org = $('regOrg').value; renderRegister(); };
+$('regAccount').onchange = function () { RG.account = $('regAccount').value; renderRegister(); };
+Array.prototype.forEach.call(document.querySelectorAll('[data-reg-group]'), function (el) { el.onclick = function () { RG.group = el.getAttribute('data-reg-group'); renderRegister(); }; });
+$('regAll').onchange = function () { var on = $('regAll').checked; RG.checked = {}; if (on) regDocs().forEach(function (p) { if (regEligible(p)) RG.checked[p.id] = true; }); renderRegister(); };
+$('regPrint').onclick = function () {
+  var docs = regSelected(); if (!docs.length) { toast('Отметьте заявки для печати'); return; }
+  var orgSel = $('regOrg'); send({ action: 'registerPrint', title: RG.mode === 'approve' ? RG.reg.title : 'Реестр платежей · ' + fullDate(P.period.start) + ' — ' + fullDate(P.period.end), comment: $('regComment').value, org: orgSel && orgSel.selectedIndex >= 0 && orgSel.value !== 'all' ? orgSel.options[orgSel.selectedIndex].text : '', rows: regPrintRows(docs) });
+};
+$('regList').onclick = function () { send({ action: 'registerList' }); };
+$('regSend').onclick = function () {
+  var docs = regSelected();
+  if (!docs.length) { toast(regDocs().some(regEligible) ? 'Отметьте заявки для реестра' : 'За период нет заявок в статусе «Согласована», которые можно отправить'); return; }
+  send({ action: 'sendRegister', ids: docs.map(function (p) { return p.id; }), comment: $('regComment').value, period: fullDate(P.period.start) + ' — ' + fullDate(P.period.end) });
+  closeModal('regModal');
+};
+$('regApprove').onclick = function () {
+  var docs = regSelected(); if (!docs.length) return;
+  send({ action: 'approveRegister', task: RG.reg.task, mode: 'approve', ids: docs.map(function (p) { return p.id; }), all: RG.reg.ids, comment: $('regComment').value });
+  closeModal('regModal');
+};
+$('regReturn').onclick = function () {
+  send({ action: 'approveRegister', task: RG.reg.task, mode: 'return', ids: RG.reg.ids, all: RG.reg.ids, comment: $('regComment').value });
+  closeModal('regModal');
+};
+$('addBtn').onclick = function (e) { e.stopPropagation(); $('addMenu').classList.toggle('show'); };
+Array.prototype.forEach.call(document.querySelectorAll('[data-new]'), function (el) {
+  el.onclick = function (e) { e.stopPropagation(); $('addMenu').classList.remove('show'); send({ action: 'new', kind: el.getAttribute('data-new') }); };
+});
+document.addEventListener('click', function () { $('addMenu').classList.remove('show'); });
+$('dateOpen').onclick = function () { closeModal('dateModal'); var it = itemByKey(editingKey); if (it) openDoc(it.doc); };
+$('reload').onclick = function () { send({ action: 'reload' }); };
+
+$('prev').onclick = function () { if (periodMode() === 'month') sendMonth(-1); else send({ action: 'period', mode: 'prev' }); };
+$('next').onclick = function () { if (periodMode() === 'month') sendMonth(1); else send({ action: 'period', mode: 'next' }); };
+$('periodSize').onchange = function (e) {
+  var v = e.target.value;
+  if (v === 'day') send({ action: 'period', mode: 'day' });
+  else if (v === 'week') send({ action: 'period', mode: 'size', days: 5 });
+  else if (v === '2weeks') send({ action: 'period', mode: 'size', days: 10 });
+  else if (v === 'month') { var mb = monthBounds(P.today || P.period.start, 0); send({ action: 'period', mode: 'custom', from: mb[0], to: mb[1], quiet: true }); }
+  else { setTimeout(function () { openPicker(true); }, 0); }
+};
+/* Период «Месяц»: с первого по последний календарный день месяца, в котором начинается текущий период */
+function monthBounds(d, shift) { var v = parse(d); var f = new Date(v.getFullYear(), v.getMonth() + shift, 1, 12), l = new Date(v.getFullYear(), v.getMonth() + shift + 1, 0, 12); return [iso(f), iso(l)]; }
+function sendMonth(shift) { var b = monthBounds(P.period.start, shift); send({ action: 'period', mode: 'custom', from: b[0], to: b[1], quiet: true }); }
+function periodMode() {
+  if (!P) return 'week';
+  if (P.period.days === 1) return 'day';
+  var b = monthBounds(P.period.start, 0);
+  if (P.period.start === nearestWorkday(b[0], 1) && P.period.end === nearestWorkday(b[1], -1)) return 'month';
+  return P.period.days === 5 ? 'week' : P.period.days === 10 ? '2weeks' : 'custom';
+}
+/* ---------- Выбор периода по календарю ---------- */
+var DP = { cur: '', from: null, to: null, hover: null, month: null, single: false, months: 2, minDate: '', workOnly: false, onApply: null, owner: null };
+var MONTHS_NOM = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+function firstOfMonth(d) { var v = parse(d); return iso(new Date(v.getFullYear(), v.getMonth(), 1, 12)); }
+function addMonths(d, n) { var v = parse(d); return iso(new Date(v.getFullYear(), v.getMonth() + n, 1, 12)); }
+function fullDate(d) { return dateText(d) + ' ' + parse(d).getFullYear(); }
+function workdaysBetween(a, b) { var n = 0; for (var d = a; d <= b; d = add(d, 1)) if (isWorkday(d)) n++; return n; }
+function renderPicker() {
+  $('datePicker').classList.toggle('one', DP.months === 1);
+  $('dpMonths').innerHTML = (DP.months === 1 ? [0] : [0, 1]).map(function (k) {
+    var m0 = addMonths(DP.month, k), v = parse(m0), y = v.getFullYear(), mo = v.getMonth();
+    var lead = (v.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), cells = '';
+    for (var i = 0; i < lead; i++) cells += '<span class="dp-day out"></span>';
+    for (var dn = 1; dn <= days; dn++) {
+      var d = iso(new Date(y, mo, dn, 12));
+      cells += '<button type="button" class="dp-day' + (isWorkday(d) ? '' : ' off') + (d === P.today ? ' today' : '') + (d === DP.cur ? ' cur' : '') + '" data-day="' + d + '"' + (d === DP.cur ? ' title="Текущая дата позиции"' : '') + ((DP.workOnly && !isWorkday(d)) || (DP.minDate && d < DP.minDate) ? ' disabled' : '') + '>' + dn + '</button>';
+    }
+    return '<div class="dp-month"><h4>' + MONTHS_NOM[mo] + ' ' + y + '</h4><div class="dp-grid">' + ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'].map(function (w) { return '<div class="wd">' + w + '</div>'; }).join('') + cells + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (el) {
+    el.onclick = function (e) {
+      e.stopPropagation(); var d = el.getAttribute('data-day');
+      if (DP.single) { DP.from = DP.to = d; }
+      else if (!DP.from || DP.to) { DP.from = d; DP.to = null; DP.hover = null; }
+      else if (d < DP.from) { DP.to = DP.from; DP.from = d; }
+      else DP.to = d;
+      paintRange();
+    };
+    el.onmouseenter = function () { if (!DP.single && DP.from && !DP.to) { DP.hover = el.getAttribute('data-day'); paintRange(); } };
+  });
+  paintRange();
+}
+/* Подсветка диапазона без перестроения сетки */
+function paintRange() {
+  var lo = DP.from, hi = DP.to || (DP.from && DP.hover ? DP.hover : DP.from);
+  if (lo && hi && hi < lo) { var t = lo; lo = hi; hi = t; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (el) {
+    var d = el.getAttribute('data-day');
+    var inR = lo && hi && d >= lo && d <= hi;
+    el.classList.toggle('in', !!inR);
+    el.classList.toggle('start', d === lo);
+    el.classList.toggle('end', d === hi);
+    el.classList.toggle('in-range', !!(lo && hi && lo !== hi && (d === lo || d === hi)));
+  });
+  var n = DP.from && DP.to ? workdaysBetween(DP.from, DP.to) : 0;
+  if (DP.single) { $('dpInfo').textContent = DP.from ? 'День: ' + fullDate(DP.from) : DP.cur ? 'Сейчас ' + dateText(DP.cur) + ' · можно с ' + dateText(DP.minDate) : 'Выберите день'; $('dpApply').disabled = !DP.from; return; }
+  $('dpInfo').textContent = !DP.from ? 'Выберите дату начала' : !DP.to ? 'Начало: ' + fullDate(DP.from) + ' · выберите дату окончания' : fullDate(DP.from) + ' — ' + fullDate(DP.to) + ' · ' + n + ' ' + plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней');
+  $('dpApply').disabled = !(DP.from && DP.to);
+}
+function showPicker(o) {
+  if (!DP_HOME) DP_HOME = $('periodField').parentNode;
+  var dp = $('datePicker'); o.host.appendChild(dp);
+  if (DP.owner) DP.owner.classList.remove('active');
+  DP.owner = o.owner; DP.single = !!o.single; DP.months = o.months || 2; DP.minDate = o.minDate || ''; DP.workOnly = !!o.workOnly; DP.onApply = o.onApply;
+  DP.from = o.from || null; DP.cur = '';
+  // Дата позиции в прошлом: показываем ее отметкой, но не выбранной — выбрать можно только с minDate
+  if (DP.single && DP.from && DP.minDate && DP.from < DP.minDate) { DP.cur = DP.from; DP.from = null; }
+  DP.to = DP.single ? DP.from : (o.to || null); DP.hover = null; DP.month = firstOfMonth(DP.from || (DP.cur ? DP.minDate : '') || o.from || P.today);
+  renderPicker(); dp.classList.add('show'); o.owner.classList.add('active');
+  fitPickerInModal();
+}
+/* Календарь выбора даты в окне (карточка, групповая карточка) выносится из рамки окна на слой самого окна
+   (.modal на весь экран) и ставится под полем, как выпадающий список: окно не растягивается,
+   а календарь, выходящий ниже окна, не «обрезается» для щелчков в 1С. Если ниже не помещается в экран —
+   открывается над полем. */
+function fitPickerInModal() {
+  var dp = $('datePicker'), host = dp.parentNode, layer = host && host.closest ? host.closest('.modal') : null;
+  if (!layer || !DP.owner) return;
+  var f = DP.owner.getBoundingClientRect();
+  layer.appendChild(dp);
+  dp.classList.add('floating');
+  var hgt = dp.offsetHeight, wid = dp.offsetWidth, vh = window.innerHeight, vw = window.innerWidth;
+  var top = f.bottom + 6;
+  if (top + hgt > vh - 8) top = f.top - hgt - 6 >= 8 ? f.top - hgt - 6 : Math.max(8, vh - 8 - hgt);
+  var left = Math.min(f.left, vw - 8 - wid);
+  dp.style.top = Math.round(top) + 'px'; dp.style.left = Math.round(Math.max(8, left)) + 'px';
+}
+function openPicker(forceRange) {
+  var single = !forceRange && periodMode() === 'day';
+  showPicker({ host: $('periodField').parentNode, owner: $('periodField'), single: single, workOnly: single, from: P.period.start, to: P.period.end,
+    onApply: function (f, t) {
+      if (single) { send({ action: 'period', mode: 'day', from: f }); return; }
+      var length = Math.round((parse(t) - parse(f)) / 86400000) + 1;
+      if (length > 90) { toast('Выберите период не длиннее 90 календарных дней'); return; }
+      send({ action: 'period', mode: 'custom', from: f, to: t });
+    } });
+}
+var DP_HOME = null;
+function closePicker() {
+  var dp = $('datePicker'); if (!dp) return;
+  dp.classList.remove('floating'); dp.style.top = ''; dp.style.left = '';
+  dp.classList.remove('show'); if (DP.owner) DP.owner.classList.remove('active');
+  if (!DP_HOME) DP_HOME = $('periodField').parentNode;
+  if (dp.parentNode !== DP_HOME) DP_HOME.appendChild(dp); // возвращаем календарь на место, чтобы перерисовка не удалила его
+}
+$('periodField').onclick = function (e) { e.stopPropagation(); if ($('datePicker').classList.contains('show') && DP.owner === $('periodField')) closePicker(); else openPicker(); };
+$('datePicker').onclick = function (e) { e.stopPropagation(); };
+document.addEventListener('click', closePicker);
+$('dpPrev').onclick = function () { DP.month = addMonths(DP.month, -1); renderPicker(); };
+$('dpNext').onclick = function () { DP.month = addMonths(DP.month, 1); renderPicker(); };
+$('dpCancel').onclick = function (e) { if (e) { e.stopPropagation(); e.preventDefault(); } closePicker(); };
+$('dpApply').onclick = function (e) {
+  if (e) e.stopPropagation();
+  if (!DP.from || !DP.to) return;
+  var f = DP.onApply, from = DP.from, to = DP.to; closePicker(); if (f) f(from, to);
+};
+
+$('org').onchange = function () { S.org = $('org').value; refreshFilterOptions(); render(); };
+$('account').onchange = function () { S.account = $('account').value; render(); };
+$('planMode').onchange = function () { S.planMode = $('planMode').value; render(); toast(S.planMode === 'include' ? 'Ожидаемые поступления учитываются в прогнозе остатка' : 'Прогноз остатка без ожидаемых поступлений'); };
+
+$('navHistory').onclick = function () {
+  var ids = draftIds();
+  var draftHtml = ids.length ? '<div class="history-group">В ЧЕРНОВИКЕ · НЕ ПРИМЕНЕНО</div>' + ids.map(function (id) { var p = paymentById(id); return '<div class="history-item">' + esc(label(p) + ' · ' + (p.vendor || p.purpose) + ': ' + describeEntry(p)) + '<small>' + money(p.amount) + ' ' + esc(CUR) + '</small></div>'; }).join('') : '';
+  var histHtml = P.history.length ? '<div class="history-group">ПРИМЕНЕНО В 1С</div>' + P.history.map(function (h) { return '<div class="history-item">' + esc(h.text) + '<small>' + esc(h.time) + '</small></div>'; }).join('') : '';
+  $('historyList').innerHTML = draftHtml + histHtml || '<p>Изменений пока нет. Перенесите платеж — он попадет в черновик плана.</p>';
+  $('historyModal').classList.add('show');
+};
+
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4500); }
+window.appToast = toast;
+
+/* ---------- Старт: данные подставляет 1С ---------- */
+var initial = /*__PAYLOAD__*/null;
+if (!initial && typeof window.__demoPayload === 'function') initial = window.__demoPayload();
+if (initial) window.appLoad(initial);
+
+// Выпадающие списки в стиле макета: вместо системного списка (в 1С он рисуется
+// угловатым и не совпадает с полем) показывается своя панель под полем.
+// Сам select остается источником значения: выбор вызывает его событие change.
+(function () {
+  var pop = document.createElement('div');
+  pop.className = 'csel-pop';
+  pop.setAttribute('role', 'listbox');
+  document.body.appendChild(pop);
+  var cur = null, hot = -1;
+  function fire(sel) {
+    var ev;
+    try { ev = new Event('change', { bubbles: true }); }
+    catch (x) { ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); }
+    sel.dispatchEvent(ev);
+  }
+  function close() {
+    if (cur) cur.classList.remove('csel-open');
+    cur = null; hot = -1; pop.classList.remove('show'); pop.innerHTML = '';
+  }
+  function place() {
+    var r = cur.getBoundingClientRect();
+    pop.style.minWidth = Math.max(r.width, 150) + 'px';
+    pop.style.left = r.left + 'px';
+    pop.style.top = (r.bottom + 4) + 'px';
+    var h = pop.offsetHeight, w = pop.offsetWidth;
+    if (r.bottom + 4 + h > window.innerHeight - 8 && r.top - 4 - h > 8) pop.style.top = (r.top - 4 - h) + 'px';
+    if (r.left + w > window.innerWidth - 8) pop.style.left = Math.max(8, window.innerWidth - 8 - w) + 'px';
+  }
+  function mark() {
+    var list = pop.querySelectorAll('.csel-opt');
+    for (var i = 0; i < list.length; i++) list[i].classList.toggle('hot', i === hot);
+    var el = list[hot];
+    if (el) {
+      if (el.offsetTop < pop.scrollTop) pop.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > pop.scrollTop + pop.clientHeight) pop.scrollTop = el.offsetTop + el.offsetHeight - pop.clientHeight;
+    }
+  }
+  function choose(i) {
+    var sel = cur, o = sel && sel.options[i];
+    close();
+    if (!o || o.disabled) return;
+    if (sel.selectedIndex !== i) { sel.selectedIndex = i; fire(sel); }
+  }
+  function open(sel) {
+    close();
+    cur = sel; sel.classList.add('csel-open');
+    var html = '';
+    for (var i = 0; i < sel.options.length; i++) {
+      var o = sel.options[i];
+      if (o.hidden) continue;
+      html += '<button type="button" class="csel-opt' + (i === sel.selectedIndex ? ' cur' : '') + '" data-i="' + i + '"' + (o.disabled ? ' disabled' : '') + '>' + esc(o.text) + '</button>';
+    }
+    pop.innerHTML = html;
+    hot = sel.selectedIndex;
+    pop.classList.add('show');
+    place(); mark();
+  }
+  pop.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  pop.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target.closest ? e.target.closest('.csel-opt') : null;
+    if (b && !b.disabled) choose(+b.getAttribute('data-i'));
+  });
+  document.addEventListener('mousedown', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'SELECT' && !t.multiple && !t.disabled && e.button === 0) {
+      e.preventDefault();
+      if (cur === t) close(); else open(t);
+      return;
+    }
+    if (cur && !(t && t.closest && t.closest('.csel-pop'))) close();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!cur) {
+      if (t && t.tagName === 'SELECT' && !t.multiple && (e.key === 'Enter' || e.key === ' ' || (e.altKey && e.key === 'ArrowDown') || e.key === 'F4')) { e.preventDefault(); open(t); }
+      return;
+    }
+    var n = cur.options.length;
+    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); do { hot = Math.min(n - 1, hot + 1); } while (hot < n - 1 && cur.options[hot].disabled); mark(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); do { hot = Math.max(0, hot - 1); } while (hot > 0 && cur.options[hot].disabled); mark(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(hot); }
+  }, true);
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', function (e) { if (cur && !(e.target && e.target.closest && e.target.closest('.csel-pop'))) close(); }, true);
+})();
+})();
+</script><!--VL-SCROLL-->
+<style>
+/* Полоса прокрутки страницы: штатная скрыта, своя — тонкая, видна только при прокрутке и при наведении к правому краю */
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;background:transparent}
+html{scrollbar-width:none}
+#vlScroll{position:fixed;top:3px;right:0;bottom:3px;width:12px;z-index:2147483000;opacity:0;transition:opacity .4s ease;-webkit-user-select:none;user-select:none}
+#vlScroll.on,#vlScroll:hover,#vlScroll.drag{opacity:1;transition:opacity .12s ease}
+#vlScroll i{position:absolute;top:0;right:2px;width:4px;min-height:28px;border-radius:4px;background:rgba(52,78,66,.34);transition:width .15s ease,background .15s ease}
+#vlScroll:hover i,#vlScroll.drag i{width:7px;background:rgba(52,78,66,.55)}
+/* Внутренние области (окна, списки) — тонкая неброская полоса */
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(52,78,66,.22);border-radius:4px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(52,78,66,.45)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+</style>
+<script>
+(function () {
+  var bar = document.createElement('div'), thumb = document.createElement('i'), timer = 0, drag = null, raf = 0;
+  bar.id = 'vlScroll'; bar.appendChild(thumb); document.body.appendChild(bar);
+  function de() { return document.documentElement; }
+  function m() {
+    var h = window.innerHeight || de().clientHeight,
+      sh = Math.max(de().scrollHeight, document.body.scrollHeight),
+      top = window.pageYOffset || de().scrollTop || document.body.scrollTop || 0;
+    return { h: h, sh: sh, top: top };
+  }
+  function update() {
+    raf = 0;
+    var x = m(), track = bar.clientHeight || (x.h - 6);
+    if (x.sh <= x.h + 1) { bar.style.display = 'none'; return; }
+    bar.style.display = 'block';
+    var th = Math.max(28, Math.round(track * x.h / x.sh)),
+      pos = Math.round((track - th) * x.top / (x.sh - x.h));
+    thumb.style.height = th + 'px';
+    thumb.style.webkitTransform = thumb.style.transform = 'translateY(' + pos + 'px)';
+  }
+  function later() { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(update, 16); }
+  function show() {
+    if (bar.className.indexOf('on') < 0) bar.className = (drag ? 'drag ' : '') + 'on';
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!drag) bar.className = ''; }, 900);
+  }
+  window.addEventListener('scroll', function () { later(); show(); }, false);
+  window.addEventListener('resize', later, false);
+  if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  bar.addEventListener('mouseenter', update, false);
+  thumb.addEventListener('mousedown', function (e) {
+    var x = m(); drag = { y: e.clientY, top: x.top, k: (x.sh - x.h) / Math.max(1, (bar.clientHeight - thumb.offsetHeight)) };
+    bar.className = 'drag on'; e.preventDefault(); e.stopPropagation();
+  }, false);
+  document.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    window.scrollTo(window.pageXOffset || 0, drag.top + (e.clientY - drag.y) * drag.k);
+  }, false);
+  document.addEventListener('mouseup', function () { if (drag) { drag = null; bar.className = 'on'; show(); } }, false);
+  bar.addEventListener('mousedown', function (e) {
+    if (e.target !== bar) return;
+    var x = m(), r = thumb.getBoundingClientRect();
+    window.scrollTo(window.pageXOffset || 0, x.top + (e.clientY < r.top ? -1 : 1) * x.h * 0.9);
+    e.preventDefault();
+  }, false);
+  update();
+})();
+</script>
+<!--/VL-SCROLL-->
+</body></html>

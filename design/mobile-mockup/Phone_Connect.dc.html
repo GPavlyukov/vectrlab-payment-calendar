@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подключение устройства</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f6f3; font-family: Inter, Roboto, sans-serif; color: #1b302f; display: flex; flex-direction: column; padding: 24px 20px 20px; gap: 16px">
+
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .6px; color: #5d6e64">VECTRLAB · СОГЛАСОВАНИЕ</span>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">Подключение устройства</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #3d4f47">Шаг 2 из 2. Отсканируйте QR-код, который администратор выдал в ERP для вашего устройства.</p>
+  </div>
+
+  <div style="height: 250px; border-radius: 18px; background: #1b302f; display: flex; align-items: center; justify-content: center; position: relative">
+    <svg width="190" height="190" viewBox="0 0 190 190" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M5 45V5h40M145 5h40v40M185 145v40h-40M45 185H5v-40"/></svg>
+    <div aria-hidden="true" style="position: absolute; left: 100px; right: 100px; top: 125px; height: 2px; background: #6fd3a8"></div>
+    <span style="position: absolute; bottom: 14px; font-size: 13px; color: #d7e4dd">Наведите камеру на QR-код</span>
+  </div>
+
+  <a href="Phone_Connect.dc.html" style="height: 48px; border-radius: 12px; border: 1px solid #dbe3de; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Ввести данные вручную</a>
+
+  <section aria-label="Проверка подключения" style="background: #ffffff; border: 1px solid #e5eae7; border-radius: 16px; padding: 6px 14px; display: flex; flex-direction: column">
+    <div style="min-height: 48px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1ef">
+      <span style="width: 26px; height: 26px; border-radius: 13px; background: #16725b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700" aria-hidden="true">✓</span>
+      <span style="flex: 1; font-size: 14px">Профиль VPN и вход в сеть</span>
+      <span style="font-size: 12px; color: #145c49; font-weight: 600">подключено</span>
+    </div>
+    <div style="min-height: 48px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eef1ef">
+      <span style="width: 26px; height: 26px; border-radius: 13px; background: #16725b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700" aria-hidden="true">✓</span>
+      <span style="flex: 1; font-size: 14px">Сервис ERP отвечает</span>
+      <span style="font-size: 12px; color: #145c49; font-weight: 600">erp.local</span>
+    </div>
+    <div style="min-height: 48px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 13px; border: 2px solid #b9862d; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #7d5d1d" aria-hidden="true">3</span>
+      <span style="flex: 1; font-size: 14px">Активация устройства</span>
+      <span style="font-size: 12px; color: #7d5d1d; font-weight: 600">ждём QR-код</span>
+    </div>
+  </section>
+
+  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5d6e64">QR-код выдаётся в ERP: «НСИ и администрирование → Настройки платежного календаря VectrLab → Устройства». Код одноразовый и действует ограниченное время.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

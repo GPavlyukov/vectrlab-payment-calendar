@@ -1,0 +1,185 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Макет: реестр платежей и платёжные поручения</title>
+<style>
+:root{--ink:#1b302f;--muted:#81908f;--line:#e5eae7;--green:#16725b;--bg:#f4f6f3;--red:#c65c4a;--amber:#b9862d;--violet:#6a5bb0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;background:#fff;color:var(--ink);border:1px solid #dce3de;border-radius:7px;padding:9px 13px}
+button:hover{background:#edf4ef;border-color:#9fbbb0}button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--green);color:#fff;border-color:var(--green)}.primary:hover{background:#10523f;color:#fff}
+.tabs{display:flex;gap:6px;padding:18px 28px 0}.tabs button{border-radius:8px 8px 0 0;border-bottom:0;background:#e9eee9;color:#5f7468;font-size:12px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:600}
+.page{background:#fff;margin:0 28px 28px;border:1px solid var(--line);border-radius:0 10px 10px 10px;display:none}.page.on{display:block}
+.note{margin:0 28px 10px;color:#6f8276;font-size:11px}
+/* шапка документа */
+.doc-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 16px;gap:20px}
+.doc-head h1{font-size:22px;letter-spacing:-.5px;margin:0 0 8px}
+.pill{display:inline-block;font-size:10px;font-weight:600;padding:4px 9px;border-radius:20px;vertical-align:middle;margin-left:8px;letter-spacing:.2px}
+.pill.amber{background:#fcf3e1;color:#9c6d1c}.pill.green{background:#e4f1e8;color:#16725b}.pill.violet{background:#eeebf8;color:#5a4ca0}.pill.red{background:#fbebe6;color:#b4523d}.pill.grey{background:#eff2ef;color:#6c7d72}
+.meta{display:flex;gap:26px;font-size:11px;color:#7a8a80;flex-wrap:wrap}.meta b{display:block;color:var(--ink);font-size:12px;font-weight:600;margin-top:3px}
+.steps{display:flex;align-items:center;gap:6px;font-size:10px;color:#93a097;white-space:nowrap}.steps span{padding:5px 9px;border-radius:6px;background:#f3f6f2}.steps span.done{background:#e4f1e8;color:#16725b}.steps span.cur{background:#16725b;color:#fff;font-weight:600}.steps i{font-style:normal;color:#c2ccc5}
+.task{margin:0 24px 16px;border:1px solid #ecefe9;background:#fafbf8;border-radius:9px;padding:11px 14px;font-size:12px;display:flex;gap:10px;align-items:center}.task small{color:#8a978c}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:0 24px 16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:13px 16px}.card label{font-size:11px;color:#7c8c83}.card strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.5px;margin:7px 0 4px}.card small{font-size:10px;color:#7e9182}
+.card.ok strong{color:#16725b}.card.bad strong{color:#b75c3e}.card.warn{background:#fcf5ed;border-color:#efdecb}
+.accs{margin:0 24px 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.accs .row{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr;padding:10px 14px;border-top:1px solid var(--line);font-size:12px;align-items:center;font-variant-numeric:tabular-nums}
+.accs .row:first-child{border-top:0;background:#fafbf8;font-size:9px;letter-spacing:1px;color:#819182;font-weight:650;text-transform:uppercase}
+.accs .row div:not(:first-child){text-align:right}.accs small{display:block;color:#93a08f;font-size:10px;margin-top:2px}
+.bar{height:6px;border-radius:3px;background:#edf1ec;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:#16725b}.bar i.low{background:#c65c4a}
+/* таблица */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#819182;font-weight:650;text-align:left;padding:10px 12px;background:#fafbf8;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #eef1ed;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp td{background:#f6f8f4;font-weight:600;font-size:11px;padding:8px 12px}
+tr.rej td{background:#fdf6f3}tr.rej .who,tr.rej .num b{text-decoration:line-through;color:#a98d85}
+.who b{display:block;font-size:12px}.who small,.sub{display:block;color:#92a08f;font-size:10px;margin-top:3px}
+.prio{font-size:9px;padding:2px 6px;border-radius:4px;background:#fcf3e1;color:#a57422}
+.seg{display:inline-flex;border:1px solid #dce3de;border-radius:8px;overflow:hidden;white-space:nowrap}
+.seg button{border:0;border-radius:0;padding:6px 10px;font-size:11px;background:#fff;color:#6b7d71}
+.seg button+button{border-left:1px solid #dce3de}
+.seg button.ok.on{background:#16725b;color:#fff}.seg button.no.on{background:#c65c4a;color:#fff}
+.why{margin-top:7px;width:100%;border:1px solid #efd6cc;border-radius:6px;padding:6px 8px;font-size:11px;background:#fff;color:#8b4a3a}
+.decision{font-size:11px;font-weight:600}.decision.ok{color:#16725b}.decision.no{color:#b4523d}
+.foot{display:flex;align-items:center;gap:10px;padding:14px 24px;border-top:1px solid var(--line);background:#fafbf8;border-radius:0 0 10px 10px;flex-wrap:wrap}
+.foot .sum{font-size:12px;color:#6c7d72}.foot .sum b{color:var(--ink);font-size:15px}.grow{flex:1}
+.comment{padding:0 24px 16px}.comment label{display:block;font-size:9px;letter-spacing:1px;color:#819182;font-weight:650;margin:16px 0 7px;text-transform:uppercase}.comment textarea{width:100%;height:54px;border:1px solid #dce4d8;border-radius:7px;padding:8px 10px;resize:vertical}
+.chk{width:15px;height:15px;accent-color:#16725b}
+.pp{font-size:11px}.pp a{color:#16725b;text-decoration:none;font-weight:600}
+/* окно платёжек */
+.modal-wrap{background:#a9b6ae;padding:28px;border-radius:0 10px 10px 10px}
+.modal{background:#fff;border-radius:14px;max-width:1180px;margin:0 auto;box-shadow:0 25px 80px #183e3540;overflow:hidden}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 6px}.mh h2{margin:0;font-size:17px}.mh button{border:0;font-size:16px}
+.purpose{font-size:10px;color:#6c7d72;line-height:1.45;max-width:330px}.purpose em{font-style:normal;background:#fff4c9;border-radius:3px;padding:0 2px;color:#5c4a12}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 24px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:12px}.opt h4{margin:0 0 10px;font-size:9px;letter-spacing:1px;color:#819182;text-transform:uppercase}
+.radio{display:flex;gap:9px;align-items:flex-start;padding:7px 0}.radio input{accent-color:#16725b;margin-top:2px}.radio small{display:block;color:#8a978c;font-size:10px;margin-top:2px}.radio.dis{color:#a6b0a9}
+.info{font-size:11px;color:#6c7d72;display:flex;gap:8px;align-items:center;padding:6px 0}
+.exists td{color:#9aa69d}.exists .pp a{color:#6a5bb0}
+/* PDF */
+.paper-wrap{background:#d9dfdb;padding:26px;border-radius:0 10px 10px 10px}
+.paper{background:#fff;width:1060px;margin:0 auto;padding:40px 46px;box-shadow:0 6px 30px #0002;font-family:"Segoe UI",Arial,sans-serif;position:relative}
+.paper h1{font-size:19px;margin:0 0 4px;text-align:center}.paper .c{text-align:center;color:#555;font-size:11px;margin-bottom:22px}
+.paper .req{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;font-size:11px;margin-bottom:18px}.paper .req span{color:#666}
+.paper table{font-size:10.5px}.paper th{background:#eef3ef;color:#2f4a40;border:1px solid #cfd8d2;font-size:8.5px}.paper td{border:1px solid #dfe5e1;padding:6px 8px}
+.paper tr.grp td{background:#f5f7f4}.paper tr.tot td{font-weight:700;background:#eef3ef}
+.paper .sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px;font-size:11px}.paper .sign div{border-top:1px solid #999;padding-top:5px;color:#555}
+.stamp{position:absolute;right:46px;top:36px;border:2px solid #b9862d;color:#b9862d;font-weight:700;font-size:11px;padding:6px 10px;border-radius:6px;transform:rotate(-4deg);letter-spacing:.5px}
+.ok-mark{color:#16725b;font-weight:700}.no-mark{color:#b4523d;font-weight:700}
+</style></head><body>
+<div class="tabs">
+<button class="on" data-tab="a">1. Реестр у согласующего</button>
+<button data-tab="b">2. Реестр после решения</button>
+<button data-tab="c">3. Платёжные поручения</button>
+<button data-tab="d">4. PDF для письма</button>
+</div>
+
+<!-- 1. СОГЛАСУЮЩИЙ -->
+<div class="page on" id="a">
+<div class="doc-head"><div><h1>Реестр платежей № РП-000012 от 29.11.2026 <span class="pill amber">На согласовании</span></h1>
+<div class="meta"><div>Организация<b>АПК «Зеленые поля»</b></div><div>Период оплаты<b>30 нояб. — 4 дек. 2026</b></div><div>Составил<b>Казначей Иванова</b></div><div>Согласующий<b>Фин. директор Петров</b></div></div></div>
+<div class="steps"><span class="done">Черновик</span><i>›</i><span class="cur">На согласовании</span><i>›</i><span>Утвержден</span><i>›</i><span>Платёжки созданы</span><i>›</i><span>Оплачен</span></div></div>
+<div class="task">✉ <div><b>Казначей Иванова</b> · 29.11.2026, 10:42 — «Прошу согласовать платежи на следующую неделю. Лизинг — крайний срок 1 декабря.» <small>· задача до 30.11.2026 12:00</small></div></div>
+<div class="cards">
+<div class="card"><label>К оплате по реестру</label><strong id="aTotal"></strong><small id="aCount"></small></div>
+<div class="card ok"><label>Утверждено</label><strong id="aOk"></strong><small id="aOkN"></small></div>
+<div class="card bad"><label>Отклонено</label><strong id="aNo"></strong><small id="aNoN"></small></div>
+<div class="card warn"><label>Минимальный остаток после оплат</label><strong>573 тыс. ₽</strong><small>Сбербанк ··4411 · 3 декабря · резерв 500 тыс. покрыт</small></div>
+</div>
+<div class="accs"><div class="row"><div>Счёт списания</div><div>Остаток на 30.11</div><div>По реестру</div><div>Остаток после</div><div>Загрузка счёта</div></div>
+<div class="row"><div><b>Россельхозбанк ··0936</b><small>АПК «Зеленые поля»</small></div><div>5 400 000</div><div>− 4 360 000</div><div>1 040 000</div><div><div class="bar"><i class="low" style="width:81%"></i></div></div></div>
+<div class="row"><div><b>Сбербанк ··4411</b><small>АПК «Зеленые поля»</small></div><div>2 300 000</div><div>− 1 726 610,73</div><div>573 389,27</div><div><div class="bar"><i class="low" style="width:75%"></i></div></div></div>
+</div>
+<table id="aTable"></table>
+<div class="comment"><label>Комментарий к решению</label><textarea placeholder="Будет записан в реестр и в задачу"></textarea></div>
+<div class="foot"><span class="sum" id="aFoot"></span><span class="grow"></span><button>⎙ Печать</button><button>⬇ PDF</button><button id="allOk">✓ Утвердить все</button><button class="primary" id="send">Отправить решение</button></div>
+</div>
+
+<!-- 2. ПОСЛЕ РЕШЕНИЯ -->
+<div class="page" id="b">
+<div class="doc-head"><div><h1>Реестр платежей № РП-000012 от 29.11.2026 <span class="pill green">Утвержден частично</span></h1>
+<div class="meta"><div>Организация<b>АПК «Зеленые поля»</b></div><div>Период оплаты<b>30 нояб. — 4 дек. 2026</b></div><div>Решение<b>Петров · 29.11.2026, 15:10</b></div><div>Комментарий<b>«Ремонт склада — после закрытия года»</b></div></div></div>
+<div class="steps"><span class="done">Черновик</span><i>›</i><span class="done">На согласовании</span><i>›</i><span class="cur">Утвержден</span><i>›</i><span>Платёжки созданы</span><i>›</i><span>Оплачен</span></div></div>
+<div class="cards">
+<div class="card ok"><label>Утверждено → «К оплате»</label><strong>4 836 610,73 ₽</strong><small>6 заявок</small></div>
+<div class="card bad"><label>Отклонено → «Не согласована»</label><strong>1 250 000 ₽</strong><small>1 заявка вернулась в календарь</small></div>
+<div class="card"><label>Платёжные поручения</label><strong>1 из 6</strong><small>ПП-001198 создано раньше вручную</small></div>
+<div class="card"><label>Оплачено по выписке</label><strong>0 ₽</strong><small>статус «Оплачен» — после выписки банка</small></div>
+</div>
+<table id="bTable"></table>
+<div class="foot"><span class="sum">Утверждено <b>6</b> заявок на <b>4 836 610,73 ₽</b></span><span class="grow"></span><button>⎙ Печать</button><button>↗ Задача</button><button class="primary" onclick="show('c')">Сформировать платёжные поручения (6)</button></div>
+</div>
+
+<!-- 3. ПЛАТЁЖКИ -->
+<div class="page" id="c"><div class="modal-wrap"><div class="modal">
+<div class="mh"><h2>Платёжные поручения по реестру РП-000012</h2><button>✕</button></div>
+<div class="note" style="margin:0 24px 12px;padding:0">Одна заявка — одно платёжное поручение («Списание безналичных ДС»). Реквизиты заполняются стандартным заполнением ERP на основании заявки; дата — дата платежа по плану, счёт — из календаря.</div>
+<table id="cTable"></table>
+<div class="opts">
+<div class="opt"><h4>Документы</h4>
+<div class="info">✎ Записываются без проведения — проводятся после загрузки выписки или вручную.</div>
+<div class="info">⤺ Заявки с уже созданной платёжкой пропускаются.</div>
+<div class="info">☑ Реестр получит статус «Платёжки созданы», у заявок в календаре появится метка «ПП».</div></div>
+<div class="opt"><h4>Отправка в банк</h4>
+<label class="radio"><input type="radio" name="ch" checked><span><b>Файл для клиент-банка</b><small>После создания откроется стандартный «Обмен с банком» с отобранными платёжками</small></span></label>
+<label class="radio dis"><input type="radio" name="ch" disabled><span><b>1С:ДиректБанк</b><small>Для счетов с настроенным ДиректБанком платёжки уйдут в банк из 1С. Сейчас настройки нет — выбор недоступен</small></span></label></div>
+</div>
+<div class="foot"><span class="sum">Будет создано <b>5</b> платёжных поручений на <b>4 630 000 ₽</b> · 1 уже есть</span><span class="grow"></span><button>Отмена</button><button class="primary">Создать платёжные поручения</button></div>
+</div></div></div>
+
+<!-- 4. PDF -->
+<div class="page" id="d"><div class="paper-wrap"><div class="paper">
+<div class="stamp">НА СОГЛАСОВАНИИ</div>
+<h1>Реестр платежей № РП-000012</h1><div class="c">от 29 ноября 2026 г. · период оплаты 30.11.2026 — 04.12.2026</div>
+<div class="req"><span>Организация</span><b>АПК «Зеленые поля»</b><span>Составил</span><b>Казначей Иванова</b><span>Согласующий</span><b>Финансовый директор Петров</b><span>Комментарий</span><b>Прошу согласовать платежи на следующую неделю. Лизинг — крайний срок 1 декабря.</b></div>
+<table id="dTable"></table>
+<div class="sign"><div>Составил: _______________ / Иванова /</div><div>Согласовал: _______________ / Петров /</div></div>
+</div></div></div>
+
+<script>
+var R=[
+ {d:'Пн, 30 ноября',n:'ЗП-000142',c:'ООО «АгроХим»',p:'Удобрения · осенняя обработка',a:'Оплата поставщикам ТМЦ',acc:'Россельхозбанк ··0936',s:1680000,pr:'Высокий',v:'ok'},
+ {d:'Пн, 30 ноября',n:'ЗП-000151',part:'часть 2/2',c:'ООО «ТехноСнаб»',p:'Наконечники и шкаф по счету №54953793',a:'Оплата поставщикам ТМЦ',acc:'Сбербанк ··4411',s:206610.73,v:'ok',pp:'ПП-001198 от 30.11'},
+ {d:'Вт, 1 декабря',n:'ЗП-000145',c:'АО «РоссельхозЛизинг»',p:'Лизинг сельхозтехники',a:'Лизинговые платежи',acc:'Россельхозбанк ··0936',s:980000,pr:'Высокий',v:'ok'},
+ {d:'Вт, 1 декабря',n:'ЗП-000148',c:'ИП Смирнов А. В.',p:'Дизельное топливо, ноябрь',a:'ГСМ',acc:'Россельхозбанк ··0936',s:450000,v:'ok'},
+ {d:'Ср, 2 декабря',n:'ЗП-000150',c:'ООО «Агротранс»',p:'Перевозка зерна, договор 17/26',a:'Транспортные услуги',acc:'Сбербанк ··4411',s:760000,v:'ok'},
+ {d:'Чт, 3 декабря',n:'ЗП-000153',c:'УФК по Липецкой обл. (ФНС)',p:'Единый налоговый платёж',a:'Налоги и сборы',acc:'Сбербанк ··4411',s:760000,pr:'Высокий',v:'ok'},
+ {d:'Пт, 4 декабря',n:'ЗП-000155',c:'ООО «СтройДвор»',p:'Ремонт кровли склада №2',a:'Ремонт зданий',acc:'Россельхозбанк ··0936',s:1250000,v:'no',why:'Ремонт склада — после закрытия года'}
+];
+// в демо часть 2/2 уже утверждена, чтобы показать "уже есть ПП"; суммы ПП считаются без неё
+function f(x){return x.toLocaleString('ru-RU',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2})}
+function mln(x){return (x/1e6).toLocaleString('ru-RU',{maximumFractionDigits:2})+' млн ₽'}
+function groups(rows,cb,cols){var h='',last='';rows.forEach(function(r,i){if(r.d!==last){last=r.d;var t=rows.filter(function(x){return x.d===r.d});h+='<tr class="grp"><td colspan="'+(cols-1)+'">'+r.d+' · '+t.length+' '+(t.length>1?'платежа':'платёж')+'</td><td class="num">'+f(t.reduce(function(a,x){return a+x.s},0))+'</td>'+(cols>6?'':'')+'</tr>';}h+=cb(r,i)});return h}
+var A=R.map(function(r){return Object.assign({},r,{v:r.v})});A[6].v='no';
+function renderA(){
+ var h='<tr><th>Заявка</th><th>Контрагент / назначение</th><th>Статья ДДС</th><th>Счёт списания</th><th class="num">Сумма, ₽</th><th>Решение</th></tr>';
+ var last='';A.forEach(function(r,i){if(r.d!==last){last=r.d;var t=A.filter(function(x){return x.d===r.d});h+='<tr class="grp"><td colspan="4">'+r.d+' · '+t.length+' '+(t.length>1?'платежа':'платёж')+'</td><td class="num">'+f(t.reduce(function(a,x){return a+x.s},0))+'</td><td></td></tr>';}
+  h+='<tr class="'+(r.v==='no'?'rej':'')+'"><td class="who"><b>'+r.n+'</b><small>'+(r.part||'')+'</small></td><td class="who"><b>'+r.c+'</b><small>'+r.p+'</small></td><td>'+r.a+(r.pr?' <span class="prio">'+r.pr+'</span>':'')+'</td><td>'+r.acc+'</td><td class="num"><b>'+f(r.s)+'</b></td><td style="width:260px"><span class="seg"><button class="ok'+(r.v==='ok'?' on':'')+'" data-i="'+i+'" data-v="ok">✓ Утвердить</button><button class="no'+(r.v==='no'?' on':'')+'" data-i="'+i+'" data-v="no">✕ Отклонить</button></span>'+(r.v==='no'?'<input class="why" placeholder="Причина отклонения" value="'+(r.why||'')+'">':'')+'</td></tr>';});
+ document.getElementById('aTable').innerHTML=h;
+ var tot=A.reduce(function(a,x){return a+x.s},0),ok=A.filter(function(x){return x.v==='ok'}),no=A.filter(function(x){return x.v==='no'}),und=A.length-ok.length-no.length;
+ var so=ok.reduce(function(a,x){return a+x.s},0),sn=no.reduce(function(a,x){return a+x.s},0);
+ aTotal.textContent=mln(tot);aCount.textContent=A.length+' заявок · 2 счёта';aOk.textContent=mln(so);aOkN.textContent=ok.length+' заявок → статус «К оплате»';aNo.textContent=mln(sn);aNoN.textContent=no.length+' → «Не согласована», вернётся в календарь';
+ aFoot.innerHTML='Утверждено <b>'+ok.length+'</b> · отклонено <b>'+no.length+'</b>'+(und?' · без решения <b>'+und+'</b>':'');send.disabled=!!und;
+ document.querySelectorAll('#aTable .seg button').forEach(function(b){b.onclick=function(){var r=A[+b.dataset.i];r.v=r.v===b.dataset.v?'':b.dataset.v;renderA()}});
+}
+allOk.onclick=function(){A.forEach(function(r){r.v='ok'});renderA()};
+renderA();
+// 2
+(function(){var h='<tr><th>Заявка</th><th>Контрагент / назначение</th><th>Счёт списания</th><th class="num">Сумма, ₽</th><th>Решение</th><th>Статус заявки</th><th>Платёжное поручение</th></tr>',last='';
+R.forEach(function(r){if(r.d!==last){last=r.d;var t=R.filter(function(x){return x.d===r.d});h+='<tr class="grp"><td colspan="3">'+r.d+'</td><td class="num">'+f(t.reduce(function(a,x){return a+x.s},0))+'</td><td colspan="3"></td></tr>';}
+ h+='<tr class="'+(r.v==='no'?'rej':'')+'"><td class="who"><b>'+r.n+'</b><small>'+(r.part||'')+'</small></td><td class="who"><b>'+r.c+'</b><small>'+r.p+'</small></td><td>'+r.acc+'</td><td class="num"><b>'+f(r.s)+'</b></td><td>'+(r.v==='ok'?'<span class="decision ok">✓ Утверждено</span>':'<span class="decision no">✕ Отклонено</span><span class="sub">'+r.why+'</span>')+'</td><td>'+(r.v==='ok'?'<span class="pill violet" style="margin:0">К оплате</span>':'<span class="pill grey" style="margin:0">Не согласована</span>')+'</td><td class="pp">'+(r.pp?'<a href="#">'+r.pp+'</a>':(r.v==='ok'?'<span class="sub" style="margin:0">—</span>':''))+'</td></tr>'});
+bTable.innerHTML=h})();
+// 3
+(function(){var h='<tr><th><input type="checkbox" class="chk" checked></th><th>Заявка</th><th>Дата ПП</th><th>Получатель</th><th>Счёт списания</th><th class="num">Сумма, ₽</th><th>Назначение платежа (из заявки)</th><th>Результат</th></tr>';
+R.filter(function(r){return r.v==='ok'}).forEach(function(r){var ex=!!r.pp,dd=r.d.replace(/^[А-Яа-я]+, /,'');
+ var pur=r.n==='ЗП-000153'?'Единый налоговый платёж. Без налога (НДС)':r.n==='ЗП-000151'?'Оплата за наконечники и шкаф по счету №54953793 от 05.11.2026 Сумма <em>206610-73</em> руб. В т.ч. НДС (22%) <em>37257-68</em> руб.':r.p+'. Сумма '+f(r.s).replace(/\s/g,'')+'-00 руб. В т.ч. НДС (22%) '+(r.s*22/122).toFixed(2).replace('.','-')+' руб.';
+ h+='<tr class="'+(ex?'exists':'')+'"><td><input type="checkbox" class="chk" '+(ex?'disabled':'checked')+'></td><td class="who"><b>'+r.n+'</b><small>'+(r.part||'')+'</small></td><td style="white-space:nowrap">'+dd+'</td><td>'+r.c+'</td><td>'+r.acc+'</td><td class="num"><b>'+f(r.s)+'</b></td><td class="purpose">'+pur+'</td><td class="pp">'+(ex?'Уже есть: <a href="#">'+r.pp+'</a>':'Будет создано')+'</td></tr>'});
+cTable.innerHTML=h})();
+// 4
+(function(){var h='<tr><th>№</th><th>Заявка</th><th>Получатель</th><th>Назначение</th><th>Статья ДДС</th><th>Счёт списания</th><th class="num">Сумма, ₽</th><th>Решение</th></tr>',last='',n=0,tot=0;
+R.forEach(function(r){if(r.d!==last){last=r.d;var t=R.filter(function(x){return x.d===r.d});h+='<tr class="grp"><td colspan="6">'+r.d+'</td><td class="num">'+f(t.reduce(function(a,x){return a+x.s},0))+'</td><td></td></tr>';}
+ n++;tot+=r.s;h+='<tr><td>'+n+'</td><td>'+r.n+(r.part?' ('+r.part+')':'')+'</td><td>'+r.c+'</td><td>'+r.p+'</td><td>'+r.a+'</td><td>'+r.acc+'</td><td class="num">'+f(r.s)+'</td><td></td></tr>'});
+h+='<tr class="tot"><td colspan="6">Итого по реестру: '+n+' платежей</td><td class="num">'+f(tot)+'</td><td></td></tr>';dTable.innerHTML=h})();
+function show(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p.id===t)});scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){show(b.dataset.tab)}});
+</script></body></html>

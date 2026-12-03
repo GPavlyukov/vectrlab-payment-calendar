@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Профиль VPN — подключение по сертификату</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f6f3; font-family: Inter, Roboto, sans-serif; color: #1b302f; display: flex; flex-direction: column; padding: 24px 20px 20px; gap: 14px">
+
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .6px; color: #5d6e64">VECTRLAB · СОГЛАСОВАНИЕ · ШАГ 1 ИЗ 2</span>
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">Подключение к сети предприятия</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #3d4f47">Загрузите профиль VPN — файл .ovpn с сертификатом, который выдал администратор. Отдельное приложение VPN не нужно.</p>
+  </div>
+
+  <button type="button" style="height: 56px; border-radius: 14px; border: 1.5px dashed #9fbfb1; background: #ffffff; color: #145c49; font-family: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3-3 3 3"/></svg>
+    Выбрать файл .ovpn
+  </button>
+
+  <section style="background: #ffffff; border: 1px solid #cfe3d7; border-radius: 14px; padding: 4px 14px; font-size: 13px">
+    <div style="min-height: 46px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eef1ef">
+      <span style="width: 26px; height: 26px; border-radius: 13px; background: #16725b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700" aria-hidden="true">✓</span>
+      <span style="flex: 1; font-size: 14px; font-weight: 600">petrova-tab.ovpn загружен</span>
+    </div>
+    <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Сервер</span><span>vpn.agro.local : 1194 / UDP</span></div>
+    <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Сертификат</span><span>petrova-tab · до 01.12.2027</span></div>
+    <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between"><span style="color: #4f6158">Через VPN</span><span>только сеть 10.10.0.0/16</span></div>
+  </section>
+
+  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Пароль ключа <span style="font-weight: 400; color: #4f6158">только если администратор защитил ключ паролем</span>
+    <input type="password" value="" placeholder="не требуется" style="height: 48px; box-sizing: border-box; border: 1px solid #dbe3de; border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 16px; color: #1b302f; background: #ffffff">
+  </label>
+
+  <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5d6e64">Профиль хранится в защищённом хранилище Android. При первом подключении система один раз спросит разрешение на VPN.</p>
+
+  <a href="Phone_Connect.dc.html" style="height: 52px; border-radius: 12px; background: #16725b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Подключиться</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

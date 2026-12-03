@@ -2,6 +2,7 @@ name: Сборка APK
 on:
   push:
     branches: [main]
+    paths: ['mobile/**', '.github/workflows/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -25,28 +26,29 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            android/openvpn
+            mobile/android/openvpn
             ~/.gradle/caches/build-cache-1
-          key: openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-${{ github.sha }}
+          key: openvpn-8e15005-${{ hashFiles('mobile/android/openvpn-main.gradle.kts') }}-${{ github.sha }}
           restore-keys: |
-            openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-
+            openvpn-8e15005-${{ hashFiles('mobile/android/openvpn-main.gradle.kts') }}-
       - name: Сборка APK (SDK, NDK, OpenVPN, Gradle)
         timeout-minutes: 75
+        working-directory: mobile
         run: ci/build.sh
       - name: Кэш нативной сборки OpenVPN (сохранение, даже при ошибке)
         if: always()
         uses: actions/cache/save@v4
         with:
           path: |
-            android/openvpn
+            mobile/android/openvpn
             ~/.gradle/caches/build-cache-1
-          key: openvpn-8e15005-${{ hashFiles('android/openvpn-main.gradle.kts') }}-${{ github.sha }}
+          key: openvpn-8e15005-${{ hashFiles('mobile/android/openvpn-main.gradle.kts') }}-${{ github.sha }}
       - name: APK и журнал сборки — в ветку builds
         if: always()
         run: |
           mkdir -p out
-          cp build.log out/build.log 2>/dev/null || echo "нет журнала" > out/build.log
-          cp android/app/build/outputs/apk/debug/*.apk out/VectrLab_Soglasovanie.apk 2>/dev/null || true
+          cp mobile/build.log out/build.log 2>/dev/null || echo "нет журнала" > out/build.log
+          cp mobile/android/app/build/outputs/apk/debug/*.apk out/KrasnyMayak.apk 2>/dev/null || true
           echo "${GITHUB_SHA} ${{ job.status }} $(date -u +%FT%TZ)" > out/STATUS
           cd out
           git init -q -b builds

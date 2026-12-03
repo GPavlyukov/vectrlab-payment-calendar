@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Платежный календарь</title><style>
+:root{--ink:#1b302f;--muted:#81908f;--line:#e5eae7;--green:#16725b;--bg:#f4f6f3;--red:#c65c4a;--amber:#b9862d}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select,input{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #dce3de;border-radius:7px;padding:9px 13px;transition:.15s}button:hover{background:#edf4ef;border-color:#9fbbb0}button:disabled{opacity:.4;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#10523f;color:white}.rail{position:fixed;width:215px;inset:0 auto 0 0;background:#183e35;color:#c4d5ca;padding:32px 17px;display:flex;flex-direction:column}.brand{font-size:35px;font-weight:750;color:#e3eddf;padding:0 12px;letter-spacing:-2px}.brand span{font-weight:350}.brand i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b4cd81;margin-left:3px}.rail-label{font-size:9px;letter-spacing:1.4px;margin:47px 12px 15px;color:#87a398}.nav{background:none;border:0;color:#adc5b9;text-align:left;padding:13px 12px;display:flex;gap:10px;margin-bottom:6px;font-size:15px}.nav span{font-size:12px}.nav.active{background:#315449;color:white}.nav:hover{background:#315449}.rail-bottom{margin-top:auto;font-size:11px;padding:18px 12px;border-top:1px solid #3a5a50;line-height:2}.rail-bottom small{color:#87a398}.demo-dot{width:6px;height:6px;display:inline-block;border-radius:50%;background:#b6cd87;margin-right:5px}main{margin-left:215px;padding:0 32px;max-width:2100px}header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.breadcrumb{color:#768681;font-size:12px}.breadcrumb span{margin:0 13px;color:#bdc7c0}.profile{display:flex;gap:24px;align-items:center}.profile b{background:#e2e9dc;border-radius:50%;padding:10px;font-size:11px}.live{font-size:11px;color:#5c7c6e}.heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 25px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:#688975;font-weight:700}h1{font-size:29px;letter-spacing:-.8px;margin:8px 0}p{color:var(--muted);margin:7px 0;font-size:12px}.actions{display:flex;gap:8px}.filters{display:flex;align-items:center;gap:7px;margin-bottom:21px;flex-wrap:wrap}.filters label{color:#849089;font-size:10px;display:flex;flex-direction:column;margin-right:13px;gap:4px}.filters select{background:transparent;border:0;color:var(--ink);padding:0 20px 0 0;max-width:220px;font-size:12px}.filters>button{padding:6px 10px;background:transparent}.filters b{font-size:12px;min-width:145px;text-align:center}.divider{height:28px;border-left:1px solid #dce3dd;margin:0 12px}.filter-end{margin-left:auto;font-size:10px;color:#8c968d}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.metric{border:1px solid var(--line);border-radius:10px;background:white;padding:17px 20px}.metric label{display:block;color:#7c8c83;font-size:11px}.metric strong{font-size:27px;font-weight:600;letter-spacing:-.8px;display:block;margin:10px 0}.metric small{color:#7e9182;font-size:10px}.metric.danger{background:#fcf5ed;border-color:#efdecb}.metric.danger strong{color:#b75c3e}.workspace,.accounts-box,.insights{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}.section-head{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;gap:10px}h2{font-size:14px;margin:0;font-weight:650}h2>span{font-size:10px;background:#eff3ee;color:#778877;padding:3px 7px;margin-left:7px;border-radius:5px}.section-head p{font-size:10px;margin:6px 0 0}.section-head>span{font-size:10px;color:#869389}.legend{display:flex;gap:14px;font-size:10px;color:#829086}.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}.green{background:var(--green)}.amber{background:var(--amber)}.red{background:var(--red)}.calendar-scroll{overflow:auto}#calendar{min-width:990px}.grid-row{display:grid;grid-template-columns:repeat(7,minmax(77px,1fr)) 315px}.grid-row>div{border-top:1px solid var(--line);border-right:1px solid #eef1ed;min-width:0}.date-head{background:#fafbf8;text-align:center;padding:13px 4px;font-size:11px;color:#819087}.date-head b{display:block;font-size:16px;margin:5px;color:#314a3b;font-weight:550}.date-head.weekend{background:#f4f5f0}.date-head.today b{background:#d9e9cf;border-radius:5px;display:inline-block;padding:3px 9px;margin:2px}.request-head{padding:12px 15px;background:#f6f8f4}.search{width:100%;border:1px solid #e0e7dd;border-radius:5px;background:white;padding:7px 9px;font-size:11px}.request-tools{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;color:#89958b}.request-tools select{border:0;background:transparent;font-size:10px;color:#637969}.cash{padding:11px 3px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;background:#f8fbf5}.cash .out{color:#b47d6e;font-size:9px;margin:4px 0}.cash strong{font-size:12px}.cash.negative{background:#fff2ed;color:var(--red)}.cash-label{padding:13px 15px;background:#f8fbf5;font-size:11px}.cash-label small{display:block;color:#8c9c8d;margin-top:5px;font-size:9px}.cell{height:65px;display:flex;align-items:center;justify-content:center;padding:7px;background:#fff;position:relative}.cell.weekend{background:#fafbf8}.cell.dragover{background:#dcebd6;outline:2px inset #72a284}.marker{padding:7px 6px;width:100%;max-width:103px;border:1px solid #d1e6db;background:#edf6ee;color:#246c51;font-size:11px;font-weight:650;cursor:grab;box-shadow:0 1px 2px #183e3506}.marker.pending{color:#a57422;background:#fcf6e8;border-color:#eddfbd}.marker.late{color:#bf5e46;background:#fcf0ea;border-color:#edc7b9}.marker:before{content:'⠿';float:left;opacity:.6}.request{padding:10px 14px;position:relative;cursor:pointer}.request:hover{background:#f5f8f1}.request .title{font-size:11px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.request .sub{font-size:10px;color:#92a08f;display:flex;justify-content:space-between;gap:5px}.request .priority{color:#a57422;font-size:9px;margin-left:5px}.request .priority.critical{color:#be5b47}.calendar-foot{padding:12px 19px;background:#fafbf8;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:9px;color:#8b998d}.bottom{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:20px}.account-row{display:grid;grid-template-columns:35px 1fr auto;align-items:center;gap:10px;padding:13px 20px;border-top:1px solid var(--line)}.bank-icon{border-radius:8px;background:#eff3e8;width:32px;height:32px;display:grid;place-items:center;color:#5b7a53;font-weight:700}.account-row b{font-size:11px;display:block}.account-row small{font-size:9px;color:#93a08f;display:block;margin-top:5px}.account-row .balance{text-align:right;font-size:14px}.insight{border-top:1px solid var(--line);padding:15px 20px;display:flex;gap:12px}.insight>i{font-style:normal;border-radius:7px;background:#faf0df;color:#b68131;min-width:29px;height:29px;display:grid;place-items:center}.insight b{font-size:11px;line-height:1.5}.insight p{font-size:10px;line-height:1.5;margin:4px 0 0}.tag{color:#417c57!important;background:#edf3e6;font-size:8px!important;padding:4px 7px;border-radius:4px}footer{display:flex;align-items:center;font-size:9px;color:#8b998c;gap:20px;padding:23px 0}footer span{margin-left:auto}footer button{border:0;background:none;font-size:9px;padding:0;color:#768772}dialog{border:1px solid #dbe4d8;border-radius:14px;width:490px;padding:25px;box-shadow:0 25px 100px #183e3540;color:var(--ink)}dialog::backdrop{background:#183e3566;backdrop-filter:blur(3px)}.dialog-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.dialog-title button{border:0;padding:4px 8px}form label{display:flex;flex-direction:column;gap:7px;font-size:11px;color:#6a7e6d;margin-bottom:15px}form input,form select{padding:10px;border:1px solid #dce4d8;border-radius:6px;background:white;color:var(--ink);width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#183e35;color:white;padding:14px 24px;border-radius:8px;box-shadow:0 5px 30px #0002;display:none;z-index:99;font-size:12px}.toast.show{display:block}#editWarning{color:#ba683d;font-size:11px}#historyList{max-height:420px;overflow:auto;font-size:12px;line-height:1.7}.history-item{padding:12px 0;border-top:1px solid var(--line)}.history-item small{color:#8a9988;display:block}.empty{padding:30px;color:#8b998c} @media(min-width:1600px){.cell{height:71px}.grid-row{grid-template-columns:repeat(7,minmax(100px,1fr)) 345px}}@media(max-width:1180px){.rail{width:65px;padding:25px 10px}.brand{font-size:28px;padding:0}.brand span,.brand i,.nav span,.rail-label,.rail-bottom{display:none}.nav{font-size:22px;padding:12px}.nav:first-of-type{margin-top:50px}main{margin-left:65px;padding:0 20px}.heading{gap:10px}h1{font-size:25px}.metric{padding:15px}.metric strong{font-size:24px}.legend{gap:8px}}@media(max-width:760px){.rail{display:none}main{margin:0;padding:0 12px}.heading{display:block;margin:22px 0}.actions{margin-top:16px}.metrics{grid-template-columns:1fr 1fr;gap:9px}.metric strong{font-size:23px}.filters{gap:5px}.filter-end{display:none}.divider{display:none}.bottom{grid-template-columns:1fr}.legend{display:none}.calendar-foot span:last-child{display:none}.profile .live{display:none}footer{flex-wrap:wrap;gap:8px}footer span{margin:0}.section-head{padding:15px}.filters label{margin-bottom:12px}dialog{max-width:calc(100% - 24px)} }
+.request-head,.cash-label,.request{position:sticky;right:0;z-index:2;box-shadow:-4px 0 8px #193c3005;border-left:1px solid var(--line)}.request{background:white}.request-head{z-index:3}.request-tools{gap:4px}
+
+/* Compact calendar workspace */
+main{margin-left:0;padding:0 28px;max-width:none}.heading{margin:24px 0 20px}h1{margin-top:0}.plan-heading{padding-bottom:16px}.plan-toolbar{display:flex;align-items:flex-start;gap:22px;padding:17px 20px;background:#fafbf8;border-top:1px solid var(--line);flex-wrap:wrap}.control-label{display:block;font-size:9px;letter-spacing:1.1px;color:#819182;font-weight:650;margin-bottom:9px}.control-line{display:flex;align-items:center;gap:6px}.control-line label{display:flex;align-items:center;gap:6px;color:#8a9788;font-size:10px}.control-line input,.control-line select{border:1px solid #dce3de;border-radius:6px;background:white;padding:8px;color:var(--ink);font-size:11px;height:34px}.control-line button{font-size:11px;padding:8px 10px;height:34px}.position-control{flex:1;min-width:300px}.position-control select{flex:1;min-width:100px;width:230px;max-width:340px}.period-caption{display:block;color:#819182;font-size:10px;margin-top:8px}.history-button{font-size:11px;margin-top:21px;white-space:nowrap}.grid-row{grid-template-columns:repeat(var(--days,7),minmax(88px,1fr)) 315px}.selected-row .cell{background:#f5f9ef}.selected-row .request{background:#eaf2e2;box-shadow:inset 3px 0 #71965d}.selected-row .marker{box-shadow:0 0 0 2px #a9c39a66}.request:focus-visible{outline:2px solid var(--green);outline-offset:-3px}.filters{margin-bottom:20px}.filters label{min-width:200px}#historyDialog{width:590px}#historyDialog .dialog-title{margin-bottom:15px}
+@media(max-width:900px){main{padding:0 16px}.plan-toolbar{gap:15px}.position-control{flex:1}.history-button{margin-top:21px}.period-control{width:100%}.control-line{flex-wrap:wrap}.filters label{min-width:180px}}@media(max-width:560px){main{padding:0 10px}.plan-toolbar{padding:15px}.position-control{min-width:100%;width:100%}.position-control select{width:100%;max-width:none;flex-basis:100%}.history-button{margin-top:0}.control-line input{width:124px}.grid-row{grid-template-columns:repeat(var(--days,7),minmax(88px,1fr)) 260px}.request .sub{font-size:9px}.heading{margin-top:20px}.filters label{min-width:150px}}
+
+.position-details{display:flex;align-items:center;gap:9px;flex-wrap:wrap}#moveBusiness{font-size:10px;color:#a5752d;padding:3px 7px;margin-top:5px;background:#fff8e9;border-color:#eadcc1}#moveBusiness[hidden]{display:none}
+
+/* Дополнения для 1С: черновик плана, модальные окна, уведомления */
+.draft-bar{display:flex;align-items:center;gap:12px;padding:11px 20px;background:#fcf6e8;border-top:1px solid #eddfbd;font-size:11px;color:#8a6a2a;flex-wrap:wrap}.draft-bar b{color:#6d5220;font-weight:650}.draft-bar .grow{flex:1;min-width:10px}.draft-bar button{font-size:11px;padding:7px 11px}.draft-bar[hidden]{display:none}
+.marker{position:relative}.marker.moved{border-style:dashed;border-color:#c9a45a}.marker.moved:after{content:'';position:absolute;top:-4px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--amber);border:2px solid white}.marker.past{cursor:default;opacity:.7}.marker.past:before{content:''}
+.notice{background:#fcf5ed;border:1px solid #efdecb;color:#9a5a3a;border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:11px;line-height:1.6}.notice.error{background:#fff2ed;border-color:#edc7b9;color:#b0503c}.notice[hidden]{display:none}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#183e3566;display:none;align-items:center;justify-content:center;z-index:50}.modal.show{display:flex}.modal-box{background:white;border:1px solid #dbe4d8;border-radius:14px;width:490px;max-width:calc(100% - 24px);padding:25px;box-shadow:0 25px 100px #183e3540;color:var(--ink)}#historyModal .modal-box{width:590px}
+.date-info{font-size:12px;color:var(--ink);line-height:1.7;margin-bottom:16px;padding:12px 14px;background:#fafbf8;border:1px solid var(--line);border-radius:8px}.date-info small{display:block;color:#8a9988}
+.bank-group{border-top:1px solid var(--line)}.bank-head{display:grid;grid-template-columns:35px 1fr auto 18px;align-items:center;gap:10px;padding:13px 20px;cursor:pointer;user-select:none}.bank-head:hover{background:#f5f8f1}.bank-head b{font-size:11px;display:block}.bank-head small{font-size:9px;color:#93a08f;display:block;margin-top:5px}.bank-head .balance{text-align:right;font-size:14px}.bank-head .chevron{color:#8a9788;font-size:12px;transition:transform .15s;text-align:center}.bank-group.open .chevron{transform:rotate(90deg)}.bank-group.open .bank-head{background:#fafbf8}
+.bank-items{display:none;background:#fcfdfb}.bank-group.open .bank-items{display:block}
+.account-row{cursor:pointer;grid-template-columns:35px 1fr auto 18px;padding:11px 20px}.account-row:hover{background:#f5f8f1}.account-row b{font-variant-numeric:tabular-nums;letter-spacing:.2px}.account-row .balance{font-size:13px}.account-row .edit{color:#b0bbb0;font-size:11px;text-align:center}
+.history-group{font-size:9px;letter-spacing:1.2px;color:#819182;font-weight:650;margin:14px 0 4px}
+.date-head span{display:block}
+.control-line input,.control-line select,.control-line button{height:34px;min-height:34px;line-height:16px;margin:0;vertical-align:middle;box-sizing:border-box}
+.control-line select{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding:0 28px 0 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23637969' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center}
+.control-line select::-ms-expand{display:none}
+.control-line input{padding:0 8px}.control-line button{display:inline-flex;align-items:center;justify-content:center;padding:0 11px}
+#periodSize{width:150px}
+.toolbar-actions{display:flex;gap:6px;margin-top:20px;margin-left:auto;flex-wrap:wrap}.toolbar-actions button{height:34px;display:inline-flex;align-items:center;font-size:11px;padding:0 11px;white-space:nowrap}
+.filters{margin-top:0}.metrics{margin-bottom:18px}
+/* Дерево статей ДДС, колонка документов слева */
+.grid-row{grid-template-columns:315px repeat(var(--days,7),minmax(88px,1fr))}
+@media(min-width:1600px){.grid-row{grid-template-columns:345px repeat(var(--days,7),minmax(100px,1fr))}}
+@media(max-width:560px){.grid-row{grid-template-columns:260px repeat(var(--days,7),minmax(88px,1fr))}}
+.request-head,.cash-label,.request,.tree-label{position:sticky;left:0;right:auto;z-index:2;border-left:0!important;border-right:1px solid var(--line)!important;box-shadow:4px 0 8px #193c3008}
+.request-head{z-index:3}
+.tree-label{display:flex;align-items:center;gap:8px;padding:0 14px;cursor:pointer;user-select:none;min-height:44px;background:inherit}
+.tree-label .chev{width:12px;flex:none;color:#7f9184;transition:transform .15s;font-size:13px;text-align:center}.tree-label.open .chev{transform:rotate(90deg)}
+.tree-label .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree-label .cnt{font-size:9px;color:#778877;background:#eff3ee;border-radius:5px;padding:2px 6px;font-weight:500}
+.tree-label .tot{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tree-label.muted{cursor:default;color:#8b998d;font-size:11px;padding-left:30px}
+.tree-row.sec>div{background:#f3f6f0}.tree-row.sec .tree-label{font-size:12px;font-weight:700;letter-spacing:.3px;min-height:46px}
+.tree-row.art>div{background:#fbfcfa}.tree-row.art .tree-label{padding-left:28px;font-size:11px;font-weight:600}
+.tree-row .tree-label:hover{background:#edf4ef}
+.tree-row.in .tot,.sum-cell.in{color:var(--green)}.tree-row.out .tot,.sum-cell.out{color:#b05f4b}
+.sum-cell{display:flex;align-items:center;justify-content:center;font-size:11px;font-variant-numeric:tabular-nums;min-height:44px}.tree-row.sec .sum-cell{font-weight:650}
+.request.lvl2{padding-left:46px}
+.cell{height:56px}
+.marker.income{color:#1f6680;background:#eaf3f7;border-color:#c8dfe9;cursor:pointer}.marker.income:before{content:'+';opacity:.7;float:left}
+.marker.income.unposted{border-style:dashed}
+.legend i.blue{background:#2f86a6}
+.link-button{border:0;background:none;padding:0;font-size:10px;color:#637969;height:auto}.link-button:hover{background:none;color:var(--green)}
+optgroup{font-style:normal;color:#768681}
+#period{display:none}
+.pf-wrap{position:relative}
+.period-field{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px;font-size:11px;min-width:268px;border-radius:6px}
+.period-field b{font-weight:600;font-variant-numeric:tabular-nums}.period-field .pf-l{color:#8a9788;font-size:10px}.period-field svg{margin-left:auto;color:#637969}
+.period-field.active{border-color:var(--green);box-shadow:0 0 0 3px #16725b1f}
+.dp{position:absolute;top:40px;left:0;z-index:40;background:white;border:1px solid #dbe4d8;border-radius:12px;box-shadow:0 18px 60px #183e3533;padding:14px 16px;display:none;width:540px}.dp.show{display:block}
+.dp-head{display:flex;align-items:center;position:absolute;left:12px;right:12px;top:12px;pointer-events:none}.dp-head button{pointer-events:auto;border:0;background:none;font-size:16px;padding:2px 9px;height:28px}.dp-head .grow{flex:1}
+.dp-months{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.dp-month h4{margin:4px 0 10px;text-align:center;font-size:12px;font-weight:650;text-transform:capitalize}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px}
+.dp-grid .wd{font-size:9px;color:#8a9788;text-align:center;padding:4px 0;letter-spacing:.6px}
+.dp-day{height:30px;border:0;background:none;padding:0;font-size:11px;border-radius:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.dp-day:hover{background:#edf4ef}
+.dp-day.off{color:#b8c2bb}.dp-day.out{visibility:hidden}
+.dp-day.today{box-shadow:inset 0 0 0 1px #9fbbb0;border-radius:6px}
+.dp-day.in{background:#e3efe2;color:#1f5a46}
+.dp-day.in.off{color:#93ad9f}
+.dp-day.start,.dp-day.end{background:var(--green)!important;color:white!important;border-radius:6px;font-weight:650}
+.dp-day.start.in-range{border-radius:6px 0 0 6px}.dp-day.end.in-range{border-radius:0 6px 6px 0}
+.dp-foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:11px;color:#6a7e6d}.dp-foot .grow{flex:1}.dp-foot button{height:32px;padding:0 12px;font-size:11px}
+.bridge{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+</style></head><body>
+<main>
+<section class="heading"><div><h1>Платежный календарь</h1></div></section>
+<div id="errors" class="notice error" hidden></div>
+<div id="warnings" class="notice" hidden></div>
+<section class="metrics" id="metrics"></section>
+<div class="filters"><label>Организация <select id="org"><option value="all">Все организации</option></select></label><label>Счет <select id="account"><option value="all">Все счета · RUB</option></select></label></div>
+<section class="workspace"><div class="section-head plan-heading"><div><h2>План движения денежных средств <span id="count"></span></h2></div><div class="legend"><span><i class="blue"></i>Поступление</span><span><i class="green"></i>Согласована</span><span><i class="amber"></i>На согласовании</span><span><i class="red"></i>За сроком</span></div></div>
+<div class="draft-bar" id="draftBar" hidden><span>✎ Черновик плана · <b id="draftCount"></b></span><span id="draftSum"></span><span class="grow"></span><button id="discard">Отменить все</button><button id="apply" class="primary">✓ Применить в 1С</button></div>
+<div class="plan-toolbar"><div class="period-control"><span class="control-label" id="periodLabel">ПЕРИОД</span><div class="control-line"><button id="prev" aria-label="Предыдущий период">‹</button><div class="pf-wrap"><button type="button" id="periodField" class="period-field" aria-haspopup="dialog"><span class="pf-l">С</span><b id="pfFrom"></b><span class="pf-l">по</span><b id="pfTo"></b><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.2"/></svg></button><input type="hidden" id="periodStart"><input type="hidden" id="periodEnd"><div class="dp" id="datePicker" role="dialog" aria-label="Выбор периода"><div class="dp-head"><button type="button" id="dpPrev" aria-label="Предыдущий месяц">‹</button><span class="grow"></span><button type="button" id="dpNext" aria-label="Следующий месяц">›</button></div><div class="dp-months" id="dpMonths"></div><div class="dp-foot"><span id="dpInfo"></span><span class="grow"></span><button type="button" id="dpCancel">Отмена</button><button type="button" id="dpApply" class="primary">Применить</button></div></div></div><button id="next" aria-label="Следующий период">›</button><button id="today">Сегодня</button><select id="periodSize" aria-label="Длительность периода"><option value="week">Неделя</option><option value="2weeks">Две недели</option><option value="month">Месяц</option><option value="custom">Свой период</option></select></div><span id="period" class="period-caption"></span></div><div class="position-control"><span class="control-label">ПЛАТЕЖНАЯ ПОЗИЦИЯ</span><div class="control-line"><select id="positionSelect" aria-label="Платежная позиция"></select><button id="newPosition" class="primary">＋ Добавить</button></div><div class="position-details"><span id="positionSummary" class="period-caption"></span><button id="moveBusiness" hidden>На рабочий день →</button></div></div><div class="toolbar-actions"><button id="undo">↶ Отменить</button><button id="export">≡ Реестр платежей</button><button id="navHistory">↺ История изменений</button></div></div>
+<div class="calendar-scroll"><div id="calendar"></div></div><div class="calendar-foot"><span>↔ Переносите заявки внутри строки · клик по маркеру — карточка позиции · двойной щелчок по строке открывает документ</span><span id="footCalendar">Рабочие дни по производственному календарю · операции выходных учитываются в прогнозе</span></div></section>
+<section class="bottom"><div class="accounts-box"><div class="section-head"><h2>Счета и остатки</h2><span>На начало выбранного периода · нажмите, чтобы задать резерв</span></div><div id="accounts"></div></div><div class="insights"><div class="section-head"><h2>Контроль казначейства</h2><span class="tag">LIVE</span></div><div id="insights"></div></div></section>
+<footer>АГРО / КАЗНАЧЕЙСТВО <span>1С:ERP АПК · переносы применяются к заявкам кнопкой «Применить в 1С»</span><button id="reload">Обновить данные</button></footer>
+</main>
+
+<div class="modal" id="dateModal" role="dialog" aria-modal="true" aria-labelledby="dateTitle"><div class="modal-box"><form id="dateForm"><div class="dialog-title"><h2 id="dateTitle">Платежная позиция</h2><button type="button" id="dateClose">✕</button></div><div class="date-info" id="dateInfo"></div><div class="two"><label id="dateLabel">Дата платежа по плану<input id="dateInput" type="date" required></label><label id="dueLabel">Крайний срок<input id="dueInput" type="date" disabled></label></div><div id="editWarning"></div><div class="dialog-actions"><button type="button" id="dateOpen" style="margin-right:auto">↗ Открыть заявку</button><button type="button" id="dateRevert">Вернуть дату из 1С</button><button type="button" id="dateCancel">Отмена</button><button type="submit" class="primary" id="dateSubmit">В черновик</button></div></form></div></div>
+<div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><div class="modal-box"><div class="dialog-title"><h2 id="historyTitle">История изменений</h2><button id="closeHistory">✕</button></div><div id="historyList"></div></div></div>
+<div class="toast" role="status" id="toast"></div>
+<input type="button" id="bridge1c" class="bridge" value="" tabindex="-1" aria-hidden="true">
+
+<script>
+/* Демо-режим для просмотра шаблона в обычном браузере, без 1С.
+   Имитирует ответы формы обработки на команды страницы. */
+(function () {
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function parse(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+  function iso(v) { return v.getFullYear() + '-' + pad2(v.getMonth() + 1) + '-' + pad2(v.getDate()); }
+  function add(d, n) { var v = parse(d); v.setDate(v.getDate() + n); return iso(v); }
+  function work(d) { var w = parse(d).getDay(); return w !== 0 && w !== 6; }
+  function next(d, dir) { while (!work(d)) d = add(d, dir); return d; }
+  function shift(d, n) { var s = n < 0 ? -1 : 1; d = next(d, s); for (var i = 0; i < Math.abs(n); i++) d = next(add(d, s), s); return d; }
+
+  var today = '2026-11-09';
+  var st = { start: today, days: 5, draft: {}, history: [] };
+  var accounts = [
+    { id: 'sber', name: 'Сбербанк', tail: '40702 ···· 4821', number: '40702810638000004821', org: 'АПК «Зеленые поля»', orgId: 'o1', icon: 'С', opening: 4200000, reserve: 500000, facts: {} },
+    { id: 'rshb', name: 'Россельхозбанк', tail: '40702 ···· 0936', number: '40702810300000000936', org: 'АПК «Зеленые поля»', orgId: 'o1', icon: 'Р', opening: 2850000, reserve: 400000, facts: {} },
+    { id: 'vtb', name: 'ВТБ', tail: '40702 ···· 7510', number: '40702810400000007510', org: 'ООО «АгроСервис»', orgId: 'o2', icon: 'В', opening: 1450000, reserve: 100000, facts: {} },
+    { id: 'sber2', name: 'Сбербанк', tail: '40702 ···· 1177', number: '40702810938000011177', org: 'ООО «АгроСервис»', orgId: 'o2', icon: 'С', opening: 650000, reserve: 0, facts: {} }
+  ];
+  var articles = { a1: 'Оплата поставщикам ТМЦ', a2: 'ГСМ', a3: 'Оплата труда', a4: 'Лизинговые платежи', a5: 'Налоги и сборы', a6: 'Транспортные услуги', a7: 'Поступления от покупателей', a8: 'Прочие поступления' };
+  var incomes = [
+    ['ПБ-000311', 'ООО «ЗерноТрейд»', 'Оплата за зерно по договору 14/26', 1250000, '2026-11-10', 'sber', [['a7', 1250000]], true],
+    ['ПБ-000312', 'АО «МелькомбинатЮг»', 'Реализация продукции', 2400000, '2026-11-12', 'rshb', [['a7', 2400000]], false],
+    ['ПБ-000313', 'КФХ Иванов А.П.', 'Услуги техники · уборка', 700000, '2026-11-13', 'vtb', [['a8', 700000]], false]
+  ].map(function (r, i) {
+    return { id: 'in-' + (311 + i), number: r[0], vendor: r[1], purpose: r[2], amount: r[3], date: r[4], account: r[5], parts: r[6].map(function (x) { return { article: x[0], amount: x[1] }; }), posted: r[7], statusName: r[7] ? 'Проведен' : 'Не проведен' };
+  });
+  var receipts = [];
+  var partsOf = { 'ЗП-000142': [['a1', 1680000]], 'ЗП-000143': [['a2', 2450000]], 'ЗП-000144': [['a3', 3200000]], 'ЗП-000145': [['a4', 980000]], 'ЗП-000146': [['a1', 1250000]], 'ЗП-000147': [['a5', 760000]], 'ЗП-000148': [['a1', 300000], ['a6', 125000]], 'ЗП-000149': [['a6', 640000]] };
+  var payments = [
+    ['ЗП-000142', 'ООО «АгроХим»', 'Удобрения · осенняя обработка', 1680000, '2026-11-09', '2026-11-10', 'rshb', 'Высокий', 'Согласована'],
+    ['ЗП-000143', 'ООО «ТопливоРегион»', 'Дизельное топливо · 40 тонн', 2450000, '2026-11-10', '2026-11-10', 'sber', 'Критический', 'К оплате'],
+    ['ЗП-000144', 'Заработная плата', 'Производственные подразделения', 3200000, '2026-11-11', '2026-11-11', 'sber', 'Критический', 'К оплате'],
+    ['ЗП-000145', 'АО «РоссельхозЛизинг»', 'Лизинг сельхозтехники', 980000, '2026-11-12', '2026-11-11', 'rshb', 'Высокий', 'Согласована'],
+    ['ЗП-000146', 'ООО «Семена Юг»', 'Озимая пшеница · поставка', 1250000, '2026-11-12', '2026-11-13', 'rshb', '', 'Не согласована'],
+    ['ЗП-000147', 'ФНС России', 'Налоги и обязательные платежи', 760000, '2026-11-13', '2026-11-13', 'sber', 'Критический', 'К оплате'],
+    ['ЗП-000148', 'ООО «АгроЗапчасть»', 'Запасные части для комбайнов', 425000, '2026-11-13', '2026-11-16', 'vtb', '', 'Согласована'],
+    ['ЗП-000149', 'ООО «Логистик Юг»', 'Перевозка урожая · ноябрь', 640000, '2026-11-14', '2026-11-16', 'vtb', '', 'Не согласована']
+  ].map(function (r, i) {
+    return { id: 'uuid-' + (142 + i), number: r[0], vendor: r[1], purpose: r[2], amount: r[3], date: r[4], due: r[5], account: r[6], priority: r[7], statusName: r[8], approved: r[8] !== 'Не согласована', posted: true, parts: partsOf[r[0]].map(function (x) { return { article: x[0], amount: x[1] }; }) };
+  });
+
+  function weekends(a, b) { var out = []; for (var d = a; d <= b; d = add(d, 1)) if (!work(d)) out.push(d); return out; }
+  function payload(warnings) {
+    var dates = [], all = [], d = next(st.start, 1);
+    while (dates.length < st.days) { if (work(d)) dates.push(d); d = add(d, 1); }
+    var end = dates[dates.length - 1];
+    for (d = st.start; d <= end; d = add(d, 1)) all.push(d);
+    return {
+      today: today, factDate: st.start < today ? st.start : today,
+      period: { start: st.start, end: end, days: st.days, dates: dates, allDates: all },
+      nonWorking: weekends(add(today, -120), add(end, 120)), calendarFrom: add(today, -120), calendarTo: add(end, 120),
+      calendarSource: 'Демо · Пн–Пт', errors: [], warnings: warnings || [],
+      orgs: [{ id: 'o1', name: 'АПК «Зеленые поля»' }, { id: 'o2', name: 'ООО «АгроСервис»' }],
+      accounts: JSON.parse(JSON.stringify(accounts)), receipts: receipts, incomes: JSON.parse(JSON.stringify(incomes)), articles: articles,
+      payments: JSON.parse(JSON.stringify(payments)), draft: JSON.parse(JSON.stringify(st.draft)), history: st.history
+    };
+  }
+  function reload(w) { setTimeout(function () { window.appLoad(JSON.stringify(payload(w))); }, 30); }
+
+  window.__demoPayload = function () { return payload(['Демо-режим: данные из макета, команды 1С имитируются']); };
+  window.__bridge = function (cmd) {
+    window.__lastCommand = cmd;
+    if (cmd.action === 'period') {
+      if (cmd.mode === 'next') st.start = shift(st.start, st.days);
+      else if (cmd.mode === 'prev') st.start = shift(st.start, -st.days);
+      else if (cmd.mode === 'today') st.start = today;
+      else if (cmd.mode === 'size') st.days = cmd.days;
+      else if (cmd.mode === 'custom') { st.start = next(cmd.from, 1); var n = 0; for (var d = st.start; d <= cmd.to; d = add(d, 1)) if (work(d)) n++; st.days = Math.max(n, 1); }
+      reload();
+    } else if (cmd.action === 'draft') {
+      st.draft = cmd.draft;
+    } else if (cmd.action === 'apply') {
+      Object.keys(cmd.draft).forEach(function (id) {
+        payments.forEach(function (p) { if (p.id === id) { st.history.unshift({ text: p.number + ': перенос с ' + p.date + ' на ' + cmd.draft[id] + ' (применено в 1С)', time: new Date().toLocaleString('ru-RU') }); p.date = cmd.draft[id]; } });
+      });
+      st.draft = {}; reload();
+    } else if (cmd.action === 'discard') {
+      st.draft = {}; reload();
+    } else if (cmd.action === 'reload') {
+      reload();
+    } else {
+      window.appToast('Демо: в 1С здесь выполнится команда «' + cmd.action + '»');
+    }
+  };
+})();
+
+</script>
+<script>
+(function () {
+'use strict';
+
+/* ---------- Утилиты ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var MONTHS_GEN = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
+var MONTHS = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+var WEEKDAYS = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function money(n) { n = Math.round(Number(n) || 0); var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (n < 0 ? '−' : '') + s; }
+function short(n) { n = Number(n) || 0; if (Math.abs(n) >= 1e6) { var v = Math.round(Math.abs(n) / 1e4) / 100; return (n < 0 ? '−' : '') + String(v).replace('.', ',') + ' млн'; } return money(n); }
+function parse(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function iso(v) { return v.getFullYear() + '-' + pad2(v.getMonth() + 1) + '-' + pad2(v.getDate()); }
+function add(d, n) { var v = parse(d); v.setDate(v.getDate() + n); return iso(v); }
+function dateText(d) { if (!d) return ''; var v = parse(d); return v.getDate() + ' ' + MONTHS_GEN[v.getMonth()]; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function keys(o) { return Object.keys(o || {}); }
+function plural(n, one, few, many) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? one : m >= 2 && m <= 4 && (h < 12 || h > 14) ? few : many; }
+
+/* ---------- Состояние ---------- */
+var P = null;               // данные из 1С
+var nonWorking = {};        // нерабочие дни из производственного календаря
+var S = { openBank: undefined, open: { 'sec:in': true, 'sec:out': true }, org: 'all', account: 'all', query: '', statusFilter: 'all', selectedId: null, draft: {}, undo: [] };
+var editingId = null;
+var KIND_TITLE = { 'in': 'Приход', out: 'Расход' };
+
+function isWorkday(d) {
+  if (nonWorking[d]) return false;
+  if (P && P.calendarFrom && d >= P.calendarFrom && d <= P.calendarTo) return true;
+  var w = parse(d).getDay(); return w !== 0 && w !== 6;
+}
+function nearestWorkday(d, dir) { dir = dir || 1; var i = 0; while (!isWorkday(d) && i++ < 60) d = add(d, dir); return d; }
+/* Переносить можно только заявки (расход); документы поступления показываются по своей дате */
+function eff(p) { return p.kind === 'out' ? (S.draft[p.id] || p.date) : p.date; }
+function accountById(id) { for (var i = 0; i < P.accounts.length; i++) if (P.accounts[i].id === id) return P.accounts[i]; return null; }
+function docById(id) { return P.docIndex[id] || null; }
+function paymentById(id) { var d = docById(id); return d && d.kind === 'out' ? d : null; }
+function articleName(id) { return id === 'none' ? 'Без статьи ДДС' : (P.articles[id] || 'Статья ДДС'); }
+function selectedAccounts() { return P.accounts.filter(function (a) { return (S.org === 'all' || a.orgId === S.org) && (S.account === 'all' || a.id === S.account); }); }
+function accountFilter() { var ids = {}; selectedAccounts().forEach(function (a) { ids[a.id] = 1; }); return ids; }
+function selectedDocs(kind) { var ids = accountFilter(); return (kind === 'in' ? P.incomes : P.payments).filter(function (p) { return ids[p.account]; }); }
+function draftIds() { return keys(S.draft).filter(function (id) { var p = paymentById(id); return p && S.draft[id] !== p.date; }); }
+
+/* ---------- Прогноз остатков ----------
+   До сегодняшнего дня — факт из регистра ДенежныеСредстваБезналичные,
+   с сегодняшнего — остаток на начало дня + документы поступления − согласованные заявки (с учетом черновика). */
+function factNet(a, upTo) { var s = 0; keys(a.facts).forEach(function (d) { if (d <= upTo) s += a.facts[d][0] - a.facts[d][1]; }); return s; }
+function todayOpening(a) { return a.opening + factNet(a, add(P.today, -1)); }
+function plannedIn(accIds, from, to) {
+  var s = 0;
+  P.incomes.forEach(function (r) { if (accIds[r.account] && r.date >= from && r.date <= to) s += r.amount; });
+  P.receipts.forEach(function (r) { if (accIds[r.account] && r.date >= from && r.date <= to) s += r.amount; });
+  return s;
+}
+function plannedOut(accIds, from, to) {
+  var s = 0;
+  P.payments.forEach(function (p) { var e = eff(p); if (accIds[p.account] && p.approved && e >= from && e <= to) s += p.amount; });
+  return s;
+}
+function endBalance(a, date) {
+  if (date < P.today) return a.opening + factNet(a, date);
+  var one = {}; one[a.id] = 1;
+  return todayOpening(a) + plannedIn(one, P.today, date) - plannedOut(one, P.today, date);
+}
+function openingAt(a, date) { return date <= P.factDate ? a.opening : endBalance(a, add(date, -1)); }
+function projection() {
+  var acc = selectedAccounts(), ids = accountFilter();
+  return P.period.allDates.map(function (date) {
+    var incoming = 0, out = 0;
+    if (date < P.today) {
+      acc.forEach(function (a) { var f = a.facts[date]; if (f) { incoming += f[0]; out += f[1]; } });
+    } else {
+      incoming = plannedIn(ids, date, date);
+      out = plannedOut(ids, date, date);
+    }
+    var balances = acc.map(function (a) { return { a: a, b: endBalance(a, date) }; });
+    return {
+      date: date, incoming: incoming, out: out, fact: date < P.today,
+      balance: balances.reduce(function (s, x) { return s + x.b; }, 0),
+      gaps: balances.filter(function (x) { return x.b < 0; })
+    };
+  });
+}
+
+/* ---------- Связь с 1С ---------- */
+function send(cmd) {
+  var b = $('bridge1c');
+  b.value = JSON.stringify(cmd);
+  b.setAttribute('data-pending', '1');
+  if (typeof window.__bridge === 'function') { window.__bridge(cmd); return; } // режим превью
+  b.click();
+}
+function sendDraft() { send({ action: 'draft', draft: S.draft }); }
+function sameDraft(a, b) { var ka = keys(a).sort(), kb = keys(b).sort(); if (ka.join() !== kb.join()) return false; for (var i = 0; i < ka.length; i++) if (a[ka[i]] !== b[ka[i]]) return false; return true; }
+
+function normalizeDoc(p, kind) {
+  p.kind = kind;
+  if (kind === 'in') { p.due = p.date; p.approved = true; if (!p.statusName) p.statusName = p.posted ? 'Проведен' : 'Не проведен'; }
+  if (!p.parts || !p.parts.length) p.parts = [{ article: 'none', amount: p.amount }];
+  P.docIndex[p.id] = p;
+}
+
+window.appLoad = function (json) {
+  var p = typeof json === 'string' ? JSON.parse(json) : json;
+  var draft = p.draft || {};
+  if (!sameDraft(draft, S.draft)) S.undo = [];
+  P = p; S.draft = draft;
+  ['accounts', 'orgs', 'payments', 'incomes', 'receipts', 'history', 'errors', 'warnings', 'nonWorking'].forEach(function (k) { if (!P[k]) P[k] = []; });
+  if (!P.articles) P.articles = {};
+  P.docIndex = {};
+  P.payments.forEach(function (d) { normalizeDoc(d, 'out'); });
+  P.incomes.forEach(function (d) { normalizeDoc(d, 'in'); });
+  P.accounts.forEach(function (a) { if (!a.facts) a.facts = {}; });
+  nonWorking = {}; P.nonWorking.forEach(function (d) { nonWorking[d] = 1; });
+  if (S.org !== 'all' && !P.orgs.some(function (o) { return o.id === S.org; })) S.org = 'all';
+  refreshFilterOptions();
+  render();
+};
+
+/* ---------- Черновик и отмена ---------- */
+function checkpoint() { S.undo.push(JSON.stringify(S.draft)); if (S.undo.length > 30) S.undo.shift(); }
+function setPlanDate(id, date) {
+  var p = paymentById(id); if (!p || !date || eff(p) === date) return;
+  if (date < P.today) { toast('Нельзя перенести платеж на прошедшую дату'); return; }
+  checkpoint();
+  if (date === p.date) delete S.draft[id]; else S.draft[id] = date;
+  S.selectedId = id;
+  sendDraft(); render();
+  toast(label(p) + ' → ' + dateText(date) + (date > p.due ? ' · позже крайнего срока' : '') + (isWorkday(date) ? '' : ' · выходной день'));
+}
+function label(p) { return p.number || p.vendor; }
+function revealDoc(p) {
+  if (!p) return;
+  S.open['sec:' + p.kind] = true;
+  p.parts.forEach(function (pt) { S.open['art:' + p.kind + ':' + pt.article] = true; });
+}
+
+/* ---------- Дерево: Приход / Расход → статья ДДС → документы ---------- */
+function buildTree(start, end) {
+  var q = S.query.toLowerCase();
+  function match(p) { return !q || (p.vendor + ' ' + p.number + ' ' + p.purpose + ' ' + p.parts.map(function (x) { return articleName(x.article); }).join(' ')).toLowerCase().indexOf(q) >= 0; }
+  return ['in', 'out'].map(function (kind) {
+    var docs = selectedDocs(kind).filter(function (p) {
+      return match(p) && (kind === 'in' || S.statusFilter === 'all' || (S.statusFilter === 'approved') === !!p.approved);
+    });
+    var groups = {}, order = [], sums = {}, total = 0;
+    docs.forEach(function (p) {
+      var e = eff(p);
+      p.parts.forEach(function (pt) {
+        var g = groups[pt.article];
+        if (!g) { g = groups[pt.article] = { id: pt.article, name: articleName(pt.article), lines: [], sums: {}, total: 0 }; order.push(g); }
+        g.lines.push({ doc: p, amount: pt.amount, key: kind + ':' + p.id + ':' + pt.article });
+        g.sums[e] = (g.sums[e] || 0) + pt.amount; sums[e] = (sums[e] || 0) + pt.amount;
+        if (e >= start && e <= end) { g.total += pt.amount; total += pt.amount; }
+      });
+    });
+    order.sort(function (a, b) { return a.id === 'none' ? 1 : b.id === 'none' ? -1 : a.name.localeCompare(b.name, 'ru'); });
+    order.forEach(function (g) { g.lines.sort(function (a, b) { var x = eff(a.doc), y = eff(b.doc); return x < y ? -1 : x > y ? 1 : b.amount - a.amount; }); });
+    return { kind: kind, key: 'sec:' + kind, title: KIND_TITLE[kind], docs: docs, groups: order, sums: sums, total: total };
+  });
+}
+function isOpen(key) { return !!S.query || !!S.open[key]; }
+
+/* ---------- Отрисовка ---------- */
+function refreshFilterOptions() {
+  $('org').innerHTML = '<option value="all">Все организации</option>' + P.orgs.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.name) + '</option>'; }).join('');
+  $('org').value = S.org;
+  var list = P.accounts.filter(function (a) { return S.org === 'all' || a.orgId === S.org; });
+  if (S.account !== 'all' && !list.some(function (a) { return a.id === S.account; })) S.account = 'all';
+  $('account').innerHTML = '<option value="all">Все счета · RUB</option>' + list.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name + ' · ' + a.tail) + '</option>'; }).join('');
+  $('account').value = S.account;
+}
+
+function render() {
+  if (!P) return;
+  var start = P.period.start, end = P.period.end;
+  var acc = selectedAccounts(), outDocs = selectedDocs('out'), timeline = projection();
+  var proj = timeline.filter(function (d) { return P.period.dates.indexOf(d.date) >= 0; });
+  var opening = acc.reduce(function (s, a) { return s + openingAt(a, start); }, 0);
+  var out = timeline.reduce(function (s, d) { return s + d.out; }, 0);
+  var incoming = timeline.reduce(function (s, d) { return s + d.incoming; }, 0);
+  var min = timeline.length ? Math.min.apply(null, timeline.map(function (d) { return d.balance; })) : 0;
+  var reserve = acc.reduce(function (s, a) { return s + (a.reserve || 0); }, 0);
+
+  $('errors').hidden = !P.errors.length;
+  $('errors').innerHTML = P.errors.length ? '<b>Обработка не смогла прочитать данные ERP.</b> Проверьте имена в функции ИменаМетаданных() модуля объекта:<br>' + P.errors.map(esc).join('<br>') : '';
+  $('warnings').hidden = !P.warnings.length;
+  $('warnings').innerHTML = P.warnings.map(esc).join('<br>');
+
+  $('period').textContent = dateText(start) + ' — ' + dateText(end) + ' ' + parse(end).getFullYear();
+  $('periodStart').value = start; $('periodEnd').value = end;
+  $('pfFrom').textContent = fullDate(start); $('pfTo').textContent = fullDate(end);
+  $('periodSize').value = periodMode();
+
+  var approvedInPeriod = outDocs.filter(function (p) { var e = eff(p); return p.approved && e >= start && e <= end; }).length;
+  $('metrics').innerHTML = [
+    ['Остаток на начало', opening, start < P.today ? 'Факт по выбранным счетам' : 'Прогноз по выбранным счетам', false],
+    ['Платежи за период', out, approvedInPeriod + ' ' + plural(approvedInPeriod, 'согласованная заявка', 'согласованные заявки', 'согласованных заявок'), false],
+    ['Поступления за период', incoming, 'Факт до сегодня, далее документы поступления', false],
+    ['Минимальный остаток', min, min < reserve ? 'Ниже страхового резерва ' + short(reserve) + ' ₽' : reserve ? 'Резерв покрыт' : 'Резерв не задан', min < reserve]
+  ].map(function (m) { return '<div class="metric ' + (m[3] ? 'danger' : '') + '"><label>' + m[0] + '</label><strong>' + short(m[1]) + ' <span style="font-size:17px;font-weight:400">₽</span></strong><small>' + esc(m[2]) + '</small></div>'; }).join('');
+
+  // Черновик
+  var ids = draftIds();
+  $('draftBar').hidden = !ids.length;
+  $('draftCount').textContent = ids.length + ' ' + plural(ids.length, 'перенос', 'переноса', 'переносов');
+  $('draftSum').textContent = ids.length ? 'на ' + short(ids.reduce(function (s, id) { return s + paymentById(id).amount; }, 0)) + ' ₽ · документы ERP пока не изменены' : '';
+  $('undo').disabled = !S.undo.length;
+
+  // Дерево документов
+  var tree = buildTree(start, end);
+  var visibleDocs = tree[0].docs.concat(tree[1].docs);
+  $('count').textContent = visibleDocs.length;
+  if (!visibleDocs.some(function (p) { return p.id === S.selectedId; })) S.selectedId = tree[1].docs.length ? tree[1].docs[0].id : visibleDocs.length ? visibleDocs[0].id : null;
+  $('positionSelect').innerHTML = visibleDocs.length ? tree.map(function (sec) {
+    return sec.docs.length ? '<optgroup label="' + sec.title + '">' + sec.docs.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.number + ' · ' + p.vendor) + '</option>'; }).join('') + '</optgroup>' : '';
+  }).join('') : '<option value="">Нет документов</option>';
+  $('positionSelect').value = S.selectedId || '';
+  var sel = S.selectedId ? docById(S.selectedId) : null;
+  if (sel) {
+    var a0 = accountById(sel.account);
+    $('positionSummary').textContent = (sel.kind === 'in' ? 'Поступление · ' : '') + money(sel.amount) + ' ₽ · ' + dateText(eff(sel)) + (S.draft[sel.id] ? ' (в 1С: ' + dateText(sel.date) + ')' : '') + (isWorkday(eff(sel)) ? '' : ' · выходной день') + ' · ' + (a0 ? a0.name : '') + ' · ' + sel.statusName;
+  } else $('positionSummary').textContent = 'Измените отбор или добавьте заявку';
+  $('moveBusiness').hidden = !sel || sel.kind !== 'out' || isWorkday(eff(sel)) || eff(sel) < P.today;
+
+  var cal = $('calendar');
+  cal.style.setProperty('--days', proj.length);
+  cal.style.minWidth = (proj.length * 88 + 315) + 'px';
+  var artKeys = []; tree.forEach(function (sec) { sec.groups.forEach(function (g) { artKeys.push('art:' + sec.kind + ':' + g.id); }); });
+  var allOpen = artKeys.length && artKeys.every(function (k) { return S.open[k]; }) && S.open['sec:in'] && S.open['sec:out'];
+
+  var html = '<div class="grid-row"><div class="request-head"><input class="search" id="search" placeholder="Поиск по документам, контрагентам, статьям" aria-label="Поиск" value="' + esc(S.query) + '"><div class="request-tools"><button type="button" id="toggleAll" class="link-button">' + (allOpen ? '⊟ Свернуть всё' : '⊞ Развернуть всё') + '</button><select id="statusFilter" aria-label="Статус заявок"><option value="all">Все статусы</option><option value="approved">Согласованные</option><option value="pending">На согласовании</option></select></div></div>' + proj.map(function (d) {
+    var dt = parse(d.date);
+    return '<div class="date-head ' + (d.date === P.today ? 'today' : '') + '"><span>' + WEEKDAYS[dt.getDay()] + '</span><b>' + dt.getDate() + '</b><span>' + MONTHS[dt.getMonth()] + '</span></div>';
+  }).join('') + '</div>';
+
+  html += '<div class="grid-row"><div class="cash-label">Остаток на конец дня<small>Факт до сегодня, далее прогноз · ₽</small></div>' + proj.map(function (d) {
+    return '<div class="cash ' + (d.balance < 0 ? 'negative' : '') + '" title="' + (d.fact ? 'Факт' : 'Прогноз') + ': поступления ' + money(d.incoming) + ' ₽; платежи ' + money(d.out) + ' ₽"><span>+ ' + short(d.incoming) + '</span><div class="out">− ' + short(d.out) + '</div><strong>' + short(d.balance) + '</strong></div>';
+  }).join('') + '</div>';
+
+  function sumCells(sums, kind) {
+    return proj.map(function (d) { var v = sums[d.date]; return '<div class="sum-cell ' + kind + '">' + (v ? (kind === 'in' ? '+ ' : '− ') + short(v) : '') + '</div>'; }).join('');
+  }
+  function treeLabel(key, cls, name, count, total, kind, hint) {
+    var open = isOpen(key);
+    return '<div class="tree-label ' + cls + (open ? ' open' : '') + '" data-toggle="' + esc(key) + '" role="button" tabindex="0" aria-expanded="' + open + '" title="' + esc(hint || name) + '"><span class="chev">›</span><span class="name">' + esc(name) + '</span><span class="cnt">' + count + '</span><span class="tot">' + (total ? (kind === 'in' ? '+ ' : '− ') + short(total) : '') + '</span></div>';
+  }
+  function lineRow(ln, kind) {
+    var p = ln.doc, e = eff(p), moved = kind === 'out' && !!S.draft[p.id] && S.draft[p.id] !== p.date, past = e < P.today, a = accountById(p.account);
+    var movable = kind === 'out' && !past;
+    var cls = 'marker' + (kind === 'in' ? ' income' + (p.posted ? '' : ' unposted') : (p.approved ? '' : ' pending') + (e > p.due ? ' late' : '') + (moved ? ' moved' : '')) + (past ? ' past' : '');
+    var split = p.parts.length > 1 ? ' · документ ' + money(p.amount) + ' ₽, часть по статье ' + money(ln.amount) + ' ₽' : '';
+    var tip = p.vendor + ' · ' + money(ln.amount) + ' ₽' + split + (moved ? ' · в 1С: ' + dateText(p.date) : '') + (movable ? '. Перетащите в другую дату или нажмите.' : '. Нажмите, чтобы открыть позицию.');
+    var right = !isWorkday(e) ? '⚠ ' + dateText(e) + ' · выходной' : (e < start || e > end) ? '↗ ' + dateText(e) : (a ? a.name : '');
+    var pr = p.priority ? '<span class="priority ' + (/крит/i.test(p.priority) ? 'critical' : '') + '" title="' + esc(p.priority) + '">' + (/крит/i.test(p.priority) ? '●' : /высок/i.test(p.priority) ? '↑' : '') + '</span>' : '';
+    var sub = esc(p.number) + (kind === 'out' ? ' · до ' + dateText(p.due) : ' · ' + esc(p.statusName));
+    return '<div class="grid-row ' + (p.id === S.selectedId ? 'selected-row' : '') + '"><div class="request lvl2" title="' + esc(p.purpose + ' · ' + money(p.amount) + ' ₽ · ' + p.statusName) + '" data-edit="' + esc(p.id) + '" role="button" tabindex="0" aria-pressed="' + (p.id === S.selectedId) + '"><div class="title">' + esc(p.vendor || '—') + pr + '</div><div class="sub"><span>' + sub + '</span><span>' + esc(right) + '</span></div></div>' + proj.map(function (d) {
+      return '<div class="cell" data-row="' + esc(ln.key) + '" data-date="' + d.date + '">' + (e === d.date ? '<button class="' + cls + '" draggable="' + movable + '" data-id="' + esc(p.id) + '" data-row="' + esc(ln.key) + '" aria-label="' + esc(p.vendor + ', ' + money(ln.amount) + ' рублей, ' + dateText(e)) + '" title="' + esc(tip) + '">' + short(ln.amount) + '</button>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  tree.forEach(function (sec) {
+    html += '<div class="grid-row tree-row sec ' + sec.kind + '">' + treeLabel(sec.key, 'lvl0', sec.title, sec.docs.length, sec.total, sec.kind, sec.title + ' за период: ' + money(sec.total) + ' ₽') + sumCells(sec.sums, sec.kind) + '</div>';
+    if (!isOpen(sec.key)) return;
+    if (!sec.groups.length) { html += '<div class="grid-row tree-row empty-row"><div class="tree-label lvl1 muted">' + (sec.kind === 'in' ? 'Нет документов поступления' : 'Нет заявок') + ' по отбору</div>' + proj.map(function () { return '<div class="sum-cell"></div>'; }).join('') + '</div>'; return; }
+    sec.groups.forEach(function (g) {
+      var key = 'art:' + sec.kind + ':' + g.id;
+      var docCount = {}; g.lines.forEach(function (ln) { docCount[ln.doc.id] = 1; });
+      html += '<div class="grid-row tree-row art ' + sec.kind + '">' + treeLabel(key, 'lvl1', g.name, keys(docCount).length, g.total, sec.kind, g.name + ' · за период ' + money(g.total) + ' ₽') + sumCells(g.sums, sec.kind) + '</div>';
+      if (isOpen(key)) g.lines.forEach(function (ln) { html += lineRow(ln, sec.kind); });
+    });
+  });
+  if (P.errors.length) html += '<div class="empty">Нет данных.</div>';
+  cal.innerHTML = html;
+  $('statusFilter').value = S.statusFilter;
+
+  // Счета, сгруппированные по банкам; раскрыта может быть только одна группа
+  var banks = [], byBank = {};
+  acc.forEach(function (a) { if (!byBank[a.name]) { byBank[a.name] = { name: a.name, icon: a.icon, items: [] }; banks.push(byBank[a.name]); } byBank[a.name].items.push(a); });
+  if (S.openBank !== null && !byBank[S.openBank]) S.openBank = undefined;
+  if (S.openBank === undefined && banks.length) S.openBank = banks[0].name;
+  $('accounts').innerHTML = banks.length ? banks.map(function (g) {
+    var total = 0, res = 0;
+    var items = g.items.map(function (a) {
+      var b = openingAt(a, start); total += b; res += a.reserve || 0;
+      return '<div class="account-row" data-account="' + esc(a.id) + '" title="Нажмите, чтобы задать страховой резерв"><div></div><div><b>' + esc(a.number || a.tail) + '</b><small>' + esc(a.org) + '</small></div><div class="balance" style="color:' + (b < 0 ? 'var(--red)' : 'inherit') + '">' + money(b) + ' ₽<small>Резерв ' + money(a.reserve || 0) + ' ₽</small></div><div class="edit">✎</div></div>';
+    }).join('');
+    var n = g.items.length;
+    return '<div class="bank-group' + (S.openBank === g.name ? ' open' : '') + '"><div class="bank-head" data-bank="' + esc(g.name) + '" role="button" tabindex="0" aria-expanded="' + (S.openBank === g.name) + '"><div class="bank-icon">' + esc(g.icon) + '</div><div><b>' + esc(g.name) + ' <span style="color:#a5afa0;font-weight:400">/ RUB</span></b><small>' + n + ' ' + plural(n, 'счет', 'счета', 'счетов') + '</small></div><div class="balance" style="color:' + (total < 0 ? 'var(--red)' : 'inherit') + '">' + money(total) + ' ₽<small>Резерв ' + money(res) + ' ₽</small></div><div class="chevron">›</div></div><div class="bank-items">' + items + '</div></div>';
+  }).join('') : '<div class="empty">Нет счетов в рублях по выбранному отбору.</div>';
+
+  // Контроль казначейства
+  var gap = null; for (var i = 0; i < timeline.length; i++) if (timeline[i].gaps.length) { gap = timeline[i]; break; }
+  var late = outDocs.filter(function (p) { return eff(p) > p.due; });
+  var pending = outDocs.filter(function (p) { var e = eff(p); return !p.approved && e >= start && e <= end; });
+  var below = null; for (var j = 0; j < timeline.length; j++) if (timeline[j].balance < reserve) { below = timeline[j]; break; }
+  var cards = [
+    gap ? ['!', 'Дефицит на счете · ' + dateText(gap.date), gap.gaps.map(function (x) { return x.a.name + ': ' + money(x.b) + ' ₽'; }).join('; ') + '. Перенесите платеж или пополните счет.']
+        : ['✓', 'Счета обеспечены средствами', 'По согласованным заявкам отрицательных остатков в этом периоде нет.'],
+    late.length ? ['↗', late.length + ' ' + plural(late.length, 'платеж позже крайнего срока', 'платежа позже крайнего срока', 'платежей позже крайнего срока'), late.map(function (p) { return p.vendor; }).join(', ') + '. Проверьте плановую дату.']
+                : ['✓', 'Сроки платежей соблюдены', 'Плановые даты не превышают крайние сроки заявок.'],
+    pending.length ? ['◷', 'Ожидают согласования · ' + short(pending.reduce(function (s, p) { return s + p.amount; }, 0)) + ' ₽', 'Эти заявки видны в сетке, но не уменьшают прогноз. Согласование — в документе заявки.']
+                   : ['◷', 'Страховой резерв · ' + short(reserve) + ' ₽', reserve ? (below ? 'С ' + dateText(below.date) + ' общий остаток ниже резерва.' : 'Общий остаток покрывает установленный резерв.') : 'Задайте резерв, нажав на счет в блоке «Счета и остатки».']
+  ];
+  $('insights').innerHTML = cards.map(function (c) { return '<div class="insight"><i>' + c[0] + '</i><div><b>' + esc(c[1]) + '</b><p>' + esc(c[2]) + '</p></div></div>'; }).join('');
+
+  bindCalendar(artKeys, allOpen);
+}
+
+/* ---------- События сетки ---------- */
+function bindCalendar(artKeys, allOpen) {
+  $('search').oninput = function (e) { var pos = e.target.selectionStart; S.query = e.target.value; render(); var s = $('search'); s.focus(); s.setSelectionRange(pos, pos); };
+  $('statusFilter').onchange = function (e) { S.statusFilter = e.target.value; render(); };
+  $('toggleAll').onclick = function () {
+    var v = !allOpen; S.open['sec:in'] = S.open['sec:out'] = true;
+    artKeys.forEach(function (k) { S.open[k] = v; }); render();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'), function (el) {
+    var toggle = function () { var k = el.getAttribute('data-toggle'); S.open[k] = !isOpen(k); if (S.query && !S.open[k]) { S.query = ''; } render(); };
+    el.onclick = toggle;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'), function (el) {
+    el.onclick = function () { S.selectedId = el.getAttribute('data-edit'); render(); };
+    el.ondblclick = function () { var p = docById(el.getAttribute('data-edit')); if (p) send({ action: 'open', id: p.id, kind: p.kind }); };
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDateEditor(el.getAttribute('data-edit')); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.marker'), function (el) {
+    el.onclick = function () { openDateEditor(el.getAttribute('data-id')); };
+    el.ondragstart = function (e) {
+      if (el.getAttribute('draggable') !== 'true') { e.preventDefault(); return; }
+      e.dataTransfer.setData('text/plain', el.getAttribute('data-row')); e.dataTransfer.effectAllowed = 'move';
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.cell'), function (el) {
+    el.ondragover = function (e) { e.preventDefault(); el.classList.add('dragover'); };
+    el.ondragleave = function () { el.classList.remove('dragover'); };
+    el.ondrop = function (e) {
+      e.preventDefault(); el.classList.remove('dragover');
+      var rowKey = e.dataTransfer.getData('text/plain'), id = rowKey.split(':')[1];
+      if (!paymentById(id)) return;
+      if (el.getAttribute('data-row') !== rowKey) { toast('Переносите платеж в пределах строки своей заявки'); return; }
+      setPlanDate(id, el.getAttribute('data-date'));
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bank]'), function (el) {
+    var toggle = function () { var b = el.getAttribute('data-bank'); S.openBank = S.openBank === b ? null : b; render(); };
+    el.onclick = toggle;
+    el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-account]'), function (el) {
+    el.onclick = function () { var a = accountById(el.getAttribute('data-account')); if (a) send({ action: 'reserve', account: a.id, name: a.name + ' ' + a.tail, value: a.reserve || 0 }); };
+  });
+}
+
+/* ---------- Окно платежной позиции ---------- */
+function openDateEditor(id) {
+  var p = docById(id); if (!p) return;
+  editingId = id; S.selectedId = id; render();
+  var a = accountById(p.account), isIn = p.kind === 'in';
+  $('dateTitle').textContent = (p.number || 'Документ') + (isIn ? ' · Поступление ДС' : ' · Платежная позиция');
+  var parts = p.parts.map(function (pt) { return articleName(pt.article) + (p.parts.length > 1 ? ' — ' + money(pt.amount) + ' ₽' : ''); }).join('; ');
+  $('dateInfo').innerHTML = '<b>' + esc(p.vendor) + '</b> · ' + money(p.amount) + ' ₽<small>' + esc(p.purpose) + '</small><small>Статья ДДС: ' + esc(parts) + '</small><small>' + esc((a ? a.name + ' ' + a.tail + ' · ' : '') + p.statusName + (isIn ? '' : ' · дата в 1С: ' + dateText(p.date))) + '</small>';
+  $('dateLabel').firstChild.nodeValue = isIn ? 'Дата документа' : 'Дата платежа по плану';
+  $('dueLabel').style.visibility = isIn ? 'hidden' : 'visible';
+  $('dateInput').value = eff(p); $('dateInput').min = isIn ? '' : P.today; $('dateInput').disabled = isIn; $('dueInput').value = p.due;
+  $('dateSubmit').hidden = isIn;
+  $('dateRevert').hidden = isIn || !S.draft[id];
+  $('dateOpen').textContent = isIn ? '↗ Открыть документ' : '↗ Открыть заявку';
+  updateDateWarning();
+  $('dateModal').classList.add('show'); if (!isIn) $('dateInput').focus();
+}
+function updateDateWarning() {
+  var p = docById(editingId), d = $('dateInput').value; if (!p) return;
+  if (p.kind === 'in') { $('editWarning').textContent = 'Документ поступления показывается по своей дате; изменить ее можно в самом документе.'; return; }
+  $('editWarning').textContent = [d && d < P.today ? 'Дата в прошлом недоступна.' : '', d > p.due ? 'Плановая дата позже крайнего срока.' : '', d && !isWorkday(d) ? 'Дата платежа приходится на выходной.' : ''].filter(Boolean).join(' ');
+}
+function closeModal(id) { $(id).classList.remove('show'); }
+
+/* ---------- Статические элементы ---------- */
+$('dateInput').onchange = $('dateInput').oninput = updateDateWarning;
+$('dateForm').onsubmit = function (e) { e.preventDefault(); var d = $('dateInput').value; if (!d) return; closeModal('dateModal'); setPlanDate(editingId, d); };
+$('dateRevert').onclick = function () { var p = paymentById(editingId); closeModal('dateModal'); if (p) setPlanDate(p.id, p.date); };
+$('dateClose').onclick = $('dateCancel').onclick = function () { closeModal('dateModal'); };
+$('closeHistory').onclick = function () { closeModal('historyModal'); };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal('dateModal'); closeModal('historyModal'); closePicker(); } });
+
+$('undo').onclick = function () { if (!S.undo.length) return; S.draft = JSON.parse(S.undo.pop()); sendDraft(); render(); toast('Последнее изменение черновика отменено'); };
+$('apply').onclick = function () { send({ action: 'apply', draft: S.draft }); };
+$('discard').onclick = function () { send({ action: 'discard' }); };
+$('export').onclick = function () { send({ action: 'export' }); };
+$('newPosition').onclick = function () { send({ action: 'new' }); };
+$('dateOpen').onclick = function () { closeModal('dateModal'); var p = docById(editingId); if (p) send({ action: 'open', id: p.id, kind: p.kind }); };
+$('positionSelect').onchange = function (e) { S.selectedId = e.target.value; revealDoc(docById(S.selectedId)); render(); };
+$('moveBusiness').onclick = function () { var p = paymentById(S.selectedId); if (p) setPlanDate(p.id, nearestWorkday(eff(p), 1)); };
+$('reload').onclick = function () { send({ action: 'reload' }); };
+
+$('prev').onclick = function () { if (periodMode() === 'month') sendMonth(-1); else send({ action: 'period', mode: 'prev' }); };
+$('next').onclick = function () { if (periodMode() === 'month') sendMonth(1); else send({ action: 'period', mode: 'next' }); };
+$('today').onclick = function () { send({ action: 'period', mode: 'today' }); };
+$('periodSize').onchange = function (e) {
+  var v = e.target.value;
+  if (v === 'week') send({ action: 'period', mode: 'size', days: 5 });
+  else if (v === '2weeks') send({ action: 'period', mode: 'size', days: 10 });
+  else if (v === 'month') sendMonth(0);
+  else { setTimeout(openPicker, 0); }
+};
+/* Период «Месяц»: с первого по последний календарный день месяца, в котором начинается текущий период */
+function monthBounds(d, shift) { var v = parse(d); var f = new Date(v.getFullYear(), v.getMonth() + shift, 1, 12), l = new Date(v.getFullYear(), v.getMonth() + shift + 1, 0, 12); return [iso(f), iso(l)]; }
+function sendMonth(shift) { var b = monthBounds(P.period.start, shift); send({ action: 'period', mode: 'custom', from: b[0], to: b[1], quiet: true }); }
+function periodMode() {
+  if (!P) return 'week';
+  var b = monthBounds(P.period.start, 0);
+  if (P.period.start === nearestWorkday(b[0], 1) && P.period.end === nearestWorkday(b[1], -1)) return 'month';
+  return P.period.days === 5 ? 'week' : P.period.days === 10 ? '2weeks' : 'custom';
+}
+/* ---------- Выбор периода по календарю ---------- */
+var DP = { from: null, to: null, hover: null, month: null };
+var MONTHS_NOM = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+function firstOfMonth(d) { var v = parse(d); return iso(new Date(v.getFullYear(), v.getMonth(), 1, 12)); }
+function addMonths(d, n) { var v = parse(d); return iso(new Date(v.getFullYear(), v.getMonth() + n, 1, 12)); }
+function fullDate(d) { return dateText(d) + ' ' + parse(d).getFullYear(); }
+function workdaysBetween(a, b) { var n = 0; for (var d = a; d <= b; d = add(d, 1)) if (isWorkday(d)) n++; return n; }
+function renderPicker() {
+  $('dpMonths').innerHTML = [0, 1].map(function (k) {
+    var m0 = addMonths(DP.month, k), v = parse(m0), y = v.getFullYear(), mo = v.getMonth();
+    var lead = (v.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), cells = '';
+    for (var i = 0; i < lead; i++) cells += '<span class="dp-day out"></span>';
+    for (var dn = 1; dn <= days; dn++) {
+      var d = iso(new Date(y, mo, dn, 12));
+      cells += '<button type="button" class="dp-day' + (isWorkday(d) ? '' : ' off') + (d === P.today ? ' today' : '') + '" data-day="' + d + '">' + dn + '</button>';
+    }
+    return '<div class="dp-month"><h4>' + MONTHS_NOM[mo] + ' ' + y + '</h4><div class="dp-grid">' + ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'].map(function (w) { return '<div class="wd">' + w + '</div>'; }).join('') + cells + '</div></div>';
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (el) {
+    el.onclick = function (e) {
+      e.stopPropagation(); var d = el.getAttribute('data-day');
+      if (!DP.from || DP.to) { DP.from = d; DP.to = null; DP.hover = null; }
+      else if (d < DP.from) { DP.to = DP.from; DP.from = d; }
+      else DP.to = d;
+      paintRange();
+    };
+    el.onmouseenter = function () { if (DP.from && !DP.to) { DP.hover = el.getAttribute('data-day'); paintRange(); } };
+  });
+  paintRange();
+}
+/* Подсветка диапазона без перестроения сетки */
+function paintRange() {
+  var lo = DP.from, hi = DP.to || (DP.from && DP.hover ? DP.hover : DP.from);
+  if (lo && hi && hi < lo) { var t = lo; lo = hi; hi = t; }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-day]'), function (el) {
+    var d = el.getAttribute('data-day');
+    var inR = lo && hi && d >= lo && d <= hi;
+    el.classList.toggle('in', !!inR);
+    el.classList.toggle('start', d === lo);
+    el.classList.toggle('end', d === hi);
+    el.classList.toggle('in-range', !!(lo && hi && lo !== hi && (d === lo || d === hi)));
+  });
+  var n = DP.from && DP.to ? workdaysBetween(DP.from, DP.to) : 0;
+  $('dpInfo').textContent = !DP.from ? 'Выберите дату начала' : !DP.to ? 'Начало: ' + fullDate(DP.from) + ' · выберите дату окончания' : fullDate(DP.from) + ' — ' + fullDate(DP.to) + ' · ' + n + ' ' + plural(n, 'рабочий день', 'рабочих дня', 'рабочих дней');
+  $('dpApply').disabled = !(DP.from && DP.to);
+}
+function openPicker() {
+  DP.from = P.period.start; DP.to = P.period.end; DP.hover = null; DP.month = firstOfMonth(P.period.start);
+  renderPicker(); $('datePicker').classList.add('show'); $('periodField').classList.add('active');
+}
+function closePicker() { $('datePicker').classList.remove('show'); $('periodField').classList.remove('active'); }
+$('periodField').onclick = function (e) { e.stopPropagation(); if ($('datePicker').classList.contains('show')) closePicker(); else openPicker(); };
+$('datePicker').onclick = function (e) { e.stopPropagation(); };
+document.addEventListener('click', closePicker);
+$('dpPrev').onclick = function () { DP.month = addMonths(DP.month, -1); renderPicker(); };
+$('dpNext').onclick = function () { DP.month = addMonths(DP.month, 1); renderPicker(); };
+$('dpCancel').onclick = closePicker;
+$('dpApply').onclick = function () {
+  if (!DP.from || !DP.to) return;
+  var length = Math.round((parse(DP.to) - parse(DP.from)) / 86400000) + 1;
+  if (length > 90) { toast('Выберите период не длиннее 90 календарных дней'); return; }
+  closePicker(); send({ action: 'period', mode: 'custom', from: DP.from, to: DP.to });
+};
+
+$('org').onchange = function () { S.org = $('org').value; refreshFilterOptions(); render(); };
+$('account').onchange = function () { S.account = $('account').value; render(); };
+
+$('navHistory').onclick = function () {
+  var ids = draftIds();
+  var draftHtml = ids.length ? '<div class="history-group">В ЧЕРНОВИКЕ · НЕ ПРИМЕНЕНО</div>' + ids.map(function (id) { var p = paymentById(id); return '<div class="history-item">' + esc(label(p) + ' · ' + p.vendor + ': ' + dateText(p.date) + ' → ' + dateText(S.draft[id])) + '<small>' + money(p.amount) + ' ₽</small></div>'; }).join('') : '';
+  var histHtml = P.history.length ? '<div class="history-group">ПРИМЕНЕНО В 1С</div>' + P.history.map(function (h) { return '<div class="history-item">' + esc(h.text) + '<small>' + esc(h.time) + '</small></div>'; }).join('') : '';
+  $('historyList').innerHTML = draftHtml + histHtml || '<p>Изменений пока нет. Перенесите платеж — он попадет в черновик плана.</p>';
+  $('historyModal').classList.add('show');
+};
+
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4500); }
+window.appToast = toast;
+
+/* ---------- Старт: данные подставляет 1С ---------- */
+var initial = /*__PAYLOAD__*/null;
+if (!initial && typeof window.__demoPayload === 'function') initial = window.__demoPayload();
+if (initial) window.appLoad(initial);
+})();
+</script></body></html>

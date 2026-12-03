@@ -3,5 +3,10 @@ build/
 local.properties
 *.iml
 .idea/
-android/openvpn/
-dist/
+mobile/android/openvpn/
+mobile/dist/
+mobile/build.log
+docs/src/out/
+node_modules/
+__pycache__/
+1c/tools/qr-check/qr_py.py

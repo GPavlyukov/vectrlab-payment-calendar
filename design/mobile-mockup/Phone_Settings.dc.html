@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Настройки приложения</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4f6f3; font-family: Inter, Roboto, sans-serif; color: #1b302f; display: flex; flex-direction: column">
+
+  <header style="background: #ffffff; padding: 18px 20px 14px; border-bottom: 1px solid #e5eae7">
+    <span style="font-size: 11px; font-weight: 600; letter-spacing: .6px; color: #5d6e64">VECTRLAB · СОГЛАСОВАНИЕ</span>
+    <h1 style="margin: 2px 0 0; font-size: 21px; font-weight: 700">Настройки</h1>
+  </header>
+
+  <main style="flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+
+    <section style="background: #ffffff; border: 1px solid #e5eae7; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px">
+      <span style="width: 44px; height: 44px; border-radius: 22px; background: #e7f2ec; color: #145c49; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">ПЕ</span>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 700">Петрова Е. А.</span>
+        <span style="font-size: 12px; color: #4f6158">Согласующий реестров платежей</span>
+      </div>
+    </section>
+
+    <section aria-label="Подключение" style="background: #ffffff; border: 1px solid #e5eae7; border-radius: 14px; padding: 4px 14px; font-size: 13px">
+      <h2 style="margin: 8px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #5d6e64">ПОДКЛЮЧЕНИЕ</h2>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Сервис</span><span>erp.local/erp/hs/vlpay</span></div>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Проверка реестров</span><span>20 с на экране · 60 с в фоне</span></div>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between"><span style="color: #4f6158">VPN</span><span style="color: #145c49; font-weight: 600">встроенный · подключен</span></div>
+    </section>
+
+    <section aria-label="Устройство" style="background: #ffffff; border: 1px solid #e5eae7; border-radius: 14px; padding: 4px 14px; font-size: 13px">
+      <h2 style="margin: 8px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #5d6e64">УСТРОЙСТВО</h2>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Модель</span><span>Samsung Galaxy Tab · Android 14</span></div>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eef1ef"><span style="color: #4f6158">Ночная пауза</span><span>21:00–07:00</span></div>
+      <div style="min-height: 38px; display: flex; align-items: center; justify-content: space-between"><span style="color: #4f6158">Версия приложения</span><span>1.0.0</span></div>
+    </section>
+
+    <a href="Main.dc.html" style="height: 48px; border-radius: 12px; border: 1px solid #b9d8c7; background: #ffffff; color: #145c49; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Проверить связь</a>
+    <a href="Phone_Connect.dc.html" style="height: 48px; border-radius: 12px; border: 1px solid #efd5ce; background: #ffffff; color: #9a3f2e; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Отключить устройство</a>
+    <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5d6e64">Для повторного подключения понадобится новый QR-код.</p>
+  </main>
+
+  <nav aria-label="Разделы" style="background: #ffffff; border-top: 1px solid #e5eae7; display: flex; padding: 6px 12px 10px">
+    <a href="Main.dc.html" style="flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #5d6e64; font-size: 12px; font-weight: 500">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Реестры
+    </a>
+    <a href="Phone_Settings.dc.html" style="flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #16725b; font-size: 12px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+      Настройки
+    </a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

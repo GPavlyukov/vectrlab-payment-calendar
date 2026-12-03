@@ -1,0 +1,474 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Реестр платежей</title>
+<style>
+:root{--ink:#1b302f;--muted:#81908f;--line:#e5eae7;--green:#16725b;--bg:#f4f6f3;--red:#c65c4a;--amber:#b9862d;--violet:#6a5bb0}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:#1b302f;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;background:#fff;color:#1b302f;border:1px solid #dce3de;border-radius:7px;padding:9px 13px;margin-left:8px}
+button:hover{background:#edf4ef;border-color:#9fbbb0}button:disabled{opacity:.4;cursor:default;background:#fff}
+.primary{background:#16725b;color:#fff;border-color:#16725b}.primary:hover{background:#10523f;color:#fff}.primary:disabled{background:#16725b}
+a{color:#16725b;text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+.page{background:#fff;margin:14px;border:1px solid var(--line);border-radius:10px}
+.row-flex{display:flex;align-items:center}
+.grow{flex:1}
+.doc-head{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 24px 14px}
+.doc-head h1{font-size:21px;letter-spacing:-.4px;margin:0 0 9px;font-weight:650}
+.pill{display:inline-block;font-size:10px;font-weight:600;padding:4px 9px;border-radius:20px;vertical-align:middle;margin-left:8px}
+.pill.amber{background:#fcf3e1;color:#9c6d1c}.pill.green{background:#e4f1e8;color:#16725b}.pill.violet{background:#eeebf8;color:#5a4ca0}.pill.red{background:#fbebe6;color:#b4523d}.pill.grey{background:#eff2ef;color:#6c7d72}
+.pill.flat{margin:0;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;font-size:11px;color:#7a8a80}.meta div{margin:0 26px 4px 0}.meta b{display:block;color:#1b302f;font-size:12px;font-weight:600;margin-top:3px}
+.steps{display:flex;align-items:center;font-size:10px;color:#93a097;white-space:nowrap;margin-left:16px}.steps span{padding:5px 9px;border-radius:6px;background:#f3f6f2}.steps span.done{background:#e4f1e8;color:#16725b}.steps span.cur{background:#16725b;color:#fff;font-weight:600}.steps span.bad{background:#c65c4a;color:#fff;font-weight:600}.steps i{font-style:normal;color:#c2ccc5;margin:0 5px}
+.task{margin:0 24px 14px;border:1px solid #ecefe9;background:#fafbf8;border-radius:9px;padding:11px 14px;font-size:12px}.task small{color:#8a978c}.task a{margin-left:6px}
+.cards{display:flex;padding:0 24px 14px}
+.card{flex:1;border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin-right:12px;min-width:0}.card:last-child{margin-right:0}
+.card label{font-size:11px;color:#7c8c83}.card strong{display:block;font-size:21px;font-weight:600;letter-spacing:-.4px;margin:7px 0 4px;white-space:nowrap}.card small{font-size:10px;color:#7e9182}
+.card.ok strong{color:#16725b}.card.bad strong{color:#b75c3e}.card.warn{background:#fcf5ed;border-color:#efdecb}
+.accs{margin:0 24px 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.acc{display:flex;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:12px}.acc:first-child{border-top:0;background:#fafbf8;font-size:9px;letter-spacing:1px;color:#819182;font-weight:650;text-transform:uppercase}
+.acc div{flex:1;text-align:right;white-space:nowrap}.acc div:first-child{flex:1.6;text-align:left}.acc div:last-child{flex:1.2;padding-left:18px}.acc small{display:block;color:#93a08f;font-size:10px;margin-top:2px}.acc .neg{color:#b4523d}
+.bar{height:6px;border-radius:3px;background:#edf1ec;overflow:hidden}.bar i{display:block;height:100%;background:#16725b}.bar i.low{background:#c65c4a}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#819182;font-weight:650;text-align:left;padding:10px 12px;background:#fafbf8;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid #eef1ed;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr.grp td{background:#f6f8f4;font-weight:600;font-size:11px;padding:8px 12px}
+tr.rej td{background:#fdf6f3}tr.rej .who b,tr.rej .num b{text-decoration:line-through;color:#a98d85}
+.who b{display:block;font-size:12px}.who small,.sub{display:block;color:#92a08f;font-size:10px;margin-top:3px}
+.who a b{color:#1b302f;white-space:nowrap}
+.prio{font-size:9px;padding:2px 6px;border-radius:4px;background:#fcf3e1;color:#a57422;margin-left:4px}
+.seg{display:inline-flex;border:1px solid #dce3de;border-radius:8px;overflow:hidden;white-space:nowrap}
+.seg button{border:0;border-radius:0;padding:6px 10px;font-size:11px;background:#fff;color:#6b7d71;margin:0}
+.seg button+button{border-left:1px solid #dce3de}
+.seg button.ok.on{background:#16725b;color:#fff}.seg button.no.on{background:#c65c4a;color:#fff}
+.why{margin-top:7px;width:100%;border:1px solid #efd6cc;border-radius:6px;padding:6px 8px;font-size:11px;background:#fff;color:#8b4a3a}
+.decision{font-size:11px;font-weight:600}.decision.ok{color:#16725b}.decision.no{color:#b4523d}.decision.rev{color:#8a6d2b}
+tr.rev td{background:#fbf8f0}tr.rev .who b,tr.rev .num b{color:#a59a80}
+.revoke{display:inline-block;margin-top:6px;font-size:10px;padding:3px 9px;border-radius:6px;border:1px solid #e3d7b8;background:#fff;color:#8a6d2b;cursor:pointer}.revoke:hover{background:#fbf6e8}.revoke[disabled]{opacity:.5;cursor:default}
+.modal.small{max-width:520px}.revbody{padding:6px 24px 4px}.revbody p{font-size:12px;color:#4c5e55;margin:0 0 10px}.revbody textarea{width:100%;box-sizing:border-box;min-height:80px;border:1px solid #dce3de;border-radius:8px;padding:8px 10px;font:inherit;font-size:12px}
+.foot{display:flex;align-items:center;padding:14px 24px;border-top:1px solid var(--line);background:#fafbf8;border-radius:0 0 10px 10px}
+.foot .sum{font-size:12px;color:#6c7d72}.foot .sum b{color:#1b302f;font-size:15px}
+.comment{padding:0 24px 14px}.comment label{display:block;font-size:9px;letter-spacing:1px;color:#819182;font-weight:650;margin:16px 0 7px;text-transform:uppercase}.comment textarea{width:100%;height:54px;border:1px solid #dce4d8;border-radius:7px;padding:8px 10px;resize:vertical}
+.decided{margin:14px 24px 0;padding:10px 14px;border-radius:9px;background:#f3f8f4;font-size:12px}.decided.bad{background:#fdf2ee}
+.pp{font-size:11px}.pp a{font-weight:600}.pp .wait{color:#92a08f}
+.empty{padding:40px;text-align:center;color:#7e9182}
+/* окно платёжек */
+.shade{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(24,62,53,.35);display:none;z-index:50;overflow:auto;padding:30px 20px}
+.shade.show{display:block}
+.modal{background:#fff;border-radius:14px;max-width:1180px;margin:0 auto;box-shadow:0 25px 80px rgba(24,62,53,.25);overflow:hidden}
+.mh{display:flex;align-items:center;padding:20px 24px 4px}.mh h2{margin:0;font-size:17px;flex:1}.mh button{border:0;font-size:16px;margin:0}
+.mnote{padding:0 24px 12px;color:#6f8276;font-size:11px}
+.purpose{font-size:10px;color:#6c7d72;line-height:1.45;max-width:330px}
+.opts{display:flex;padding:16px 24px}
+.opt{flex:1;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:12px;margin-right:16px}.opt:last-child{margin-right:0}.opt h4{margin:0 0 8px;font-size:9px;letter-spacing:1px;color:#819182;text-transform:uppercase}
+.radio{display:flex;align-items:flex-start;padding:6px 0}.radio input{accent-color:#16725b;margin:2px 9px 0 0}.radio small{display:block;color:#8a978c;font-size:10px;margin-top:2px}.radio.dis{color:#a6b0a9}
+.info{font-size:11px;color:#6c7d72;padding:5px 0}
+.exists td{color:#9aa69d}
+.chk{width:15px;height:15px;accent-color:#16725b;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#183e35;color:#fff;padding:12px 20px;border-radius:9px;font-size:12px;display:none;z-index:90;max-width:80%}
+.toast.show{display:block}
+.bridge{position:absolute;left:-1000px;top:-1000px;width:1px;height:1px;opacity:0}
+</style></head><body>
+<input type="button" id="bridge1c" class="bridge" value="" tabindex="-1" aria-hidden="true">
+<div class="page" id="page"><div class="empty">Загрузка реестра…</div></div>
+
+<div class="shade" id="payShade"><div class="modal">
+<div class="mh"><h2 id="payTitle">Платёжные поручения</h2><button type="button" id="payClose" aria-label="Закрыть">✕</button></div>
+<div class="mnote">Одна заявка — одно платёжное поручение («Списание безналичных ДС»). Реквизиты заполняются стандартным заполнением ERP на основании заявки; дата — дата платежа по плану (не раньше сегодня), счёт — из заявки.</div>
+<table id="payTable"></table>
+<div class="opts">
+<div class="opt"><h4>Документы</h4>
+<div class="info">✎ Записываются без проведения — проводятся после загрузки выписки или вручную.</div>
+<div class="info">⤺ Заявки с уже созданной платёжкой пропускаются.</div>
+<div class="info">☑ Когда платёжки созданы по всем утверждённым заявкам, реестр получает статус «Платёжки созданы».</div></div>
+<div class="opt"><h4>Отправка в банк</h4>
+<label class="radio"><input type="radio" name="ch" value="file" id="chFile" checked><span><b>Файл для клиент-банка</b><small>После создания откроется стандартный «Обмен с банком»</small></span></label>
+<label class="radio" id="chDirectWrap"><input type="radio" name="ch" value="direct" id="chDirect"><span><b>1С:ДиректБанк</b><small id="chDirectNote"></small></span></label>
+<label class="radio"><input type="checkbox" class="chk" id="openExchange" checked style="margin:2px 9px 0 0"><span>Открыть «Обмен с банком» после создания</span></label></div>
+</div>
+<div class="foot"><span class="sum" id="paySum"></span><span class="grow"></span><button type="button" id="payCancel">Отмена</button><button type="button" class="primary" id="payCreate">Создать платёжные поручения</button></div>
+</div></div>
+<div class="shade" id="revShade"><div class="modal small">
+<div class="mh"><h2 id="revTitle">Отозвать заявку из реестра</h2><button type="button" id="revClose" aria-label="Закрыть">✕</button></div>
+<div class="revbody"><p id="revInfo"></p><textarea id="revReason" placeholder="Причина отзыва — будет записана в реестр"></textarea></div>
+<div class="foot"><span class="grow"></span><button type="button" id="revCancel">Отмена</button><button type="button" class="primary" id="revOk">Отозвать</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Демо-данные реестра для превью в браузере (в 1С не используется)
+(function () {
+  var rows = [
+    { id: 'z142', number: 'ЕР00-000142', part: '', date: '2026-11-30', vendor: 'ООО «АгроХим»', purpose: 'Оплата за удобрения по счету №1187 от 20.11.2026 Сумма 1680000-00 руб. В т.ч. НДС (22%) 302950-82 руб.', priority: 'Высокий', article: 'Оплата поставщикам ТМЦ', accountId: 'a1', account: 'Россельхозбанк ··0936', amount: 1680000 },
+    { id: 'z151', number: 'ЕР00-000160', part: '№151/2', date: '2026-11-30', vendor: 'ООО «ТехноСнаб»', purpose: 'Оплата за наконечники и шкаф по счету №54953793 от 05.11.2026 Сумма 206610-73 руб. В т.ч. НДС (22%) 37257-68 руб.', priority: '', article: 'Оплата поставщикам ТМЦ', accountId: 'a2', account: 'Сбербанк ··4411', amount: 206610.73 },
+    { id: 'z145', number: 'ЕР00-000145', part: '', date: '2026-12-01', vendor: 'АО «РоссельхозЛизинг»', purpose: 'Лизинговый платеж по договору 77/24, декабрь 2026', priority: 'Высокий', article: 'Лизинговые платежи', accountId: 'a1', account: 'Россельхозбанк ··0936', amount: 980000 },
+    { id: 'z148', number: 'ЕР00-000148', part: '', date: '2026-12-01', vendor: 'ИП Смирнов А. В.', purpose: 'Дизельное топливо, ноябрь', priority: '', article: 'ГСМ', accountId: 'a1', account: 'Россельхозбанк ··0936', amount: 450000 },
+    { id: 'z150', number: 'ЕР00-000150', part: '', date: '2026-12-02', vendor: 'ООО «Агротранс»', purpose: 'Перевозка зерна, договор 17/26', priority: '', article: 'Транспортные услуги', accountId: 'a2', account: 'Сбербанк ··4411', amount: 760000 },
+    { id: 'z153', number: 'ЕР00-000153', part: '', date: '2026-12-03', vendor: 'УФК по Липецкой обл. (ФНС)', purpose: 'Единый налоговый платёж. Без налога (НДС)', priority: 'Высокий', article: 'Налоги и сборы', accountId: 'a2', account: 'Сбербанк ··4411', amount: 760000 },
+    { id: 'z155', number: 'ЕР00-000155', part: '', date: '2026-12-04', vendor: 'ООО «СтройДвор»', purpose: 'Ремонт кровли склада №2', priority: '', article: 'Ремонт зданий', accountId: 'a1', account: 'Россельхозбанк ··0936', amount: 1250000 }
+  ];
+  rows.forEach(function (r) { r.decision = ''; r.why = ''; r.status = 'Согласована'; r.statusName = 'Согласована'; r.pp = null; r.ppDate = r.date; });
+  var st = {
+    id: 'r12', title: 'Реестр платежей № VL00-000012 от 29.11.2026', status: 'НаСогласовании', statusName: 'На согласовании',
+    org: 'АПК «Зеленые поля»', periodFrom: '2026-11-30', periodTo: '2026-12-04', author: 'Казначей Иванова', approver: 'Фин. директор Петров',
+    comment: 'Прошу согласовать платежи на следующую неделю. Лизинг — крайний срок 1 декабря.', created: '29.11.2026, 10:42',
+    decisionComment: '', decisionDate: '', currency: '₽', today: '2026-11-29',
+    task: { id: 't1', author: 'Казначей Иванова', date: '29.11.2026, 10:42', deadline: '29.11.2026 23:59', done: false },
+    canApprove: true, canPay: false, canRevoke: true, direct: { available: false, note: 'Будет доступно после настройки 1С:ДиректБанк для счетов организации' },
+    rows: rows
+  };
+  function accounts() {
+    var bal = { a1: 5400000, a2: 2300000 }, map = {}, list = [];
+    st.rows.forEach(function (r) {
+      var a = map[r.accountId]; if (!a) { a = map[r.accountId] = { id: r.accountId, title: r.account, balance: bal[r.accountId], total: 0, after: 0 }; list.push(a); }
+      if (r.decision !== 'no' && r.decision !== 'rev') a.total += r.amount;
+    });
+    list.forEach(function (a) { a.after = a.balance - a.total; });
+    return list;
+  }
+  function payload() { st.accounts = accounts(); return JSON.parse(JSON.stringify(st)); }
+  window.__demoRegister = payload;
+  var ppNo = 1201;
+  window.__bridge = function (cmd) {
+    setTimeout(function () {
+      if (cmd.action === 'decide') {
+        var ok = 0, no = 0;
+        cmd.rows.forEach(function (d) { st.rows.forEach(function (r) { if (r.id === d.id) { r.decision = d.v; r.why = d.why; r.status = d.v === 'ok' ? 'КОплате' : 'НеСогласована'; r.statusName = d.v === 'ok' ? 'К оплате' : 'Не согласована'; if (d.v === 'ok') ok++; else no++; } }); });
+        st.status = no === 0 ? 'Утвержден' : ok === 0 ? 'Возвращен' : 'УтвержденЧастично';
+        st.statusName = no === 0 ? 'Утвержден' : ok === 0 ? 'Возвращен' : 'Утвержден частично';
+        st.decisionComment = cmd.comment; st.decisionDate = '29.11.2026, 15:10'; st.canApprove = false; st.canPay = ok > 0;
+        window.appLoad(payload()); window.appToast('Демо: решение отправлено, задача выполнена');
+      } else if (cmd.action === 'revoke') {
+        st.rows.forEach(function (r) { if (r.id === cmd.id) { r.decision = 'rev'; r.why = cmd.reason + ' (Казначей Иванова, 29.11.2026 16:05)'; r.status = 'Согласована'; r.statusName = 'Согласована'; } });
+        var act = st.rows.filter(function (r) { return r.decision === 'ok'; });
+        if (!act.length) { st.status = 'Возвращен'; st.statusName = 'Возвращен'; } else if (act.every(function (r) { return r.pp; })) { st.status = 'ПлатежкиСозданы'; st.statusName = 'Платёжки созданы'; } else { st.status = 'УтвержденЧастично'; st.statusName = 'Утвержден частично'; }
+        window.appLoad(payload()); window.appToast('Демо: заявка отозвана из реестра');
+      } else if (cmd.action === 'createPayments') {
+        var n = 0;
+        st.rows.forEach(function (r) { if (cmd.ids.indexOf(r.id) >= 0 && !r.pp) { r.pp = { id: 'pp' + ppNo, title: 'ПП №' + (ppNo++) + ' от ' + r.ppDate.slice(8, 10) + '.' + r.ppDate.slice(5, 7), posted: false }; n++; } });
+        if (st.rows.every(function (r) { return r.decision !== 'ok' || r.pp; })) { st.status = 'ПлатежкиСозданы'; st.statusName = 'Платёжки созданы'; }
+        window.appLoad(payload()); window.appToast('Демо: создано платёжных поручений — ' + n + (cmd.openExchange ? '; открыт «Обмен с банком»' : ''));
+      } else {
+        window.appToast('Демо: команда «' + cmd.action + '»' + (cmd.kind ? ' (' + cmd.kind + ')' : ''));
+      }
+    }, 120);
+  };
+})();
+
+</script>
+<script>
+(function () {
+'use strict';
+var D = null, DEC = {}, PAYSEL = {};
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function money(x) {
+  x = Math.round((+x || 0) * 100) / 100;
+  var neg = x < 0; x = Math.abs(x);
+  var int = Math.floor(x), kop = Math.round((x - int) * 100);
+  var s = String(int).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (neg ? '− ' : '') + s + (kop ? ',' + (kop < 10 ? '0' : '') + kop : '');
+}
+function short(x) {
+  var a = Math.abs(x);
+  if (a >= 1e6) return (Math.round(x / 1e4) / 100).toString().replace('.', ',') + ' млн';
+  if (a >= 1e4) return Math.round(x / 1e3) + ' тыс.';
+  return money(x);
+}
+var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+var MON_SHORT = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.', 'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
+var DOW = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+function pd(s) { var p = String(s || '').split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function dayTitle(s) { var d = pd(s); return DOW[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+function dShort(s) { if (!s) return ''; var d = pd(s); return d.getDate() + ' ' + MON_SHORT[d.getMonth()]; }
+function dFull(s) { if (!s) return ''; var d = pd(s); return (d.getDate() < 10 ? '0' : '') + d.getDate() + '.' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '.' + d.getFullYear(); }
+function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : (m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c); }
+function cur() { return D.currency || '₽'; }
+
+function send(cmd) {
+  var b = $('bridge1c');
+  b.value = JSON.stringify(cmd);
+  b.setAttribute('data-pending', '1');
+  if (typeof window.__bridge === 'function') { window.__bridge(cmd); return; }
+  b.click();
+}
+function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(function () { el.classList.remove('show'); }, 4500); }
+window.appToast = toast;
+
+var STATUS_PILL = { НаСогласовании: 'amber', Утвержден: 'green', УтвержденЧастично: 'green', Возвращен: 'red', ПлатежкиСозданы: 'violet', Оплачен: 'green' };
+function stepsHtml() {
+  var st = D.status, order = ['НаСогласовании', 'Утвержден', 'ПлатежкиСозданы', 'Оплачен'];
+  var pos = st === 'УтвержденЧастично' ? 1 : st === 'Возвращен' ? 1 : order.indexOf(st);
+  var names = ['На согласовании', st === 'Возвращен' ? 'Возвращен' : 'Утвержден', 'Платёжки созданы', 'Оплачен'];
+  return '<div class="steps">' + names.map(function (n, i) {
+    var cls = i < pos ? 'done' : i === pos ? (st === 'Возвращен' ? 'bad' : 'cur') : '';
+    return (i ? '<i>›</i>' : '') + '<span class="' + cls + '">' + n + '</span>';
+  }).join('') + '</div>';
+}
+function decisionOf(r) { return D.canApprove ? (DEC[r.id] ? DEC[r.id].v : '') : r.decision; }
+function sumRows(rows) { var s = 0; rows.forEach(function (r) { s += r.amount; }); return s; }
+function byDecision(v) { return D.rows.filter(function (r) { return decisionOf(r) === v; }); }
+
+function render() {
+  if (!D) return;
+  var approve = D.canApprove, rows = D.rows;
+  var h = '<div class="doc-head"><div><h1>' + esc(D.title) + ' <span class="pill ' + (STATUS_PILL[D.status] || 'grey') + '">' + esc(D.statusName) + '</span></h1>' +
+    '<div class="meta"><div>Организация<b>' + esc(D.org) + '</b></div><div>Период оплаты<b>' + dShort(D.periodFrom) + (D.periodTo !== D.periodFrom ? ' — ' + dShort(D.periodTo) : '') + ' ' + pd(D.periodTo).getFullYear() + '</b></div>' +
+    '<div>Составил<b>' + esc(D.author) + '</b></div><div>Согласующий<b>' + esc(D.approver) + '</b></div>' +
+    (D.decisionDate ? '<div>Решение<b>' + esc(D.decisionDate) + '</b></div>' : '') + '</div></div>' + stepsHtml() + '</div>';
+
+  if (D.comment || D.task) {
+    h += '<div class="task">✉ <b>' + esc(D.author) + '</b> · ' + esc(D.created) + (D.comment ? ' — «' + esc(D.comment) + '»' : '') +
+      (D.task && D.task.deadline ? ' <small>· задача до ' + esc(D.task.deadline) + '</small>' : '') +
+      (D.task ? '<a data-open="task" data-id="' + esc(D.task.id) + '">открыть задачу</a>' : '') + '</div>';
+  }
+  if (!approve && D.decisionDate) {
+    var nNo = byDecision('no').length, nRev = byDecision('rev').length;
+    h += '<div class="decided' + (nNo ? ' bad' : '') + '">Решение согласующего ' + esc(D.decisionDate) + ': утверждено ' + (byDecision('ok').length + nRev) + ' из ' + rows.length +
+      (nNo ? ', отклонено ' + nNo : '') + (nRev ? ', позже отозвано ' + nRev : '') + (D.decisionComment ? ' · «' + esc(D.decisionComment) + '»' : '') + '</div>';
+  }
+
+  // карточки
+  var ok = byDecision('ok'), no = byDecision('no'), und = rows.length - ok.length - no.length;
+  var minAcc = null; D.accounts.forEach(function (a) { if (!minAcc || a.after < minAcc.after) minAcc = a; });
+  h += '<div class="cards" style="margin-top:' + (!approve && D.decisionDate ? '14px' : '0') + '">';
+  if (approve) {
+    h += card('', 'К оплате по реестру', short(sumRows(rows)) + ' ' + cur(), rows.length + ' ' + plural(rows.length, 'заявка', 'заявки', 'заявок') + ' · ' + D.accounts.length + ' ' + plural(D.accounts.length, 'счёт', 'счёта', 'счетов'));
+    h += card('ok', 'Утверждено', short(sumRows(ok)) + ' ' + cur(), ok.length + ' → статус «К оплате»');
+    h += card('bad', 'Отклонено', short(sumRows(no)) + ' ' + cur(), no.length + ' → «Не согласована», вернётся в календарь');
+  } else {
+    var withPp = ok.filter(function (r) { return r.pp; }).length;
+    h += card('ok', 'Утверждено → «К оплате»', money(sumRows(ok)) + ' ' + cur(), ok.length + ' ' + plural(ok.length, 'заявка', 'заявки', 'заявок'));
+    h += card('bad', 'Отклонено → «Не согласована»', money(sumRows(no)) + ' ' + cur(), no.length ? no.length + ' ' + plural(no.length, 'заявка вернулась', 'заявки вернулись', 'заявок вернулись') + ' в календарь' : 'нет');
+    h += card('', 'Платёжные поручения', withPp + ' из ' + ok.length, withPp === ok.length && ok.length ? 'созданы по всем утверждённым' : 'созданы не по всем');
+  }
+  if (minAcc) h += card(minAcc.after < 0 ? 'warn' : '', 'Минимальный остаток после оплат', short(minAcc.after) + ' ' + cur(), esc(minAcc.title) + ' · без прочих платежей периода');
+  h += '</div>';
+
+  // счета
+  if (D.accounts.length) {
+    h += '<div class="accs"><div class="acc"><div>Счёт списания</div><div>Остаток ' + (D.periodFrom > D.today ? 'сейчас' : 'на ' + dShort(D.periodFrom)) + '</div><div>По реестру</div><div>Остаток после</div><div>Загрузка счёта</div></div>';
+    D.accounts.forEach(function (a) {
+      var load = a.balance > 0 ? Math.min(100, Math.round(a.total / a.balance * 100)) : 100;
+      h += '<div class="acc"><div><b>' + esc(a.title) + '</b></div><div>' + money(a.balance) + '</div><div>− ' + money(a.total) + '</div><div class="' + (a.after < 0 ? 'neg' : '') + '">' + money(a.after) + '</div><div><div class="bar"><i class="' + (load > 70 ? 'low' : '') + '" style="width:' + load + '%"></i></div></div></div>';
+    });
+    h += '</div>';
+  }
+
+  // таблица
+  h += '<table><tr><th>Заявка</th><th>Контрагент / назначение</th>' + (approve ? '<th>Статья ДДС</th>' : '') + '<th>Счёт списания</th><th class="num">Сумма, ' + esc(cur()) + '</th><th>Решение</th>' + (approve ? '' : '<th>Статус заявки</th><th>Платёжное поручение</th>') + '</tr>';
+  var last = '';
+  rows.forEach(function (r) {
+    if (r.date !== last) {
+      last = r.date;
+      var same = rows.filter(function (x) { return x.date === r.date; });
+      h += '<tr class="grp"><td colspan="' + (approve ? 4 : 3) + '">' + dayTitle(r.date) + ' · ' + same.length + ' ' + plural(same.length, 'платёж', 'платежа', 'платежей') + '</td><td class="num">' + money(sumRows(same)) + '</td><td colspan="' + (approve ? 1 : 3) + '"></td></tr>';
+    }
+    var v = decisionOf(r);
+    h += '<tr class="' + (v === 'no' ? 'rej' : v === 'rev' ? 'rev' : '') + '"><td class="who"><a data-open="out" data-id="' + esc(r.id) + '"><b>' + esc(r.number) + '</b></a><small>' + esc(r.part || '') + '</small></td>' +
+      '<td class="who"><b>' + esc(r.vendor) + '</b><small>' + esc(r.purpose) + '</small></td>' +
+      (approve ? '<td>' + esc(r.article) + (r.priority ? '<span class="prio">' + esc(r.priority) + '</span>' : '') + '</td>' : '') +
+      '<td>' + esc(r.account) + '</td><td class="num"><b>' + money(r.amount) + '</b></td>';
+    if (approve) {
+      h += '<td style="width:260px"><span class="seg"><button type="button" class="ok' + (v === 'ok' ? ' on' : '') + '" data-dec="ok" data-id="' + esc(r.id) + '">✓ Утвердить</button><button type="button" class="no' + (v === 'no' ? ' on' : '') + '" data-dec="no" data-id="' + esc(r.id) + '">✕ Отклонить</button></span>' +
+        (v === 'no' ? '<input class="why" data-why="' + esc(r.id) + '" placeholder="Причина отклонения" value="' + esc(DEC[r.id].why || '') + '">' : '') + '</td></tr>';
+    } else {
+      var revBtn = D.canRevoke && v === 'ok' ? '<br><button type="button" class="revoke" data-revoke="' + esc(r.id) + '"' + (r.pp ? ' disabled title="Сначала пометьте платёжное поручение на удаление"' : ' title="Вернуть заявку в календарь для исправления"') + '>↩ Отозвать</button>' : '';
+      h += '<td>' + (v === 'ok' ? '<span class="decision ok">✓ Утверждено</span>' + revBtn : v === 'rev' ? '<span class="decision rev">↩ Отозвано</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : v === 'no' ? '<span class="decision no">✕ Отклонено</span>' + (r.why ? '<span class="sub">' + esc(r.why) + '</span>' : '') : '<span class="sub">нет решения</span>') + '</td>' +
+        '<td><span class="pill flat ' + (r.status === 'КОплате' ? 'violet' : 'grey') + '">' + esc(r.statusName) + '</span></td>' +
+        '<td class="pp">' + (r.pp ? '<a data-open="pp" data-id="' + esc(r.pp.id) + '">' + esc(r.pp.title) + '</a>' + (r.pp.posted ? '<span class="sub">проведено</span>' : '<span class="sub">записано</span>') : (v === 'ok' ? '<span class="wait">—</span>' : '')) + '</td></tr>';
+    }
+  });
+  h += '</table>';
+
+  if (approve) h += '<div class="comment"><label>Комментарий к решению</label><textarea id="decComment" placeholder="Будет записан в реестр и в задачу"></textarea></div>';
+
+  // подвал
+  var tools = '<button type="button" data-cmd="print">⎙ Печать</button><button type="button" data-cmd="pdf">⬇ PDF</button><button type="button" data-cmd="email">✉ Письмо с PDF</button>';
+  if (approve) {
+    h += '<div class="foot"><span class="sum">Утверждено <b>' + ok.length + '</b> · отклонено <b>' + no.length + '</b>' + (und ? ' · без решения <b>' + und + '</b>' : '') + '</span><span class="grow"></span>' + tools +
+      '<button type="button" id="allOk">✓ Утвердить все</button><button type="button" class="primary" id="sendDecision"' + (und ? ' disabled title="Примите решение по каждой заявке"' : '') + '>Отправить решение</button></div>';
+  } else {
+    var pending = payRows().filter(function (r) { return !r.pp; }).length;
+    h += '<div class="foot"><span class="sum">Утверждено <b>' + ok.length + '</b> ' + plural(ok.length, 'заявка', 'заявки', 'заявок') + ' на <b>' + money(sumRows(ok)) + ' ' + esc(cur()) + '</b></span><span class="grow"></span>' + tools +
+      '<button type="button" data-cmd="reload">↻ Обновить</button>' +
+      (D.canPay && pending ? '<button type="button" class="primary" id="makePay">Сформировать платёжные поручения (' + pending + ')</button>' : '') + '</div>';
+  }
+  var keepComment = $('decComment') ? $('decComment').value : '';
+  $('page').innerHTML = h;
+  if ($('decComment')) $('decComment').value = keepComment;
+  bind();
+}
+function card(cls, label, value, sub) { return '<div class="card ' + cls + '"><label>' + label + '</label><strong>' + value + '</strong><small>' + sub + '</small></div>'; }
+
+function bind() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-dec]'), function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-id'), v = b.getAttribute('data-dec'), d = DEC[id] || { v: '', why: '' };
+      d.v = d.v === v ? '' : v; DEC[id] = d; render();
+      if (d.v === 'no') { var inp = document.querySelector('[data-why="' + id + '"]'); if (inp) inp.focus(); }
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-why]'), function (inp) {
+    inp.oninput = function () { DEC[inp.getAttribute('data-why')].why = inp.value; };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (a) {
+    a.onclick = function (e) { e.preventDefault(); send({ action: 'open', kind: a.getAttribute('data-open'), id: a.getAttribute('data-id') }); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cmd]'), function (b) {
+    b.onclick = function () { send({ action: b.getAttribute('data-cmd') }); };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-revoke]'), function (b) {
+    b.onclick = function () { if (!b.disabled) openRevoke(b.getAttribute('data-revoke')); };
+  });
+  if ($('allOk')) $('allOk').onclick = function () { D.rows.forEach(function (r) { DEC[r.id] = { v: 'ok', why: '' }; }); render(); };
+  if ($('sendDecision')) $('sendDecision').onclick = function () {
+    var list = D.rows.map(function (r) { var d = DEC[r.id] || {}; return { id: r.id, v: d.v || '', why: d.why || '' }; });
+    if (list.some(function (x) { return !x.v; })) { toast('Примите решение по каждой заявке'); return; }
+    send({ action: 'decide', rows: list, comment: $('decComment') ? $('decComment').value : '' });
+  };
+  if ($('makePay')) $('makePay').onclick = openPay;
+}
+
+/* ---------- Платёжные поручения ---------- */
+function payRows() { return D.rows.filter(function (r) { return r.decision === 'ok'; }); }
+function openPay() {
+  PAYSEL = {};
+  payRows().forEach(function (r) { if (!r.pp) PAYSEL[r.id] = true; });
+  var dir = D.direct || {};
+  $('chDirect').disabled = !dir.available;
+  $('chDirectWrap').className = 'radio' + (dir.available ? '' : ' dis');
+  $('chDirectNote').textContent = dir.available ? 'Платёжки уйдут в банк из 1С' : (dir.note || 'Недоступно');
+  $('chFile').checked = true;
+  $('payTitle').textContent = 'Платёжные поручения · ' + D.title;
+  renderPay();
+  $('payShade').classList.add('show');
+}
+function renderPay() {
+  var rows = payRows(), h = '<tr><th style="width:34px"><input type="checkbox" class="chk" id="payAll"></th><th>Заявка</th><th>Дата ПП</th><th>Получатель</th><th>Счёт списания</th><th class="num">Сумма, ' + esc(cur()) + '</th><th>Назначение платежа (из заявки)</th><th>Результат</th></tr>';
+  var n = 0, sum = 0, exist = 0, avail = 0;
+  rows.forEach(function (r) {
+    var ex = !!r.pp; if (ex) exist++; else avail++;
+    if (PAYSEL[r.id]) { n++; sum += r.amount; }
+    h += '<tr class="' + (ex ? 'exists' : '') + '"><td><input type="checkbox" class="chk" data-pay="' + esc(r.id) + '"' + (ex ? ' disabled' : (PAYSEL[r.id] ? ' checked' : '')) + '></td>' +
+      '<td class="who"><b>' + esc(r.number) + '</b><small>' + esc(r.part || '') + '</small></td><td style="white-space:nowrap">' + dShort(r.ppDate) + '</td><td>' + esc(r.vendor) + '</td><td>' + esc(r.account) + '</td>' +
+      '<td class="num"><b>' + money(r.amount) + '</b></td><td class="purpose">' + esc(r.purpose) + '</td><td class="pp">' + (ex ? 'Уже есть: <a data-open="pp" data-id="' + esc(r.pp.id) + '">' + esc(r.pp.title) + '</a>' : (PAYSEL[r.id] ? 'Будет создано' : '<span class="wait">не выбрано</span>')) + '</td></tr>';
+  });
+  $('payTable').innerHTML = h;
+  $('payAll').checked = avail > 0 && n === avail;
+  $('paySum').innerHTML = 'Будет создано <b>' + n + '</b> ' + plural(n, 'платёжное поручение', 'платёжных поручения', 'платёжных поручений') + ' на <b>' + money(sum) + ' ' + esc(cur()) + '</b>' + (exist ? ' · ' + exist + ' уже ' + plural(exist, 'есть', 'есть', 'есть') : '');
+  $('payCreate').disabled = !n;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pay]'), function (c) {
+    c.onchange = function () { var id = c.getAttribute('data-pay'); if (c.checked) PAYSEL[id] = true; else delete PAYSEL[id]; renderPay(); };
+  });
+  $('payAll').onchange = function () { var on = $('payAll').checked; PAYSEL = {}; if (on) rows.forEach(function (r) { if (!r.pp) PAYSEL[r.id] = true; }); renderPay(); };
+  Array.prototype.forEach.call(document.querySelectorAll('#payTable [data-open]'), function (a) {
+    a.onclick = function (e) { e.preventDefault(); send({ action: 'open', kind: 'pp', id: a.getAttribute('data-id') }); };
+  });
+}
+function closePay() { $('payShade').classList.remove('show'); }
+var REV = null;
+function openRevoke(id) {
+  var r = D.rows.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  REV = id;
+  $('revInfo').innerHTML = '<b>' + esc(r.number) + '</b> · ' + esc(r.vendor) + ' · ' + money(r.amount) + ' ' + esc(cur()) +
+    '<br>Строка получит решение «Отозвано», заявка вернётся в статус «Согласована» и снова станет доступна для изменения и включения в новый реестр.';
+  $('revReason').value = '';
+  $('revShade').classList.add('show');
+  try { $('revReason').focus(); } catch (e) {}
+}
+function closeRevoke() { $('revShade').classList.remove('show'); REV = null; }
+$('revClose').onclick = $('revCancel').onclick = closeRevoke;
+$('revOk').onclick = function () {
+  var why = $('revReason').value.replace(/^\s+|\s+$/g, '');
+  if (!why) { toast('Укажите причину отзыва'); return; }
+  var id = REV; closeRevoke(); send({ action: 'revoke', id: id, reason: why });
+};
+$('payClose').onclick = $('payCancel').onclick = closePay;
+$('payCreate').onclick = function () {
+  var ids = []; for (var k in PAYSEL) if (PAYSEL.hasOwnProperty(k)) ids.push(k);
+  if (!ids.length) return;
+  send({ action: 'createPayments', ids: ids, channel: $('chDirect').checked ? 'direct' : 'file', openExchange: $('openExchange').checked });
+  closePay();
+};
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) { closePay(); closeRevoke(); } });
+
+window.appLoad = function (json) {
+  D = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!D.rows) D.rows = [];
+  if (!D.accounts) D.accounts = [];
+  DEC = {};
+  if (D.canApprove) D.rows.forEach(function (r) { DEC[r.id] = { v: r.decision || '', why: r.why || '' }; });
+  render();
+};
+
+var initial = /*__PAYLOAD__*/null;
+if (!initial && typeof window.__demoRegister === 'function') initial = window.__demoRegister();
+if (initial) window.appLoad(initial);
+})();
+</script><!--VL-SCROLL-->
+<style>
+/* Полоса прокрутки страницы: штатная скрыта, своя — тонкая, видна только при прокрутке и при наведении к правому краю */
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;background:transparent}
+html{scrollbar-width:none}
+#vlScroll{position:fixed;top:3px;right:0;bottom:3px;width:12px;z-index:2147483000;opacity:0;transition:opacity .4s ease;-webkit-user-select:none;user-select:none}
+#vlScroll.on,#vlScroll:hover,#vlScroll.drag{opacity:1;transition:opacity .12s ease}
+#vlScroll i{position:absolute;top:0;right:2px;width:4px;min-height:28px;border-radius:4px;background:rgba(52,78,66,.34);transition:width .15s ease,background .15s ease}
+#vlScroll:hover i,#vlScroll.drag i{width:7px;background:rgba(52,78,66,.55)}
+/* Внутренние области (окна, списки) — тонкая неброская полоса */
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(52,78,66,.22);border-radius:4px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(52,78,66,.45)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+</style>
+<script>
+(function () {
+  var bar = document.createElement('div'), thumb = document.createElement('i'), timer = 0, drag = null, raf = 0;
+  bar.id = 'vlScroll'; bar.appendChild(thumb); document.body.appendChild(bar);
+  function de() { return document.documentElement; }
+  function m() {
+    var h = window.innerHeight || de().clientHeight,
+      sh = Math.max(de().scrollHeight, document.body.scrollHeight),
+      top = window.pageYOffset || de().scrollTop || document.body.scrollTop || 0;
+    return { h: h, sh: sh, top: top };
+  }
+  function update() {
+    raf = 0;
+    var x = m(), track = bar.clientHeight || (x.h - 6);
+    if (x.sh <= x.h + 1) { bar.style.display = 'none'; return; }
+    bar.style.display = 'block';
+    var th = Math.max(28, Math.round(track * x.h / x.sh)),
+      pos = Math.round((track - th) * x.top / (x.sh - x.h));
+    thumb.style.height = th + 'px';
+    thumb.style.webkitTransform = thumb.style.transform = 'translateY(' + pos + 'px)';
+  }
+  function later() { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(update, 16); }
+  function show() {
+    if (bar.className.indexOf('on') < 0) bar.className = (drag ? 'drag ' : '') + 'on';
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!drag) bar.className = ''; }, 900);
+  }
+  window.addEventListener('scroll', function () { later(); show(); }, false);
+  window.addEventListener('resize', later, false);
+  if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  bar.addEventListener('mouseenter', update, false);
+  thumb.addEventListener('mousedown', function (e) {
+    var x = m(); drag = { y: e.clientY, top: x.top, k: (x.sh - x.h) / Math.max(1, (bar.clientHeight - thumb.offsetHeight)) };
+    bar.className = 'drag on'; e.preventDefault(); e.stopPropagation();
+  }, false);
+  document.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    window.scrollTo(window.pageXOffset || 0, drag.top + (e.clientY - drag.y) * drag.k);
+  }, false);
+  document.addEventListener('mouseup', function () { if (drag) { drag = null; bar.className = 'on'; show(); } }, false);
+  bar.addEventListener('mousedown', function (e) {
+    if (e.target !== bar) return;
+    var x = m(), r = thumb.getBoundingClientRect();
+    window.scrollTo(window.pageXOffset || 0, x.top + (e.clientY < r.top ? -1 : 1) * x.h * 0.9);
+    e.preventDefault();
+  }, false);
+  update();
+})();
+</script>
+<!--/VL-SCROLL-->
+</body></html>

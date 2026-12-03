@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Планшет — оплата части заявки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #6f7d77; font-family: Inter, Roboto, sans-serif; color: #1b302f; display: flex; align-items: center; justify-content: center; position: relative">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; opacity: .3">
+    <div style="width: 380px; background: #ffffff"></div>
+    <div style="flex: 1; padding: 90px 24px; display: flex; flex-direction: column; gap: 12px"><div style="height: 70px; border-radius: 12px; background: #ffffff"></div><div style="height: 360px; border-radius: 14px; background: #ffffff"></div></div>
+  </div>
+
+  <section role="dialog" aria-labelledby="tsTitle" style="position: relative; width: 760px; background: #ffffff; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 70px rgba(27,48,47,.3)">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <h2 id="tsTitle" style="margin: 0; font-size: 20px; font-weight: 700">Оплатить часть заявки ЗР-000140</h2>
+        <span style="font-size: 13px; color: #4f6158">ООО «АгроХим» · Средства защиты растений · 540 000 ₽ · 4 декабря</span>
+      </div>
+      <a href="Tablet_Register.dc.html" aria-label="Закрыть" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 8px">
+      <span style="font-size: 13px; font-weight: 600; margin-right: 4px">Оплатить сейчас:</span>
+      <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #dbe3de; background: #ffffff; color: #1b302f; font-family: inherit; font-size: 14px; font-weight: 600">30%</button>
+      <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #1b302f; background: #1b302f; color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 600">Пополам</button>
+      <button type="button" style="height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #dbe3de; background: #ffffff; color: #1b302f; font-family: inherit; font-size: 14px; font-weight: 600">70%</button>
+      <span style="font-size: 13px; color: #4f6158; margin-left: 4px">или введите сумму</span>
+    </div>
+
+    <div style="border: 1px solid #e5eae7; border-radius: 14px; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 170px 170px 130px minmax(0, 1fr); gap: 12px; padding: 10px 16px; background: #f6f8f5; font-size: 11px; font-weight: 700; letter-spacing: .4px; color: #5d6e64">
+        <span>ЗАЯВКА</span><span>СУММА</span><span>ДАТА</span><span>СТАТУС ПОСЛЕ РЕШЕНИЯ</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 170px 170px 130px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid #eef1ef">
+        <div><div style="font-size: 15px; font-weight: 700">№ 140/1</div><div style="font-size: 12px; color: #145c49; font-weight: 600">оплатить сейчас</div></div>
+        <input type="text" inputmode="numeric" value="300 000" aria-label="Сумма к оплате сейчас" style="height: 48px; box-sizing: border-box; border: 1.5px solid #16725b; border-radius: 10px; padding: 0 12px; font-family: inherit; font-size: 18px; font-weight: 600; color: #1b302f">
+        <span style="font-size: 14px; font-weight: 600">4 дек</span>
+        <span style="justify-self: start; padding: 6px 12px; border-radius: 8px; background: #eaf4ee; color: #145c49; font-size: 13px; font-weight: 600">К оплате — в этом реестре</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 170px 170px 130px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid #eef1ef">
+        <div><div style="font-size: 15px; font-weight: 700">№ 140/2</div><div style="font-size: 12px; color: #4f6158; font-weight: 600">остаток позже</div></div>
+        <span style="font-size: 18px; font-weight: 700; padding-left: 13px">240 000</span>
+        <button type="button" aria-label="Дата оплаты остатка" style="height: 48px; border-radius: 10px; border: 1px solid #dbe3de; background: #ffffff; font-family: inherit; font-size: 14px; font-weight: 600; color: #1b302f">11 дек ▾</button>
+        <span style="justify-self: start; padding: 6px 12px; border-radius: 8px; background: #eef1ef; color: #3d4f47; font-size: 13px; font-weight: 600">Согласована — вернётся в календарь</span>
+      </div>
+    </div>
+
+    <div style="background: #f6f8f5; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.45; color: #3d4f47">
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: .4px; color: #5d6e64">КАК БУДЕТ В 1С (ТАК ЖЕ, КАК РАЗДЕЛЕНИЕ В КАЛЕНДАРЕ)</span>
+      <span><b>Назначение 140/1:</b> Средства защиты растений по счету № 2210 от 28.11.2026 Сумма 300000-00 руб. В т.ч. НДС (22%) 54098-36 руб.</span>
+      <span><b>Назначение 140/2:</b> …Сумма 240000-00 руб. В т.ч. НДС (22%) 43278-69 руб.</span>
+      <span><b>Комментарий 140/1:</b> Заявка №140/1 — часть 1 из 2 заявки №140 от 25.11.2026, исходная сумма 540 000,00 ₽. Остальные части: №140/2</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="flex: 1; font-size: 13px; color: #145c49; font-weight: 600">300 000 + 240 000 = 540 000 ₽</span>
+      <a href="Tablet_Register.dc.html" style="height: 48px; padding: 0 20px; box-sizing: border-box; border-radius: 12px; border: 1px solid #dbe3de; display: flex; align-items: center; font-size: 15px; font-weight: 600">Отмена</a>
+      <a href="Tablet_Register.dc.html" style="height: 48px; padding: 0 22px; border-radius: 12px; background: #16725b; color: #ffffff; display: flex; align-items: center; font-size: 15px; font-weight: 600">Утвердить 300 000 ₽ к оплате</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

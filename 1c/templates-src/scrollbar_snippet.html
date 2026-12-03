@@ -1,0 +1,67 @@
+<!--VL-SCROLL-->
+<style>
+/* Полоса прокрутки страницы: штатная скрыта, своя — тонкая, видна только при прокрутке и при наведении к правому краю */
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;background:transparent}
+html{scrollbar-width:none}
+#vlScroll{position:fixed;top:3px;right:0;bottom:3px;width:12px;z-index:2147483000;opacity:0;transition:opacity .4s ease;-webkit-user-select:none;user-select:none}
+#vlScroll.on,#vlScroll:hover,#vlScroll.drag{opacity:1;transition:opacity .12s ease}
+#vlScroll i{position:absolute;top:0;right:2px;width:4px;min-height:28px;border-radius:4px;background:rgba(52,78,66,.34);transition:width .15s ease,background .15s ease}
+#vlScroll:hover i,#vlScroll.drag i{width:7px;background:rgba(52,78,66,.55)}
+/* Внутренние области (окна, списки) — тонкая неброская полоса */
+*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:rgba(52,78,66,.22);border-radius:4px}
+*::-webkit-scrollbar-thumb:hover{background:rgba(52,78,66,.45)}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+</style>
+<script>
+(function () {
+  var bar = document.createElement('div'), thumb = document.createElement('i'), timer = 0, drag = null, raf = 0;
+  bar.id = 'vlScroll'; bar.appendChild(thumb); document.body.appendChild(bar);
+  function de() { return document.documentElement; }
+  function m() {
+    var h = window.innerHeight || de().clientHeight,
+      sh = Math.max(de().scrollHeight, document.body.scrollHeight),
+      top = window.pageYOffset || de().scrollTop || document.body.scrollTop || 0;
+    return { h: h, sh: sh, top: top };
+  }
+  function update() {
+    raf = 0;
+    var x = m(), track = bar.clientHeight || (x.h - 6);
+    if (x.sh <= x.h + 1) { bar.style.display = 'none'; return; }
+    bar.style.display = 'block';
+    var th = Math.max(28, Math.round(track * x.h / x.sh)),
+      pos = Math.round((track - th) * x.top / (x.sh - x.h));
+    thumb.style.height = th + 'px';
+    thumb.style.webkitTransform = thumb.style.transform = 'translateY(' + pos + 'px)';
+  }
+  function later() { if (!raf) raf = (window.requestAnimationFrame || setTimeout)(update, 16); }
+  function show() {
+    if (bar.className.indexOf('on') < 0) bar.className = (drag ? 'drag ' : '') + 'on';
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!drag) bar.className = ''; }, 900);
+  }
+  window.addEventListener('scroll', function () { later(); show(); }, false);
+  window.addEventListener('resize', later, false);
+  if (window.MutationObserver) new MutationObserver(later).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  bar.addEventListener('mouseenter', update, false);
+  thumb.addEventListener('mousedown', function (e) {
+    var x = m(); drag = { y: e.clientY, top: x.top, k: (x.sh - x.h) / Math.max(1, (bar.clientHeight - thumb.offsetHeight)) };
+    bar.className = 'drag on'; e.preventDefault(); e.stopPropagation();
+  }, false);
+  document.addEventListener('mousemove', function (e) {
+    if (!drag) return;
+    window.scrollTo(window.pageXOffset || 0, drag.top + (e.clientY - drag.y) * drag.k);
+  }, false);
+  document.addEventListener('mouseup', function () { if (drag) { drag = null; bar.className = 'on'; show(); } }, false);
+  bar.addEventListener('mousedown', function (e) {
+    if (e.target !== bar) return;
+    var x = m(), r = thumb.getBoundingClientRect();
+    window.scrollTo(window.pageXOffset || 0, x.top + (e.clientY < r.top ? -1 : 1) * x.h * 0.9);
+    e.preventDefault();
+  }, false);
+  update();
+})();
+</script>
+<!--/VL-SCROLL-->
