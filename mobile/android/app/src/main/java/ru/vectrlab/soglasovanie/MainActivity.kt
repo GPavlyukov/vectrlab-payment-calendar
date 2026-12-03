@@ -211,7 +211,11 @@ class MainActivity : AppCompatActivity() {
                 "saveConnection" -> reply(id, try {
                     api.save(a.getString("url"), a.getString("device"), a.getString("key")); JSONObject().put("ok", true)
                 } catch (e: Exception) { JSONObject().put("error", e.message) })
-                "getConnection" -> reply(id, JSONObject().put("connected", api.hasConnection()).put("url", api.url() ?: "").put("device", api.device() ?: ""))
+                "getConnection" -> reply(id, JSONObject().put("connected", api.hasConnection()).put("url", api.url() ?: "").put("device", api.device() ?: "")
+                    .put("login", api.login() ?: ""))
+                "setLogin" -> reply(id, try {
+                    api.setLogin(a.optString("login"), a.optString("password")); JSONObject().put("ok", true).put("login", api.login() ?: "")
+                } catch (e: Exception) { JSONObject().put("error", e.message) })
                 "forget" -> {
                     api.forget(); SyncService.reset(this@MainActivity)
                     stopService(Intent(this@MainActivity, SyncService::class.java))

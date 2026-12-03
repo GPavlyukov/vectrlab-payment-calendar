@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.7';
+  const VERSION = '0.9.8';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -89,7 +89,7 @@
   const S = {
     mode: native ? 'native' : 'none', conn: null, me: null, vpn: { state: native ? 'unknown' : 'demo' },
     erp: 'unknown', lastSync: null, tab: 'pending', lists: { pending: null, recent: null }, etag: {},
-    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false,
+    regId: null, reg: null, regEtag: null, screen: 'list', setupStep: 1, profile: null, err: '', sending: false, login1c: '',
     drafts: Store.get('drafts', {}), knownPending: null, loading: false,
   };
 
@@ -117,6 +117,22 @@
     catch (e) { throw Object.assign(new Error('Нет связи с сервисом'), { network: true }); }
     let b = null; if (res.status !== 304) { const t = await res.text(); try { b = t ? JSON.parse(t) : null; } catch (e) { b = res.status >= 400 ? { error: 'raw', message: 'Ответ сервера ' + res.status + ': ' + t.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600) } : null; } }
     return { status: res.status, body: b, etag: res.headers.get('ETag') || '' };
+  }
+
+  /** 401 от веб-сервера или платформы 1С (не от нашего сервиса): публикация требует вход в 1С. */
+  const loginRejected = (r) => r.status === 401 && (!r.body || r.body.error === 'raw');
+  const loginHint = () => S.login1c
+    ? `Публикация 1С не приняла вход «${S.login1c}». Проверьте логин и пароль 1С в блоке «Вход в 1С».`
+    : 'Публикация 1С требует вход. Укажите логин и пароль пользователя 1С в блоке «Вход в 1С» и повторите.';
+
+  /* Временный вход в 1С (для теста, пока нет отдельной публикации без запроса пароля) */
+  function loginHtml() {
+    if (!native) return '';
+    return `<div class="card"><div class="cap">Вход в 1С · временно, для теста</div>
+      <p class="ro" style="margin:6px 0 10px">Нужен, пока публикация 1С запрашивает логин и пароль. В рабочей схеме поля остаются пустыми: вход выполняет сама публикация.</p>
+      <div class="field"><label>Логин 1С</label><input id="login1c" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.login1c)}"></div>
+      <div class="field" style="margin-top:8px"><label>Пароль 1С</label><input id="pass1c" type="password" autocomplete="off" placeholder="${S.login1c ? 'сохранен — введите, чтобы заменить' : ''}"></div>
+      <div class="acts" style="margin-top:10px"><button class="btn small g" data-act="login-save">Сохранить</button>${S.login1c ? '<button class="btn small" data-act="login-clear">Очистить</button>' : ''}</div></div>`;
   }
 
   /** Дождаться подключения VPN (в приложении на Android); без профиля — сразу. */
@@ -366,6 +382,7 @@
           <span>Устройство</span><b style="word-break:break-all">${esc(me.device || c.device || '—')}</b><span>VPN</span><b>${S.mode === 'demo' ? 'демо' : esc(vpnText())}</b>
           <span>Опрос</span><b>${esc(poll)}</b></div>
           <div class="acts" style="margin-top:10px"><button class="btn small" data-act="ping">Проверить связь</button>${S.mode === 'native' ? '<button class="btn small" data-act="battery">Не ограничивать в фоне</button><button class="btn small" data-act="vpn">VPN</button><button class="btn small" data-act="vpn-log">Журнал VPN</button>' : ''}</div></div>
+        ${loginHtml()}
         <div class="card"><div class="cap">Устройство</div><p class="ro" style="margin:6px 0 10px">Отключение удаляет ключ с этого устройства. Подключить снова можно по новому QR-коду из настроек платежного календаря.</p>
           <button class="btn r" data-act="forget">Отключить устройство</button></div>
         <div class="card"><div class="cap">О приложении</div><p class="ro" style="margin:6px 0 0">Красный маяк Согласование ${VERSION}. Разработка — «Лаборатория Вектор» (VectrLab). Встроенный VPN-клиент OpenVPN — по лицензии GPL v2; исходный код приложения предоставляется получателям.</p></div>
@@ -497,6 +514,7 @@
         <div class="field"><label class="ro">или вставьте ссылку из QR-кода</label><input id="linkInput" placeholder="vlpay://connect?..." autocomplete="off"></div>
         <button class="btn" data-act="link">Подключить по ссылке</button>
         ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
+        ${loginHtml()}
         ${native ? '<button class="btn" data-act="vpn-log">Журнал VPN и проверка связи</button><button class="btn" data-act="setup-back">Назад к VPN</button>' : '<button class="btn" data-act="demo">Открыть демо-режим (без сервера)</button>'}`;
     }
     el.innerHTML = `<div class="scroll"><div class="setup"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div>${body}</div></div>`;
@@ -518,7 +536,7 @@
       const info = await N('appInfo').catch(() => ({ model: navigator.userAgent.slice(0, 40), os: 'Браузер', version: VERSION }));
       const r = await api('POST', '/v1/devices/activate', { model: info.model, os: info.os, app: info.version || VERSION });
       if (r.status !== 200) {
-        S.err = (r.body && r.body.message) || 'Сервис вернул ошибку ' + r.status;
+        S.err = loginRejected(r) ? loginHint() + ' (' + ((r.body && r.body.message) || '401') + ')' : (r.body && r.body.message) || 'Сервис вернул ошибку ' + r.status;
         if (S.mode === 'native') await N('forget'); else { S.mode = 'none'; S.conn = null; }
         renderSetup(); return;
       }
@@ -648,11 +666,23 @@
       case 'part-clear': { const id = sheet.id; closeSheet(); setDecision(id, null); break; }
       case 'mic': listen(t.dataset.target); break;
       case 'ping': {
-        try { const r = await api('GET', '/v1/ping'); toast(r.status === 200 ? `Связь есть: API ${r.body.api}, время сервера ${r.body.time.slice(11, 16)}` : 'Сервис вернул ' + r.status); S.erp = r.status === 200 ? 'ok' : 'bad'; }
+        try { const r = await api('GET', '/v1/ping'); toast(r.status === 200 ? `Связь есть: API ${r.body.api}, время сервера ${r.body.time.slice(11, 16)}` : loginRejected(r) ? loginHint() : 'Сервис вернул ' + r.status + (r.body && r.body.message ? ': ' + r.body.message : ''), 6000); S.erp = r.status === 200 ? 'ok' : 'bad'; }
         catch (err) { S.erp = 'bad'; toast('Нет связи: ' + err.message); }
         renderList(); break;
       }
       case 'forget': forgetConnection(true); break;
+      case 'login-save': case 'login-clear': {
+        const clear = a === 'login-clear';
+        const login = clear ? '' : String(($('#login1c') || {}).value || '').trim();
+        let pass = clear ? '' : String(($('#pass1c') || {}).value || '');
+        if (!clear && login && !pass && login === S.login1c) { toast('Введите пароль, чтобы заменить сохраненный'); break; }
+        const r = await N('setLogin', { login, password: pass }).catch((err) => ({ error: err.message }));
+        if (r.error) { toast(r.error, 5000); break; }
+        S.login1c = r.login || ''; pass = '';
+        toast(S.login1c ? 'Вход в 1С сохранен: ' + S.login1c : 'Вход в 1С очищен');
+        if (S.connected) renderList(); else { S.err = ''; renderSetup(); }
+        break;
+      }
       case 'battery': N('requestIgnoreBattery').then((r) => toast(r.ignored ? 'Приложение не ограничивается в фоне' : 'Разрешите работу в фоне в настройках Android')).catch(() => {}); break;
       case 'vpn': N('vpnConnect', {}).then((r) => { if (r.state) S.vpn = r; renderList(); }).catch(() => {}); break;
       case 'pick-ovpn': {
@@ -706,7 +736,7 @@
     if (native) {
       const st = await N('getConnection').catch(() => ({}));
       const v = await N('vpnState').catch(() => ({ state: 'unknown' }));
-      S.vpn = v;
+      S.vpn = v; S.login1c = st.login || '';
       if (st.connected && Store.get('activated', '') !== st.device) {
         await N('forget').catch(() => {});      // ключ от незавершенной активации — подключать заново по QR
         st.connected = false;
@@ -717,6 +747,7 @@
         try {
           const r = await api('GET', '/v1/me');
           if (r.status === 200) { S.me = r.body; startMain(); return; }
+          if (loginRejected(r)) { S.erp = 'bad'; startMain(); S.screen = 'settings'; renderList(); toast(loginHint(), 7000); return; }
           if (r.status === 401) { await N('forget'); Store.del('activated'); S.connected = false; S.err = (r.body && r.body.message) || ''; }
           else { S.erp = 'bad'; S.err = (r.body && r.body.message) || ('Ошибка сервиса ' + r.status); startMain(); return; }
         } catch (e) { S.erp = 'bad'; startMain(); return; }   // нет связи — данные придут по событию vpn

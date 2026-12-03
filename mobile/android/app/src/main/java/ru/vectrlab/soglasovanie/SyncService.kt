@@ -104,7 +104,7 @@ class SyncService : Service() {
     private fun poll(api: ApiClient) {
         try {
             val r = api.request("GET", "/v1/registers?state=pending", null, prefs().getString("etag", null))
-            if (r.status == 401) { api.forget(); clearNotifications(); stopSelf(); return }
+            if (r.deviceRejected()) { api.forget(); clearNotifications(); stopSelf(); return }
             if (r.status != 200) return
             val items = JSONObject(r.body).getJSONArray("items")
             val known = prefs().getStringSet("known", null)          // null — первая проверка после подключения
