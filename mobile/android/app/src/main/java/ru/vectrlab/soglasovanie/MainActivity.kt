@@ -2,6 +2,8 @@ package ru.vectrlab.soglasovanie
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -28,7 +30,14 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.URI
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
+import de.blinkt.openvpn.core.VpnStatus
 
 /**
  * Оболочка: WebView с интерфейсом из assets/web и мост VLNative.call(json) → VL.onNative(id, json).
@@ -232,6 +241,31 @@ class MainActivity : AppCompatActivity() {
                     reply(id, JSONObject().put("ok", true))
                 }
                 "pickOvpn" -> runOnUiThread { pickId = id; pickLauncher.launch(arrayOf("*/*")) }
+                "vpnLog" -> io.execute {
+                    val fmt = SimpleDateFormat("HH:mm:ss", Locale.US)
+                    val text = try {
+                        VpnStatus.getlogbuffer().takeLast(200).joinToString("\n") { fmt.format(Date(it.logtime)) + "  " + it.getString(this@MainActivity) }
+                    } catch (e: Exception) { "Журнал недоступен: " + e.message }
+                    reply(id, JSONObject().put("text", text).put("state", vpn.state()))
+                }
+                "probe" -> io.execute {
+                    val res = JSONObject()
+                    try {
+                        val u = URI(a.optString("url").ifEmpty { null } ?: api.url() ?: throw IllegalStateException("Адрес сервиса не известен — отсканируйте QR-код"))
+                        val port = if (u.port > 0) u.port else if (u.scheme == "https") 443 else 80
+                        res.put("target", "${u.host}:$port")
+                        val t0 = System.currentTimeMillis()
+                        Socket().use { it.connect(InetSocketAddress(u.host, port), 5000) }
+                        res.put("ok", true).put("ms", System.currentTimeMillis() - t0)
+                    } catch (e: Exception) {
+                        res.put("ok", false).put("error", e.javaClass.simpleName + ": " + (e.message ?: ""))
+                    }
+                    reply(id, res)
+                }
+                "copy" -> runOnUiThread {
+                    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("VectrLab", a.optString("text")))
+                    reply(id, JSONObject().put("ok", true))
+                }
                 "vpnState" -> reply(id, JSONObject().put("state", vpn.state()).put("message", VpnState.message))
                 "vpnConnect" -> runOnUiThread {
                     vpn.saveSecrets(a.optString("keyPassword"), a.optString("login"), a.optString("password"))

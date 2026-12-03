@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '0.9.3';
+  const VERSION = '0.9.4';
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -349,7 +349,7 @@
         <div class="card"><div class="cap">Подключение</div><div class="kv"><span>Сервис</span><b style="word-break:break-all">${esc(c.url || (S.mode === 'native' ? 'в защищенном хранилище' : '—'))}</b>
           <span>Устройство</span><b style="word-break:break-all">${esc(me.device || c.device || '—')}</b><span>VPN</span><b>${S.mode === 'demo' ? 'демо' : esc(vpnText())}</b>
           <span>Опрос</span><b>${esc(poll)}</b></div>
-          <div class="acts" style="margin-top:10px"><button class="btn small" data-act="ping">Проверить связь</button>${S.mode === 'native' ? '<button class="btn small" data-act="battery">Не ограничивать в фоне</button><button class="btn small" data-act="vpn">VPN</button>' : ''}</div></div>
+          <div class="acts" style="margin-top:10px"><button class="btn small" data-act="ping">Проверить связь</button>${S.mode === 'native' ? '<button class="btn small" data-act="battery">Не ограничивать в фоне</button><button class="btn small" data-act="vpn">VPN</button><button class="btn small" data-act="vpn-log">Журнал VPN</button>' : ''}</div></div>
         <div class="card"><div class="cap">Устройство</div><p class="ro" style="margin:6px 0 10px">Отключение удаляет ключ с этого устройства. Подключить снова можно по новому QR-коду из настроек платежного календаря.</p>
           <button class="btn r" data-act="forget">Отключить устройство</button></div>
         <div class="card"><div class="cap">О приложении</div><p class="ro" style="margin:6px 0 0">Красный маяк Согласование ${VERSION}. Разработка — «Лаборатория Вектор» (VectrLab). Встроенный VPN-клиент OpenVPN — по лицензии GPL v2; исходный код приложения предоставляется получателям.</p></div>
@@ -407,6 +407,13 @@
         <div class="note">Задача согласования в 1С будет выполнена. Изменить решение после отправки нельзя.</div>
         ${sheet.err ? `<div class="err">${esc(sheet.err)}</div>` : ''}`;
       f = `<button class="btn grow" data-act="sheet-close" ${S.sending ? 'disabled' : ''}>Отмена</button><button class="btn g grow" data-act="send-go" ${S.sending ? 'disabled' : ''}>${S.sending ? 'Отправка…' : 'Отправить'}</button>`;
+    }
+    if (sheet.kind === 'log') {
+      h = 'Журнал VPN';
+      b = `<div class="ro">Состояние VPN: ${esc(sheet.state || '')}. Строки «Routes», «Apps may use VPN» и ошибки показывают, куда идет трафик приложения.</div>
+        ${sheet.probe ? `<div class="note">${esc(sheet.probe)}</div>` : ''}
+        <pre style="white-space:pre-wrap;font-size:11px;line-height:1.35;background:var(--bg);border-radius:10px;padding:10px;margin:0;max-height:52vh;overflow:auto">${esc(sheet.text || 'Журнал пуст')}</pre>`;
+      f = `<button class="btn grow" data-act="probe">Проверить порт сервера</button><button class="btn grow" data-act="log-copy">Скопировать</button>`;
     }
     el.innerHTML = `<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-label="${esc(h)}"><div class="sh"><b>${esc(h)}</b><button class="x" data-act="sheet-close" aria-label="Закрыть">✕</button></div><div class="sb">${b}</div><div class="sf">${f}</div></div></div>`;
     const why = $('#whyText'); if (why) why.addEventListener('input', () => { sheet.why = why.value; });
@@ -474,13 +481,14 @@
         <div class="field"><label class="ro">или вставьте ссылку из QR-кода</label><input id="linkInput" placeholder="vlpay://connect?..." autocomplete="off"></div>
         <button class="btn" data-act="link">Подключить по ссылке</button>
         ${S.err ? `<div class="err">${esc(S.err)}</div>` : ''}
-        ${native ? '<button class="btn" data-act="setup-back">Назад к VPN</button>' : '<button class="btn" data-act="demo">Открыть демо-режим (без сервера)</button>'}`;
+        ${native ? '<button class="btn" data-act="vpn-log">Журнал VPN и проверка связи</button><button class="btn" data-act="setup-back">Назад к VPN</button>' : '<button class="btn" data-act="demo">Открыть демо-режим (без сервера)</button>'}`;
     }
     el.innerHTML = `<div class="scroll"><div class="setup"><div class="brand">КРАСНЫЙ МАЯК · СОГЛАСОВАНИЕ</div>${body}</div></div>`;
   }
 
   async function connectWith(link) {
     const c = parseConnect(link);
+    if (c) S.lastUrl = c.url;
     if (!c) { S.err = 'Это не QR-код подключения VectrLab. Ссылка должна начинаться с vlpay://connect'; renderSetup(); return; }
     S.err = '';
     if (S.mode === 'native') {
@@ -643,6 +651,20 @@
         break;
       }
       case 'setup-back': S.setupStep = 1; S.err = ''; renderSetup(); break;
+      case 'vpn-log': {
+        const r = await N('vpnLog').catch(() => ({ text: 'Журнал доступен в приложении на Android' }));
+        openSheet({ kind: 'log', text: r.text, state: { connected: 'подключен', connecting: 'подключается', disconnected: 'отключен', noprofile: 'профиль не загружен', error: 'ошибка' }[r.state] || r.state || '' });
+        break;
+      }
+      case 'probe': {
+        sheet.probe = 'Проверка…'; renderSheet();
+        const r = await N('probe', { url: S.lastUrl || '' }).catch((e) => ({ ok: false, error: e.message }));
+        sheet.probe = r.ok ? `Порт ${r.target} открыт: соединение за ${r.ms} мс. Сеть в порядке — смотрите публикацию и адрес.`
+          : `Порт ${r.target || ''} недоступен: ${r.error}. ${/refused|ECONNREFUSED/i.test(r.error || '') ? 'Отказ в соединении — адрес достижим, но порт закрыт (веб-сервер или брандмауэр).' : /timed? ?out|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH/i.test(r.error || '') ? 'Нет ответа — до адреса нет маршрута через VPN или пакеты блокируются (маршруты профиля, client-to-client, брандмауэр).' : ''}`;
+        const lg = await N('vpnLog').catch(() => null); if (lg) sheet.text = lg.text;
+        renderSheet(); break;
+      }
+      case 'log-copy': N('copy', { text: (sheet.probe ? sheet.probe + '\n\n' : '') + (sheet.text || '') }).then(() => toast('Журнал скопирован — вставьте его в сообщение')).catch(() => {}); break;
       case 'scan': {
         if (!native) { toast('Камера доступна в приложении на Android. В браузере вставьте ссылку из QR-кода.'); break; }
         const r = await N('scanQr');
