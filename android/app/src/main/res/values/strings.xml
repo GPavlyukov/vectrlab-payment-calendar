@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Красный маяк Согласование</string>
+    <string name="app_name">Красный маяк</string>
     <string name="channel_sync">Связь с ERP</string>
     <string name="channel_registers">Реестры на согласование</string>
 </resources>

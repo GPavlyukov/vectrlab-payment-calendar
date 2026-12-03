@@ -9,8 +9,8 @@ android {
         applicationId = "ru.vectrlab.soglasovanie"
         minSdk = 26          // Android 8.0: EMUI 8+, HarmonyOS 2–4 запускают APK
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.9.2"
+        versionCode = 4
+        versionName = "0.9.3"
         // Встроенный OpenVPN: интерфейс OpenVPN for Android не нужен (skeleton), движок OpenVPN 2 (ovpn2)
         missingDimensionStrategy("implementation", "skeleton")
         missingDimensionStrategy("ovpnimpl", "ovpn2")
