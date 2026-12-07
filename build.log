@@ -1,0 +1,234 @@
++ SDKM=
+++ command -v sdkmanager
+++ true
++ for c in "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$(command -v sdkmanager || true)"
++ '[' -n /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager ']'
++ '[' -x /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager ']'
++ SDKM=/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
++ break
++ echo 'sdkmanager: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager'
+sdkmanager: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager
++ yes
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+yes: standard output: Broken pipe
++ true
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list_installed
++ grep -E 'ndk|platforms;|cmake'
+  cmake;3.31.5                       | 3.31.5        | CMake 3.31.5                     | cmake/3.31.5                      
+  cmake;4.1.2                        | 4.1.2         | CMake 4.1.2                      | cmake/4.1.2                       
+  ndk;27.3.13750724                  | 27.3.13750724 | NDK (Side by side) 27.3.13750724 | ndk/27.3.13750724                 
+  ndk;29.0.14206865                  | 29.0.14206865 | NDK (Side by side) 29.0.14206865 | ndk/29.0.14206865                 
+  ndk;30.0.16248370                  | 30.0.16248370 | NDK (Side by side) 30.0.16248370 | ndk/30.0.16248370                 
+  platforms;android-34               | 3             | Android SDK Platform 34          | platforms/android-34              
+  platforms;android-34-ext10         | 1             | Android SDK Platform 34-ext10    | platforms/android-34-ext10        
+  platforms;android-34-ext11         | 1             | Android SDK Platform 34-ext11    | platforms/android-34-ext11        
+  platforms;android-34-ext12         | 1             | Android SDK Platform 34-ext12    | platforms/android-34-ext12        
+  platforms;android-34-ext8          | 1             | Android SDK Platform 34-ext8     | platforms/android-34-ext8         
+  platforms;android-35               | 2             | Android SDK Platform 35          | platforms/android-35              
+  platforms;android-35-ext14         | 1             | Android SDK Platform 35-ext14    | platforms/android-35-ext14        
+  platforms;android-35-ext15         | 1             | Android SDK Platform 35-ext15    | platforms/android-35-ext15        
+  platforms;android-36               | 2             | Android SDK Platform 36          | platforms/android-36              
+  platforms;android-36-ext18         | 1             | Android SDK Platform 36-ext18    | platforms/android-36-ext18        
+  platforms;android-36-ext19         | 1             | Android SDK Platform 36-ext19    | platforms/android-36-ext19        
+  platforms;android-36.1             | 1             | Android SDK Platform 36.1        | platforms/android-36.1            
+  platforms;android-37.0             | 2             | Android SDK Platform 37.0        | platforms/android-37.0            
+  platforms;android-37.1             | 1             | Android SDK Platform 37.1        | platforms/android-37.1            
+  platforms;android-37.2             | 2             | Android SDK Platform 37.2        | platforms/android-37.2            
+  platforms;android-37.2-beta1       | 1             | Android SDK Platform 37.2-beta1  | platforms/android-37.2-beta1      
+  platforms;android-37.2-beta2       | 2             | Android SDK Platform 37.2-beta2  | platforms/android-37.2-beta2      
+  platforms;android-37.2-beta3       | 3             | Android SDK Platform 37.2-beta3  | platforms/android-37.2-beta3      
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install 'ndk;30.0.14904198'
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...              [===                                    ] 10% Installing NDK (Side by side) 30.0[===                                    ] 10% Downloading android-ndk-r30-beta1-[====                                   ] 10% Downloading android-ndk-r30-beta1-[====                                   ] 11% Downloading android-ndk-r30-beta1-[====                                   ] 12% Downloading android-ndk-r30-beta1-[=====                                  ] 13% Downloading android-ndk-r30-beta1-[=====                                  ] 14% Downloading android-ndk-r30-beta1-[=====                                  ] 15% Downloading android-ndk-r30-beta1-[======                                 ] 15% Downloading android-ndk-r30-beta1-[======                                 ] 16% Downloading android-ndk-r30-beta1-[======                                 ] 17% Downloading android-ndk-r30-beta1-[=======                                ] 18% Downloading android-ndk-r30-beta1-[=======                                ] 19% Downloading android-ndk-r30-beta1-[=======                                ] 20% Downloading android-ndk-r30-beta1-[========                               ] 20% Downloading android-ndk-r30-beta1-[========                               ] 21% Downloading android-ndk-r30-beta1-[========                               ] 22% Downloading android-ndk-r30-beta1-[=========                              ] 23% Downloading android-ndk-r30-beta1-[=========                              ] 24% Downloading android-ndk-r30-beta1-[=========                              ] 25% Downloading android-ndk-r30-beta1-[==========                             ] 25% Downloading android-ndk-r30-beta1-[==========                             ] 26% Downloading android-ndk-r30-beta1-[==========                             ] 27% Downloading android-ndk-r30-beta1-[===========                            ] 28% Downloading android-ndk-r30-beta1-[===========                            ] 29% Downloading android-ndk-r30-beta1-[===========                            ] 30% Downloading android-ndk-r30-beta1-[============                           ] 30% Downloading android-ndk-r30-beta1-[============                           ] 31% Downloading android-ndk-r30-beta1-[============                           ] 32% Downloading android-ndk-r30-beta1-[============                           ] 33% Downloading android-ndk-r30-beta1-[============                           ] 33% Unzipping...                      [============                           ] 33% Unzipping... android-ndk-r30-beta1[=============                          ] 33% Unzipping... android-ndk-r30-beta1[=============                          ] 34% Unzipping... android-ndk-r30-beta1[=============                          ] 35% Unzipping... android-ndk-r30-beta1[==============                         ] 35% Unzipping... android-ndk-r30-beta1[==============                         ] 36% Unzipping... android-ndk-r30-beta1[==============                         ] 37% Unzipping... android-ndk-r30-beta1[===============                        ] 38% Unzipping... android-ndk-r30-beta1[===============                        ] 39% Unzipping... android-ndk-r30-beta1[===============                        ] 40% Unzipping... android-ndk-r30-beta1[================                       ] 40% Unzipping... android-ndk-r30-beta1[================                       ] 41% Unzipping... android-ndk-r30-beta1[================                       ] 42% Unzipping... android-ndk-r30-beta1[=================                      ] 43% Unzipping... android-ndk-r30-beta1[=================                      ] 44% Unzipping... android-ndk-r30-beta1[=================                      ] 45% Unzipping... android-ndk-r30-beta1[==================                     ] 45% Unzipping... android-ndk-r30-beta1[==================                     ] 46% Unzipping... android-ndk-r30-beta1[==================                     ] 47% Unzipping... android-ndk-r30-beta1[===================                    ] 48% Unzipping... android-ndk-r30-beta1[===================                    ] 49% Unzipping... android-ndk-r30-beta1[===================                    ] 50% Unzipping... android-ndk-r30-beta1[====================                   ] 50% Unzipping... android-ndk-r30-beta1[====================                   ] 51% Unzipping... android-ndk-r30-beta1[====================                   ] 52% Unzipping... android-ndk-r30-beta1[=====================                  ] 53% Unzipping... android-ndk-r30-beta1[=====================                  ] 54% Unzipping... android-ndk-r30-beta1[=====================                  ] 55% Unzipping... android-ndk-r30-beta1[=======================================] 100% Unzipping... android-ndk-r30-beta
+
++ /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install 'platforms;android-37'
+Loading package information...                                                  Loading local repository...                                                     [                                       ] 3% Loading local repository...        [                                       ] 3% Fetch remote repository...         [=                                      ] 3% Fetch remote repository...         [=                                      ] 4% Fetch remote repository...         [=                                      ] 5% Fetch remote repository...         [==                                     ] 5% Fetch remote repository...         [==                                     ] 6% Fetch remote repository...         [==                                     ] 7% Fetch remote repository...         [==                                     ] 7% Computing updates...               [===                                    ] 8% Computing updates...               [===                                    ] 10% Computing updates...                                                                                              Warning: Failed to find package 'platforms;android-37'
+[===                                    ] 10% Computing updates...              + /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --list
++ grep -E '^ +platforms;'
++ tail -5
+  platforms;android-9                                                             | 2                 | Android SDK Platform 9                                                          
+  platforms;android-CANARY                                                        | 15                | Android SDK Platform CANARY                                                     
+  platforms;android-canary-20260909                                               | 16                | Android SDK Platform canary-20260909                                            
+  platforms;android-canary-20261007                                               | 17                | Android SDK Platform canary-20261007                                            
+  platforms;android-canary-20261104                                               | 18                | Android SDK Platform canary-20261104                                            
++ sudo apt-get update -qq
++ sudo apt-get install -y -qq swig
++ ci/fetch_openvpn.sh
+ics-openvpn 8e15005fe6360b4204a329adfda9c84009b13908 готов: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn
+3
+83:    public static final String NOTIFICATION_CHANNEL_BG_ID = "vl_openvpn_bg";
+84:    public static final String NOTIFICATION_CHANNEL_NEWSTATUS_ID = "vl_openvpn_newstat";
+85:    public static final String NOTIFICATION_CHANNEL_USERREQ_ID = "vl_openvpn_userreq";
++ cd android
++ gradle --no-daemon --stacktrace :app:assembleDebug
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:copyWeb
+> Task :app:preBuild
+> Task :app:preDebugBuild
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :openvpn:preBuild UP-TO-DATE
+> Task :openvpn:preSkeletonOvpn2DebugBuild UP-TO-DATE
+> Task :openvpn:processSkeletonOvpn2DebugNavigationResources
+> Task :app:processDebugNavigationResources
+> Task :openvpn:generateSkeletonOvpn2DebugResources
+> Task :app:parseDebugLocalResources
+> Task :openvpn:packageSkeletonOvpn2DebugResources
+> Task :openvpn:parseSkeletonOvpn2DebugLocalResources
+> Task :openvpn:generateSkeletonOvpn2DebugRFile
+
+> Task :openvpn:generateOpenVPN3SwigskeletonOvpn2Debug
+src/main/cpp/openvpn3/openvpn/client/dns_options.hpp:155: Warning 503: Can't wrap 'operator ==' unless renamed to a valid identifier.
+src/main/cpp/openvpn3/openvpn/client/dns_options.hpp:208: Warning 503: Can't wrap 'operator ==' unless renamed to a valid identifier.
+src/main/cpp/openvpn3/openvpn/client/dns_options.hpp:508: Warning 503: Can't wrap 'operator ==' unless renamed to a valid identifier.
+src/main/cpp/openvpn3/openvpn/client/dns_options.hpp:627: Warning 503: Can't wrap 'operator ==' unless renamed to a valid identifier.
+
+> Task :openvpn:compileSkeletonOvpn2DebugAidl
+> Task :openvpn:generateSkeletonOvpn2DebugBuildConfig
+> Task :app:generateDebugRFile
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :openvpn:generateSkeletonOvpn2DebugAssets UP-TO-DATE
+> Task :openvpn:javaPreCompileSkeletonOvpn2Debug
+> Task :app:javaPreCompileDebug
+> Task :openvpn:mergeSkeletonOvpn2DebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :openvpn:writeSkeletonOvpn2DebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :openvpn:extractDeepLinksSkeletonOvpn2Debug
+> Task :openvpn:processSkeletonOvpn2DebugManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :openvpn:mapSkeletonOvpn2DebugSourceSetPaths
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugJniLibFolders
+> Task :openvpn:compileSkeletonOvpn2DebugLibraryResources
+
+> Task :openvpn:configureCMakeDebug[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+
+> Task :app:mergeExtDexDebug
+> Task :openvpn:compileSkeletonOvpn2DebugKotlin
+
+> Task :openvpn:configureCMakeDebug[arm64-v8a]
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+C/C++: OpenVPN 2.x version c29ee42
+C/C++: OpenVPN 3.x version 29f3857
+
+> Task :openvpn:compileSkeletonOvpn2DebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :openvpn:processSkeletonOvpn2DebugJavaRes
+> Task :openvpn:bundleLibCompileToJarSkeletonOvpn2Debug
+> Task :openvpn:bundleLibRuntimeToDirSkeletonOvpn2Debug
+> Task :app:processDebugResources
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/app/src/main/java/ru/vectrlab/soglasovanie/OvpnProfile.kt:35:52 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/app/src/main/java/ru/vectrlab/soglasovanie/SyncService.kt:132:44 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+
+> Task :openvpn:buildCMakeDebug[arm64-v8a]
+C/C++: ninja: Entering directory `/home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/.cxx/Debug/1vz5y4n5/arm64-v8a'
+C/C++: In file included from /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/ssl/ssl_asn1.c:18:
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/include/crypto/asn1.h:45:5: warning: 'nonstring' attribute only applies to fields or variables of character array type; type is 'unsigned char *' [-Wignored-attributes]
+C/C++:    45 |     unsigned char *data OPENSSL_NONSTRING;
+C/C++:       |     ^                   ~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:mergeLibDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJavaResource
+
+> Task :openvpn:configureCMakeDebug[armeabi-v7a]
+C/C++: OpenVPN 2.x version c29ee42
+C/C++: OpenVPN 3.x version 29f3857
+
+> Task :openvpn:buildCMakeDebug[armeabi-v7a]
+C/C++: ninja: Entering directory `/home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/.cxx/Debug/1vz5y4n5/armeabi-v7a'
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:56:25: warning: implicit conversion from 'unsigned long long' to 'BN_ULONG' (aka 'unsigned int') changes value from 18446744069414584319 to 4294967295 [-Wconstant-conversion]
+C/C++:    54 | ALIGN32 static const BN_ULONG def_p[P256_LIMBS] = {
+C/C++:       |                                                   ~
+C/C++:    55 |     0xffffffffffffffff, 0xffffffff00000000,
+C/C++:    56 |     0xffffffffffffffff, 0xfffffffeffffffff
+C/C++:       |                         ^~~~~~~~~~~~~~~~~~
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:56:5: warning: implicit conversion from 'unsigned long long' to 'BN_ULONG' (aka 'unsigned int') changes value from 18446744073709551615 to 4294967295 [-Wconstant-conversion]
+C/C++:    54 | ALIGN32 static const BN_ULONG def_p[P256_LIMBS] = {
+C/C++:       |                                                   ~
+C/C++:    55 |     0xffffffffffffffff, 0xffffffff00000000,
+C/C++:    56 |     0xffffffffffffffff, 0xfffffffeffffffff
+C/C++:       |     ^~~~~~~~~~~~~~~~~~
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:55:25: warning: implicit conversion from 'unsigned long long' to 'BN_ULONG' (aka 'unsigned int') changes value from 18446744069414584320 to 0 [-Wconstant-conversion]
+C/C++:    54 | ALIGN32 static const BN_ULONG def_p[P256_LIMBS] = {
+C/C++:       |                                                   ~
+C/C++:    55 |     0xffffffffffffffff, 0xffffffff00000000,
+C/C++:       |                         ^~~~~~~~~~~~~~~~~~
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:55:5: warning: implicit conversion from 'unsigned long long' to 'BN_ULONG' (aka 'unsigned int') changes value from 18446744073709551615 to 4294967295 [-Wconstant-conversion]
+C/C++:    54 | ALIGN32 static const BN_ULONG def_p[P256_LIMBS] = {
+C/C++:       |                                                   ~
+C/C++:    55 |     0xffffffffffffffff, 0xffffffff00000000,
+C/C++:       |     ^~~~~~~~~~~~~~~~~~
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:171:5: warning: 'memcpy' will always overflow; destination buffer has size 16, but size argument is 32 [-Wfortify-source]
+C/C++:   171 |     BN_MOD_INV(out, in, ecp_sm2p256_div_by_2, ecp_sm2p256_sub, def_p);
+C/C++:       |     ^
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:142:9: note: expanded from macro 'BN_MOD_INV'
+C/C++:   142 |         memcpy(u, in, 32);                         \
+C/C++:       |         ^
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:171:5: warning: 'memcpy' will always overflow; destination buffer has size 16, but size argument is 32 [-Wfortify-source]
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/crypto/ec/ecp_sm2p256.c:143:9: note: expanded from macro 'BN_MOD_INV'
+C/C++:   143 |         memcpy(v, mod, 32);                        \
+C/C++:       |         ^
+C/C++: 6 warnings generated.
+C/C++: In file included from /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/ssl/ssl_asn1.c:18:
+C/C++: /home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/openvpn/main/src/main/cpp/openssl/include/crypto/asn1.h:45:5: warning: 'nonstring' attribute only applies to fields or variables of character array type; type is 'unsigned char *' [-Wignored-attributes]
+C/C++:    45 |     unsigned char *data OPENSSL_NONSTRING;
+C/C++:       |     ^                   ~~~~~~~~~~~~~~~~~
+C/C++: 1 warning generated.
+
+> Task :openvpn:mergeSkeletonOvpn2DebugJniLibFolders
+> Task :openvpn:mergeSkeletonOvpn2DebugNativeLibs
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :openvpn:copySkeletonOvpn2DebugJniLibsProjectOnly
+> Task :app:mergeDebugNativeLibs
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libopenvpn.so, libosslspeedtest.so, libosslutil.so, libovpn3.so, libovpnexec.so, libovpnutil.so. Run with --info option to learn more.
+
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796626333193.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/vectrlab-payment-calendar/vectrlab-payment-calendar/mobile/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 2s
+66 actionable tasks: 66 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
